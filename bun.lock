@@ -5,6 +5,8 @@
     "": {
       "name": "react-example",
       "dependencies": {
+        "@fontsource-variable/bodoni-moda": "^5.3.1",
+        "@fontsource-variable/figtree": "^5.3.1",
         "@google/genai": "^3.6.1",
         "@tailwindcss/vite": "^4.3.3",
         "@types/three": "^0.187.0",
@@ -92,6 +94,10 @@
     "@esbuild/win32-ia32": ["@esbuild/win32-ia32@0.25.12", "", { "os": "win32", "cpu": "ia32" }, "sha512-HkqnmmBoCbCwxUKKNPBixiWDGCpQGVsrQfJoVGYLPT41XWF8lHuE5N6WhVia2n4o5QK5M4tYr21827fNhi4byQ=="],
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
+
+    "@fontsource-variable/bodoni-moda": ["@fontsource-variable/bodoni-moda@5.3.1", "", {}, "sha512-EqTx5JD+f4foczINhaKWY4JyuPsrQh6O4cpnDXcIoWR65OI/R0ApYGBOBZsx5eAe0fdg6rnlk3OKvRR76aSdPg=="],
+
+    "@fontsource-variable/figtree": ["@fontsource-variable/figtree@5.3.1", "", {}, "sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw=="],
 
     "@google/genai": ["@google/genai@3.6.1", "", { "dependencies": { "google-auth-library": "^10.3.0", "p-retry": "^4.6.2", "protobufjs": "^7.6.5", "ws": "^8.21.0" }, "peerDependencies": { "@modelcontextprotocol/sdk": "^1.25.2" }, "optionalPeers": ["@modelcontextprotocol/sdk"] }, "sha512-DQIkZkl+VoZc+RUSaJ41vRuywjQDpP0t/oUf5/ddQhNW6JsPjVULW2EgHmuJ1mrr6ACtrmUdPlqtNXF1yfKySg=="],
 

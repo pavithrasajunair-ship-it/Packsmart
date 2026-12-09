@@ -1,13 +1,14 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertCircle,
-  Check,
   Loader2,
   Luggage,
   Plus,
   Send,
   Sparkles,
   Trash2,
+  Undo2,
 } from 'lucide-react';
 import type {
   AISuggestedItem,
@@ -22,7 +23,8 @@ import {
   MemoryLearningInsights,
 } from '../../utils/packingEngine';
 import { uid } from '../../utils/storage';
-import { PageHero, ProgressVisual } from './PageHero';
+import { FillCaseVisual, PageHero } from './PageHero';
+import { PackCelebration, TickBox } from '../fashion/PackCelebration';
 import { PackStation } from './PackStation';
 
 interface SmartPackingViewProps {
@@ -136,6 +138,8 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
 
   const handleDeleteItem = (itemId: string) => {
     if (!activeTrip) return;
+    const item = activeTrip.items.find((it) => it.id === itemId);
+    if (item) setRemoved({ tripId: activeTrip.id, item });
     onUpdateList({
       ...activeTrip,
       items: activeTrip.items.filter((it) => it.id !== itemId),
@@ -308,12 +312,50 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
     }
   };
 
+  // Undo for the last removed item
+  const [removed, setRemoved] = useState<{ tripId: string; item: PackingItem } | null>(null);
+  useEffect(() => {
+    if (!removed) return;
+    const t = window.setTimeout(() => setRemoved(null), 6000);
+    return () => window.clearTimeout(t);
+  }, [removed]);
+  const undoRemove = () => {
+    if (!removed || !activeTrip || removed.tripId !== activeTrip.id) return;
+    onUpdateList({ ...activeTrip, items: [...activeTrip.items, removed.item], updatedAt: new Date().toISOString() });
+    setRemoved(null);
+  };
+
+  // Celebrate only when this trip crosses into 100% while you watch
+  const [celebrating, setCelebrating] = useState(false);
+  const endCelebration = useCallback(() => setCelebrating(false), []);
+  const lastProgress = useRef({ id: activeTrip?.id, pct: packedPct });
+  useEffect(() => {
+    const prev = lastProgress.current;
+    if (prev.id === activeTrip?.id && prev.pct < 100 && packedPct === 100) setCelebrating(true);
+    lastProgress.current = { id: activeTrip?.id, pct: packedPct };
+  }, [activeTrip?.id, packedPct]);
+
+  const groups = useMemo(() => {
+    const map = new Map<string, PackingItem[]>();
+    filteredItems.forEach((i) => map.set(i.category, [...(map.get(i.category) || []), i]));
+    return Array.from(map);
+  }, [filteredItems]);
+
+  /** Forecast-based suggestions from the real weather report, minus what is already listed. */
+  const weatherGaps = useMemo(() => {
+    if (!activeTrip?.weather) return [];
+    const have = new Set(activeTrip.items.map((i) => i.name.trim().toLowerCase()));
+    return activeTrip.weather.recommendations.filter((r) => !have.has(r.name.trim().toLowerCase())).slice(0, 4);
+  }, [activeTrip]);
+
+  const toPack = totalCount - packedCount;
+
   if (!activeTrip || !analysis) {
     return (
-      <div className="bg-[#FBFAF8] min-h-[calc(100vh-4rem)] py-12">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/10 p-10 space-y-3">
-          <h1 className="font-serif text-3xl font-medium text-[#0A0A0A]">Smart Packing</h1>
-          <p className="text-sm text-[#0A0A0A]/70">
+      <div className="bg-[#FCFAFD] min-h-[calc(100vh-4rem)] py-12">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-10 space-y-3">
+          <h1 className="font-serif text-3xl font-medium text-[#1B1926]">Smart Packing</h1>
+          <p className="text-sm text-[#1B1926]/70">
             Create your first trip in the Trip Planner to start organizing luggage and checklists.
           </p>
         </div>
@@ -322,135 +364,52 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
   }
 
   return (
-    <div className="ps-work relative min-h-[calc(100vh-4rem)] py-10 sm:py-14">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <div className="ps-work relative min-h-[calc(100vh-4rem)] py-6 sm:py-10">
+      <div className="max-w-[1240px] mx-auto px-3 sm:px-6 lg:px-8 space-y-6">
         <PageHero
-          surface="#0B3B40"
-          tagline="Every litre and every gram, counted before you zip."
+          tone="lavender"
+          title="Pack the bag"
+          tagline={
+            totalCount === 0
+              ? 'Add your first item and watch the case fill.'
+              : toPack === 0
+              ? `Everything for ${activeTrip.title} is in. Enjoy the trip.`
+              : packedPct >= 75
+              ? `Nearly there. ${toPack} ${toPack === 1 ? 'item' : 'items'} left for ${activeTrip.title}.`
+              : `${toPack} items to go for ${activeTrip.title}.`
+          }
           stats={[
-            { label: 'Items packed', value: packedCount },
-            { label: 'Litres used', value: analysis.totalVolumeLiters, decimals: 1 },
-            { label: 'Weight in kg', value: analysis.totalWeightKg, decimals: 1 },
+            { label: `of ${totalCount} packed`, value: packedCount },
+            { label: `of ${analysis.capacityLiters} litres`, value: analysis.totalVolumeLiters, decimals: 1 },
+            { label: `of ${analysis.allowanceKg} kg`, value: analysis.totalWeightKg, decimals: 1 },
           ]}
+          actions={
+            <>
+              <select aria-label="Select trip" value={activeTrip.id} onChange={(e) => onSelectTrip(e.target.value)} className="h-11 max-w-full bg-white text-sm font-semibold">
+                {lists.map((l) => (
+                  <option key={l.id} value={l.id}>{l.title}</option>
+                ))}
+              </select>
+              <select aria-label="Select luggage size" value={activeTrip.luggageType} onChange={(e) => handleChangeLuggagePreset(e.target.value)} className="h-11 max-w-full bg-white text-sm font-semibold">
+                {LUGGAGE_PRESETS.map((preset) => (
+                  <option key={preset.type} value={preset.type}>{preset.type}</option>
+                ))}
+              </select>
+            </>
+          }
         >
-          <ProgressVisual pct={packedPct} />
+          <FillCaseVisual pct={packedPct} />
         </PageHero>
 
-        {/* ==================== HEADER ==================== */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2">
-          <div className="space-y-1">
-            <p className="inline-flex h-7 items-center rounded-full bg-[#FBFAF8]/85 px-3.5 text-xs font-semibold text-[#0A0A0A]">Smart Packing</p>
-            <h1 className="text-4xl sm:text-6xl font-bold leading-[1.02] tracking-[-0.045em] text-[#0A0A0A]">
-              Suitcase &amp; Checklist
-            </h1>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <select
-              aria-label="Select trip"
-              value={activeTrip.id}
-              onChange={(e) => onSelectTrip(e.target.value)}
-              className="h-10 px-3.5 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm font-medium text-[#0A0A0A]"
-            >
-              {lists.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.title}
-                </option>
-              ))}
-            </select>
-
-            <select
-              aria-label="Select luggage size"
-              value={activeTrip.luggageType}
-              onChange={(e) => handleChangeLuggagePreset(e.target.value)}
-              className="h-10 px-3.5 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm font-medium text-[#0A0A0A]"
-            >
-              {LUGGAGE_PRESETS.map((preset) => (
-                <option key={preset.type} value={preset.type}>
-                  {preset.type}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
         {addedFeedback && (
-          <div className="rounded-lg bg-[#BCD2CF]/45 border border-[#0A0A0A]/15 px-4 py-3 text-sm font-medium text-[#0A0A0A]">
-            {addedFeedback}
+          <div role="status" className="rounded-2xl bg-[#BDD8F4]/60 px-5 py-3 text-sm font-medium">{addedFeedback}</div>
+        )}
+        {(analysis.isVolumeOverloaded || analysis.isWeightOverloaded) && (
+          <div role="alert" className="rounded-2xl bg-[#FFCDB5] px-5 py-3 text-sm font-semibold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            This list is over your {analysis.isVolumeOverloaded ? 'case volume' : 'weight allowance'}. Pick a bigger bag or trim a few items.
           </div>
         )}
-
-        {/* ==================== SUITCASE METRICS ROW ==================== */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/10 p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-[#0A0A0A]/75">Packing Completion</p>
-              <span className="text-xs font-semibold text-[#0A0A0A] tabular-nums">
-                {packedCount}/{totalCount}
-              </span>
-            </div>
-            <p className="font-serif text-3xl font-medium text-[#0A0A0A] tabular-nums">
-              {packedPct}%
-            </p>
-            <div className="h-2 rounded-full bg-[#0A0A0A]/10 overflow-hidden">
-              <div
-                className="h-full bg-[#0B3B40] rounded-full transition-all duration-300"
-                style={{ width: `${packedPct}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/10 p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-[#0A0A0A]/75">Suitcase Volume</p>
-              <span className="text-xs font-semibold text-[#0A0A0A] tabular-nums">
-                {analysis.volumePercent}%
-              </span>
-            </div>
-            <p className="font-serif text-3xl font-medium text-[#0A0A0A] tabular-nums">
-              {analysis.totalVolumeLiters}L{' '}
-              <span className="text-base font-sans text-[#0A0A0A]/75">
-                / {analysis.capacityLiters}L
-              </span>
-            </p>
-            <div className="h-2 rounded-full bg-[#0A0A0A]/10 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-300 ${
-                  analysis.isVolumeOverloaded ? 'bg-[#E6DFD2]' : 'bg-[#BCD2CF]'
-                }`}
-                style={{ width: `${Math.min(100, analysis.volumePercent)}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/10 p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-[#0A0A0A]/75">Estimated Weight</p>
-              <span className="text-xs font-semibold text-[#0A0A0A] tabular-nums">
-                {analysis.isWeightOverloaded ? 'Over limit' : 'Within limit'}
-              </span>
-            </div>
-            <p className="font-serif text-3xl font-medium text-[#0A0A0A] tabular-nums">
-              {analysis.totalWeightKg} kg{' '}
-              <span className="text-base font-sans text-[#0A0A0A]/75">
-                / {analysis.allowanceKg} kg
-              </span>
-            </p>
-            <div className="h-2 rounded-full bg-[#0A0A0A]/10 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-300 ${
-                  analysis.isWeightOverloaded ? 'bg-[#E6DFD2]' : 'bg-[#D5DCD9]'
-                }`}
-                style={{
-                  width: `${Math.min(
-                    100,
-                    Math.round((analysis.totalWeightKg / Math.max(1, analysis.allowanceKg)) * 100)
-                  )}%`,
-                }}
-              />
-            </div>
-          </div>
-        </div>
 
         <PackStation trip={activeTrip} onUpdateList={onUpdateList} />
 
@@ -458,20 +417,20 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT 7 COLS: CHECKLIST & QUICK ADD */}
           <div className="lg:col-span-7 space-y-5">
-            <div className="rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/10 p-6 space-y-5">
+            <div className="rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-6 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-serif text-2xl font-medium text-[#0A0A0A]">
+                  <h2 className="font-serif text-2xl font-medium text-[#1B1926]">
                     Packing Checklist
                   </h2>
-                  <p className="text-xs text-[#0A0A0A]/75 mt-0.5">
+                  <p className="text-xs text-[#1B1926]/75 mt-0.5">
                     Tap any item to mark packed. Filter by category or add custom essentials.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onOpenClassicTripSubTab(activeTrip.id, 'group')}
-                  className="h-9 px-3.5 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-xs font-medium text-[#0A0A0A] hover:border-[#0A0A0A] transition-colors shrink-0"
+                  className="h-9 px-3.5 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-xs font-medium text-[#1B1926] hover:border-[#1B1926] transition-colors shrink-0"
                 >
                   Group Packing
                 </button>
@@ -487,13 +446,13 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
                   value={newItemName}
                   onChange={(e) => setNewItemName(e.target.value)}
                   placeholder="Add an item (e.g., Merino cardigan, Power bank)..."
-                  className="sm:col-span-6 h-10 px-3.5 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm text-[#0A0A0A] placeholder:text-[#0A0A0A]/45"
+                  className="sm:col-span-6 h-10 px-3.5 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926] placeholder:text-[#1B1926]/45"
                 />
                 <select
                   aria-label="New item category"
                   value={newItemCategory}
                   onChange={(e) => setNewItemCategory(e.target.value)}
-                  className="sm:col-span-3 h-10 px-3 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-xs font-medium text-[#0A0A0A]"
+                  className="sm:col-span-3 h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-xs font-medium text-[#1B1926]"
                 >
                   {CATEGORIES.filter((c) => c !== 'All').map((cat) => (
                     <option key={cat} value={cat}>
@@ -508,11 +467,11 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
                   aria-label="Quantity"
                   value={newItemQty}
                   onChange={(e) => setNewItemQty(Math.max(1, Number(e.target.value) || 1))}
-                  className="sm:col-span-1 h-10 px-2 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm text-center text-[#0A0A0A] tabular-nums"
+                  className="sm:col-span-1 h-10 px-2 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-center text-[#1B1926] tabular-nums"
                 />
                 <button
                   type="submit"
-                  className="sm:col-span-2 h-10 rounded-full bg-[#0B3B40] text-[#FBFAF8] text-xs font-medium inline-flex items-center justify-center gap-1 hover:bg-[#0A0A0A]/88 transition-colors"
+                  className="sm:col-span-2 h-10 rounded-full bg-[#1B1926] text-[#FCFAFD] text-xs font-medium inline-flex items-center justify-center gap-1 hover:bg-[#1B1926]/88 transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add</span>
@@ -520,7 +479,7 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
               </form>
 
               {/* Category Tabs */}
-              <div className="flex flex-wrap gap-1.5 border-b border-[#0A0A0A]/10 pb-3">
+              <div className="flex flex-wrap gap-1.5 border-b border-[#1B1926]/10 pb-3">
                 {CATEGORIES.map((cat) => {
                   const active = selectedCategory === cat;
                   return (
@@ -530,8 +489,8 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
                       onClick={() => setSelectedCategory(cat)}
                       className={`h-8 px-3 rounded-md text-xs font-medium transition-colors duration-150 ${
                         active
-                          ? 'bg-[#0B3B40] text-[#FBFAF8]'
-                          : 'bg-[#FBFAF8] text-[#0A0A0A]/70 hover:text-[#0A0A0A]'
+                          ? 'bg-[#1B1926] text-[#FCFAFD]'
+                          : 'bg-[#FCFAFD] text-[#1B1926]/70 hover:text-[#1B1926]'
                       }`}
                     >
                       {cat}
@@ -540,59 +499,69 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
                 })}
               </div>
 
-              {/* Items List */}
-              <div className="divide-y divide-[#0A0A0A]/8">
-                {filteredItems.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-[#0A0A0A]/75">
-                    No items in this category yet.
-                  </p>
-                ) : (
-                  filteredItems.map((item) => (
-                    <div
-                      key={item.id}
-                      className="py-3 flex items-center justify-between gap-3"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => handleToggleItem(item.id)}
-                        className="flex items-center gap-3 min-w-0 flex-1 text-left"
-                      >
-                        <span
-                          className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
-                            item.packed
-                              ? 'bg-[#0B3B40] border-[#0A0A0A] text-[#FBFAF8]'
-                              : 'border-[#0A0A0A]/30 bg-[#FBFAF8]'
-                          }`}
-                        >
-                          {item.packed && <Check className="w-3 h-3" />}
-                        </span>
-                        <div className="min-w-0">
-                          <p
-                            className={`text-sm truncate ${
-                              item.packed
-                                ? 'line-through text-[#0A0A0A]/45'
-                                : 'text-[#0A0A0A] font-medium'
-                            }`}
-                          >
-                            {item.name}
-                          </p>
-                          <p className="text-xs text-[#0A0A0A]/75 tabular-nums">
-                            {item.category} · Qty {item.quantity} · {item.volumeLiters}L
-                          </p>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteItem(item.id)}
-                        aria-label={`Remove ${item.name}`}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-[#0A0A0A]/45 hover:text-[#0A0A0A] hover:bg-[#FBFAF8] transition-colors shrink-0"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ))
+              {/* Items, grouped by category */}
+              <div className="space-y-6">
+                {groups.length === 0 && (
+                  <p className="py-8 text-center text-sm text-[#1B1926]/75">No items in this category yet.</p>
                 )}
+                {groups.map(([category, items]) => {
+                  const done = items.filter((i) => i.packed).length;
+                  return (
+                    <section key={category} aria-label={category}>
+                      <div className="flex items-center gap-3 mb-2">
+                        <h3 className="font-serif text-lg">{category}</h3>
+                        <div className="flex-1 h-1.5 rounded-full bg-[#1B1926]/10 overflow-hidden">
+                          <motion.div
+                            className="h-full rounded-full"
+                            style={{ background: 'linear-gradient(90deg, #9CC3EE, #5B48A0)' }}
+                            initial={{ width: 0 }}
+                            animate={{ width: `${(done / items.length) * 100}%` }}
+                            transition={{ type: 'spring', stiffness: 90, damping: 18 }}
+                          />
+                        </div>
+                        <span className="text-xs font-semibold tabular-nums">{done}/{items.length}</span>
+                      </div>
+                      <ul className="space-y-1.5">
+                        <AnimatePresence initial={false}>
+                          {items.map((item) => (
+                            <motion.li
+                              key={item.id}
+                              layout="position"
+                              initial={{ opacity: 0, x: -24 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              exit={{ opacity: 0, x: 60 }}
+                              className={`flex items-center gap-2 rounded-2xl pl-3 pr-1.5 transition-colors ${item.packed ? 'bg-[#D9D0F7]/35' : 'bg-white'}`}
+                            >
+                              <button
+                                type="button"
+                                role="checkbox"
+                                aria-checked={item.packed}
+                                onClick={() => handleToggleItem(item.id)}
+                                className="flex items-center gap-3 min-w-0 flex-1 text-left py-2.5"
+                              >
+                                <TickBox checked={item.packed} />
+                                <span className="min-w-0">
+                                  <span className={`block text-sm font-semibold ${item.packed ? 'line-through text-[#1B1926]/50' : ''}`}>{item.name}</span>
+                                  <span className="block text-xs text-[#1B1926]/65 tabular-nums">
+                                    Qty {item.quantity}, {item.volumeLiters} L{item.essential ? ', essential' : ''}
+                                  </span>
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteItem(item.id)}
+                                aria-label={`Remove ${item.name}`}
+                                className="w-10 h-10 rounded-full flex items-center justify-center text-[#1B1926]/45 hover:text-[#A8432A] hover:bg-[#FFCDB5]/50 transition-colors shrink-0"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </motion.li>
+                          ))}
+                        </AnimatePresence>
+                      </ul>
+                    </section>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -601,23 +570,23 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
           <div className="lg:col-span-5 space-y-5">
             {/* Missing Essentials Alert */}
             {missingCoreEssentials.length > 0 && (
-              <div className="rounded-3xl bg-[#E6DFD2]/35 border border-[#0A0A0A]/12 p-5 space-y-3">
+              <div className="rounded-3xl bg-[#FFCDB5]/35 border border-[#1B1926]/12 p-5 space-y-3">
                 <div className="flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-[#0A0A0A]" />
-                  <h3 className="text-sm font-semibold text-[#0A0A0A]">
+                  <AlertCircle className="w-4 h-4 text-[#1B1926]" />
+                  <h3 className="text-sm font-semibold text-[#1B1926]">
                     Quick Essentials Check
                   </h3>
                 </div>
-                <p className="text-xs text-[#0A0A0A]/75">
+                <p className="text-xs text-[#1B1926]/75">
                   A few high-priority travel items are not on this list yet:
                 </p>
                 <div className="space-y-2">
                   {missingCoreEssentials.map((ess) => (
                     <div
                       key={ess.label}
-                      className="flex items-center justify-between gap-2 bg-[#FBFAF8]/80 rounded-lg px-3 py-2 border border-[#0A0A0A]/8"
+                      className="flex items-center justify-between gap-2 bg-[#FCFAFD]/80 rounded-lg px-3 py-2 border border-[#1B1926]/8"
                     >
-                      <span className="text-xs font-medium text-[#0A0A0A]">{ess.label}</span>
+                      <span className="text-xs font-medium text-[#1B1926]">{ess.label}</span>
                       <button
                         type="button"
                         onClick={() =>
@@ -630,7 +599,7 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
                               : 'Electronics',
                           })
                         }
-                        className="h-7 px-2.5 rounded-md bg-[#0B3B40] text-[#FBFAF8] text-[11px] font-medium hover:bg-[#0A0A0A]/85 transition-colors shrink-0"
+                        className="h-7 px-2.5 rounded-md bg-[#1B1926] text-[#FCFAFD] text-[11px] font-medium hover:bg-[#1B1926]/85 transition-colors shrink-0"
                       >
                         Add
                       </button>
@@ -640,35 +609,52 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
               </div>
             )}
 
+            {weatherGaps.length > 0 && (
+              <div className="rounded-3xl bg-[#BDD8F4]/55 p-5 space-y-3">
+                <h3 className="font-serif text-xl">For the forecast in {activeTrip.weather!.shortLocation}</h3>
+                {weatherGaps.map((rec) => (
+                  <div key={rec.name} className="flex items-center justify-between gap-3 bg-white/80 rounded-2xl px-3.5 py-2.5">
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold">{rec.name}</span>
+                      <span className="block text-xs text-[#1B1926]/70">{rec.reason}</span>
+                    </span>
+                    <button type="button" onClick={() => handleAddSuggestedItem(rec)} className="h-8 px-3.5 rounded-full bg-[#1B1926] text-white text-xs font-semibold shrink-0">
+                      Add
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
             {/* Suitcase Compartment Breakdown */}
-            <div className="rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/10 p-5 space-y-4">
+            <div className="rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium text-[#0A0A0A]/75">Space Optimizer</p>
-                  <h3 className="font-serif text-xl font-medium text-[#0A0A0A]">
+                  <p className="text-xs font-medium text-[#1B1926]/75">Space Optimizer</p>
+                  <h3 className="font-serif text-xl font-medium text-[#1B1926]">
                     Compartment Allocation
                   </h3>
                 </div>
-                <Luggage className="w-4 h-4 text-[#0A0A0A]/75" />
+                <Luggage className="w-4 h-4 text-[#1B1926]/75" />
               </div>
 
               <div className="space-y-3">
                 {analysis.compartments.slice(0, 6).map((comp, idx) => {
                   const barTint =
                     idx % 3 === 0
-                      ? 'bg-[#BCD2CF]'
+                      ? 'bg-[#BDD8F4]'
                       : idx % 3 === 1
-                      ? 'bg-[#D5DCD9]'
-                      : 'bg-[#E6DFD2]';
+                      ? 'bg-[#D9D0F7]'
+                      : 'bg-[#FFCDB5]';
                   return (
                     <div key={comp.category} className="space-y-1">
                       <div className="flex items-center justify-between text-xs tabular-nums">
-                        <span className="font-medium text-[#0A0A0A]">{comp.category}</span>
-                        <span className="text-[#0A0A0A]/65">
+                        <span className="font-medium text-[#1B1926]">{comp.category}</span>
+                        <span className="text-[#1B1926]/65">
                           {comp.volumeLiters}L · {comp.weightKg} kg
                         </span>
                       </div>
-                      <div className="h-2 rounded-full bg-[#0A0A0A]/10 overflow-hidden">
+                      <div className="h-2 rounded-full bg-[#1B1926]/10 overflow-hidden">
                         <div
                           className={`h-full rounded-full ${barTint}`}
                           style={{ width: `${Math.min(100, Math.max(6, comp.percentOfBag))}%` }}
@@ -680,20 +666,20 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
               </div>
 
               {analysis.spaceSavingAlternatives.length > 0 && (
-                <div className="pt-3 border-t border-[#0A0A0A]/10 space-y-2">
-                  <p className="text-xs font-medium text-[#0A0A0A]/75">Space-Saving Tips</p>
+                <div className="pt-3 border-t border-[#1B1926]/10 space-y-2">
+                  <p className="text-xs font-medium text-[#1B1926]/75">Space-Saving Tips</p>
                   {analysis.spaceSavingAlternatives.slice(0, 2).map((tip) => (
                     <div
                       key={tip.title}
-                      className="rounded-lg bg-[#FBFAF8] p-3 text-xs space-y-0.5"
+                      className="rounded-lg bg-[#FCFAFD] p-3 text-xs space-y-0.5"
                     >
-                      <p className="font-semibold text-[#0A0A0A]">
+                      <p className="font-semibold text-[#1B1926]">
                         {tip.title}{' '}
-                        <span className="font-normal text-[#0A0A0A]/75">
+                        <span className="font-normal text-[#1B1926]/75">
                           ({tip.savingsEstimate})
                         </span>
                       </p>
-                      <p className="text-[#0A0A0A]/70">{tip.detail}</p>
+                      <p className="text-[#1B1926]/70">{tip.detail}</p>
                     </div>
                   ))}
                 </div>
@@ -701,10 +687,10 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
             </div>
 
             {/* Packing Assistant */}
-            <div className="rounded-3xl bg-[#BCD2CF]/25 border border-[#0A0A0A]/10 p-5 space-y-4">
+            <div className="rounded-3xl bg-[#BDD8F4]/25 border border-[#1B1926]/10 p-5 space-y-4">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#0A0A0A]" />
-                <h3 className="font-serif text-xl font-medium text-[#0A0A0A]">
+                <Sparkles className="w-4 h-4 text-[#1B1926]" />
+                <h3 className="font-serif text-xl font-medium text-[#1B1926]">
                   Packing Advisor
                 </h3>
               </div>
@@ -716,7 +702,7 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
                     type="button"
                     onClick={() => handleAskAssistant(q)}
                     disabled={assistantBusy}
-                    className="px-2.5 py-1.5 rounded-md bg-[#FBFAF8] border border-[#0A0A0A]/12 text-xs text-[#0A0A0A] hover:border-[#0A0A0A] transition-colors text-left"
+                    className="px-2.5 py-1.5 rounded-md bg-[#FCFAFD] border border-[#1B1926]/12 text-xs text-[#1B1926] hover:border-[#1B1926] transition-colors text-left"
                   >
                     {q}
                   </button>
@@ -730,8 +716,8 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
                       key={turn.id}
                       className={`rounded-lg p-3 text-xs leading-relaxed space-y-2 ${
                         turn.role === 'user'
-                          ? 'bg-[#0B3B40] text-[#FBFAF8] ml-6'
-                          : 'bg-[#FBFAF8] border border-[#0A0A0A]/10 text-[#0A0A0A]'
+                          ? 'bg-[#1B1926] text-[#FCFAFD] ml-6'
+                          : 'bg-[#FCFAFD] border border-[#1B1926]/10 text-[#1B1926]'
                       }`}
                     >
                       <p>{turn.content}</p>
@@ -740,15 +726,15 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
                           {turn.suggestedItems.slice(0, 4).map((si) => (
                             <div
                               key={si.name}
-                              className="flex items-center justify-between gap-2 bg-[#FBFAF8] rounded-md px-2.5 py-1.5"
+                              className="flex items-center justify-between gap-2 bg-[#FCFAFD] rounded-md px-2.5 py-1.5"
                             >
-                              <span className="font-medium text-[#0A0A0A] truncate">
+                              <span className="font-medium text-[#1B1926] truncate">
                                 {si.name}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleAddSuggestedItem(si)}
-                                className="px-2 py-0.5 rounded bg-[#0B3B40] text-[#FBFAF8] text-[11px] font-medium shrink-0"
+                                className="px-2 py-0.5 rounded bg-[#1B1926] text-[#FCFAFD] text-[11px] font-medium shrink-0"
                               >
                                 + Add
                               </button>
@@ -773,13 +759,13 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
                   value={assistantInput}
                   onChange={(e) => setAssistantInput(e.target.value)}
                   placeholder="Ask about gear, baggage limits, or climate..."
-                  className="flex-1 h-10 px-3 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-xs text-[#0A0A0A] placeholder:text-[#0A0A0A]/45"
+                  className="flex-1 h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-xs text-[#1B1926] placeholder:text-[#1B1926]/45"
                 />
                 <button
                   type="submit"
                   disabled={assistantBusy || !assistantInput.trim()}
                   aria-label="Send question"
-                  className="h-10 w-10 rounded-full bg-[#0B3B40] text-[#FBFAF8] flex items-center justify-center hover:bg-[#0A0A0A]/88 transition-colors disabled:opacity-50 shrink-0"
+                  className="h-10 w-10 rounded-full bg-[#1B1926] text-[#FCFAFD] flex items-center justify-center hover:bg-[#1B1926]/88 transition-colors disabled:opacity-50 shrink-0"
                 >
                   {assistantBusy ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -792,6 +778,24 @@ export const SmartPackingView: React.FC<SmartPackingViewProps> = ({
           </div>
         </div>
       </div>
+
+      <AnimatePresence>
+        {removed && removed.tripId === activeTrip.id && (
+          <motion.div
+            initial={{ y: 60, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 60, opacity: 0 }}
+            className="fixed z-40 bottom-24 lg:bottom-6 inset-x-3 mx-auto max-w-sm rounded-full bg-[#1B1926] text-white pl-5 pr-1.5 py-1.5 flex items-center justify-between gap-3 shadow-2xl"
+          >
+            <span className="text-sm truncate">Removed {removed.item.name}</span>
+            <button type="button" onClick={undoRemove} className="h-9 px-4 rounded-full bg-white text-[#1B1926] text-sm font-semibold inline-flex items-center gap-1.5 shrink-0">
+              <Undo2 className="w-3.5 h-3.5" />
+              Undo
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {celebrating && <PackCelebration title={activeTrip.title} onDone={endCelebration} />}
     </div>
   );
 };

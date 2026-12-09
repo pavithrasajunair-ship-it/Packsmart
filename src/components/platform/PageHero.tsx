@@ -1,7 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { Suspense, useEffect, useRef } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { Counter } from './HomeExtras';
-import { PackingCanvas } from './PackingCanvas';
+
+// The 3D library is only downloaded when a page actually shows the case.
+const PackingCanvas = React.lazy(() => import('./PackingCanvas').then((m) => ({ default: m.PackingCanvas })));
 
 export interface HeroStat {
   label: string;
@@ -10,25 +12,43 @@ export interface HeroStat {
   suffix?: string;
 }
 
+export type HeroTone = 'peach' | 'powder' | 'lavender' | 'night';
+
+const TONES: Record<HeroTone, string> = {
+  peach:
+    'radial-gradient(60% 90% at 88% 100%, rgba(255,157,118,0.65), transparent 70%), linear-gradient(120deg, #FFE6DA 0%, #FFCDB5 55%, #E8D5F4 100%)',
+  powder:
+    'radial-gradient(55% 80% at 90% 0%, rgba(255,255,255,0.8), transparent 70%), linear-gradient(120deg, #DDEBFA 0%, #BDD8F4 60%, #D9D0F7 100%)',
+  lavender:
+    'radial-gradient(60% 90% at 90% 100%, rgba(255,184,153,0.55), transparent 70%), linear-gradient(120deg, #EEEAFC 0%, #D9D0F7 60%, #C5DCF5 100%)',
+  night:
+    'radial-gradient(55% 85% at 85% 100%, rgba(255,157,118,0.38), transparent 70%), radial-gradient(60% 80% at 60% 0%, rgba(140,120,220,0.5), transparent 70%), linear-gradient(120deg, #1B1926, #2D2748)',
+};
+
 /**
- * A big colour-blocked banner at the top of each workspace page: a punchy line,
- * three live numbers that count up, and a visual that tilts toward the pointer.
+ * The masthead of a workspace page: title, controls, a few live numbers and a
+ * visual that tilts toward the pointer. Each page picks its own light.
  */
 export const PageHero: React.FC<{
-  surface: string;
+  tone: HeroTone;
+  title: string;
   tagline: string;
-  stats: HeroStat[];
+  stats?: HeroStat[];
+  actions?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ surface, tagline, stats, children }) => {
+}> = ({ tone, title, tagline, stats = [], actions, children }) => {
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const rotY = useSpring(useTransform(mx, [-0.5, 0.5], [-8, 8]), { stiffness: 90, damping: 16 });
   const rotX = useSpring(useTransform(my, [-0.5, 0.5], [6, -6]), { stiffness: 90, damping: 16 });
+  const dark = tone === 'night';
 
   return (
     <div
-      className="relative rounded-[2rem] overflow-hidden p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
-      style={{ backgroundColor: surface, backgroundImage: 'radial-gradient(55% 80% at 85% 40%, rgba(251,250,248,0.09), rgba(251,250,248,0) 70%)' }}
+      className={`relative rounded-[2rem] sm:rounded-[2.75rem] overflow-hidden p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center ${
+        dark ? 'text-[#FCFAFD]' : 'text-[#1B1926]'
+      }`}
+      style={{ background: TONES[tone] }}
       onPointerMove={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
         mx.set((e.clientX - r.left) / r.width - 0.5);
@@ -39,27 +59,31 @@ export const PageHero: React.FC<{
         my.set(0);
       }}
     >
-      <div className="lg:col-span-7 space-y-7 relative z-10">
-        <h2 className="text-3xl sm:text-5xl font-bold leading-[1.04] tracking-[-0.045em] text-[#FBFAF8] max-w-xl">
-          {tagline}
-        </h2>
-        <dl className="grid grid-cols-3 gap-3">
-          {stats.slice(0, 3).map((st) => (
-            <div key={st.label} className="rounded-2xl p-4 border border-[#FBFAF8]/15 bg-[#FBFAF8]/[0.06]">
-              <dd className="text-3xl sm:text-4xl font-bold tracking-[-0.04em] tabular-nums text-[#FBFAF8]">
-                <Counter value={st.value} decimals={st.decimals} />
-                {st.suffix && <span className="text-base font-semibold">{st.suffix}</span>}
-              </dd>
-              <dt className="text-xs sm:text-sm font-medium text-[#FBFAF8]/70 mt-0.5">{st.label}</dt>
-            </div>
-          ))}
-        </dl>
+      <div className="lg:col-span-7 space-y-6 relative z-10 min-w-0">
+        <div className="space-y-3">
+          <h1 className="text-[2.6rem] sm:text-6xl lg:text-7xl leading-[0.98] break-words">{title}</h1>
+          <p className="text-base sm:text-lg leading-relaxed max-w-md opacity-80">{tagline}</p>
+        </div>
+        {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+        {stats.length > 0 && (
+          <dl className={`flex flex-wrap gap-x-8 gap-y-3 pt-5 border-t ${dark ? 'border-white/20' : 'border-[#1B1926]/15'}`}>
+            {stats.map((st) => (
+              <div key={st.label}>
+                <dd className="font-serif text-3xl sm:text-4xl tabular-nums">
+                  <Counter value={st.value} decimals={st.decimals} />
+                  {st.suffix && <span className="text-xl">{st.suffix}</span>}
+                </dd>
+                <dt className="text-sm font-medium opacity-75">{st.label}</dt>
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
 
-      <div className="lg:col-span-5 relative" style={{ perspective: 1000 }}>
+      <div className="lg:col-span-5 relative min-w-0" style={{ perspective: 1000 }}>
         <motion.div
           style={{ rotateX: rotX, rotateY: rotY, transformStyle: 'preserve-3d' }}
-          className="relative h-[240px] sm:h-[300px]"
+          className="relative h-[230px] sm:h-[320px]"
         >
           {children}
         </motion.div>
@@ -68,7 +92,7 @@ export const PageHero: React.FC<{
   );
 };
 
-/** The 3D suitcase, opening as the page scrolls with the page scroll. */
+/** The 3D suitcase, opening as the page scrolls. */
 export const PackingVisual: React.FC = () => {
   const progress = useRef(0);
   useEffect(() => {
@@ -79,85 +103,42 @@ export const PackingVisual: React.FC = () => {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-  return <PackingCanvas scrollProgressRef={progress} />;
-};
-
-/** Three destination photos fanned out; hover opens the fan. */
-export const PhotoFan: React.FC<{ images: string[] }> = ({ images }) => {
-  const spread = [-14, 0, 14];
-  const shift = [-70, 0, 70];
   return (
-    <motion.div initial="rest" whileHover="open" animate="rest" className="absolute inset-0 flex items-center justify-center">
-      {images.slice(0, 3).map((src, i) => (
-        <motion.img
-          key={src}
-          src={src}
-          alt=""
-          loading="lazy"
-          variants={{
-            rest: { rotate: spread[i] * 0.6, x: shift[i] * 0.45, y: i === 1 ? -8 : 6 },
-            open: { rotate: spread[i], x: shift[i], y: i === 1 ? -18 : 10 },
-          }}
-          transition={{ type: 'spring', stiffness: 160, damping: 18 }}
-          className="absolute w-[46%] aspect-[3/4] object-cover rounded-2xl border-4 border-[#FBFAF8] shadow-[0_20px_40px_-20px_rgba(16,16,16,0.5)]"
-          style={{ zIndex: i === 1 ? 3 : 2 }}
-        />
-      ))}
-    </motion.div>
+    <Suspense fallback={null}>
+      <PackingCanvas scrollProgressRef={progress} />
+    </Suspense>
   );
 };
 
-/** The real colours of the wardrobe, set as a quiet row of tall swatches. */
-export const SwatchCloud: React.FC<{ colours: string[] }> = ({ colours }) => {
-  const list = colours.length > 0 ? colours.slice(0, 8) : ['#0B3B40', '#FBFAF8', '#0A0A0A'];
-  return (
-    <div className="absolute inset-0 flex items-end justify-center gap-2.5 pb-2">
-      {list.map((c, i) => (
-        <motion.span
-          key={`${c}-${i}`}
-          className="flex-1 max-w-[44px] rounded-full border border-[#FBFAF8]/30"
-          style={{ backgroundColor: c, transformOrigin: 'bottom' }}
-          initial={{ height: 0 }}
-          animate={{ height: `${46 + ((i * 37) % 48)}%` }}
-          transition={{ duration: 0.9, delay: i * 0.07, ease: [0.16, 1, 0.3, 1] }}
-          whileHover={{ y: -8 }}
+/** A suitcase that fills from the bottom as items are packed. */
+export const FillCaseVisual: React.FC<{ pct: number }> = ({ pct }) => (
+  <div className="absolute inset-0 flex items-center justify-center">
+    <div className="relative h-full aspect-[3/4]">
+      <span aria-hidden="true" className="absolute left-1/2 -translate-x-1/2 top-0 w-[38%] h-[16%] rounded-t-2xl border-[8px] border-b-0 border-[#1B1926]" />
+      <div
+        role="img"
+        aria-label={`${pct} percent packed`}
+        className="ps-glass absolute inset-x-0 top-[13%] bottom-[5%] rounded-[2.25rem] overflow-hidden !border-[6px] !border-[#1B1926]"
+      >
+        <motion.div
+          className="absolute inset-x-0 bottom-0"
+          style={{ background: 'linear-gradient(180deg, #FFB797, #B7A6EE 70%, #9CC3EE)' }}
+          initial={{ height: '0%' }}
+          animate={{ height: `${pct}%` }}
+          transition={{ type: 'spring', stiffness: 55, damping: 14 }}
         />
-      ))}
-    </div>
-  );
-};
-
-/** A big ring that fills to the packed percentage. */
-export const ProgressVisual: React.FC<{ pct: number }> = ({ pct }) => {
-  const r = 88;
-  const c = 2 * Math.PI * r;
-  return (
-    <div className="absolute inset-0 flex items-center justify-center">
-      <div className="relative w-[240px] h-[240px]">
-        <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90" role="img" aria-label={`${pct} percent packed`}>
-          <circle cx="100" cy="100" r={r} fill="none" stroke="#FBFAF8" strokeOpacity="0.18" strokeWidth="14" />
-          <motion.circle
-            cx="100"
-            cy="100"
-            r={r}
-            fill="none"
-            stroke="#FBFAF8"
-            strokeWidth="14"
-            strokeLinecap="round"
-            strokeDasharray={c}
-            initial={{ strokeDashoffset: c }}
-            animate={{ strokeDashoffset: c * (1 - pct / 100) }}
-            transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
-          />
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-6xl font-bold tracking-[-0.05em] tabular-nums text-[#FBFAF8]">
+        <span aria-hidden="true" className="absolute inset-y-0 left-[22%] w-2 bg-[#1B1926]/10" />
+        <span aria-hidden="true" className="absolute inset-y-0 right-[22%] w-2 bg-[#1B1926]/10" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-[#1B1926]">
+          <span className="font-serif text-6xl sm:text-7xl tabular-nums">
             <Counter value={pct} />
             <span className="text-3xl">%</span>
           </span>
-          <span className="text-sm font-medium text-[#FBFAF8]/70">packed</span>
+          <span className="text-sm font-semibold">{pct === 100 ? 'ready to zip' : 'packed'}</span>
         </div>
       </div>
+      <span aria-hidden="true" className="absolute left-[14%] bottom-0 w-5 h-5 rounded-full bg-[#1B1926]" />
+      <span aria-hidden="true" className="absolute right-[14%] bottom-0 w-5 h-5 rounded-full bg-[#1B1926]" />
     </div>
-  );
-};
+  </div>
+);

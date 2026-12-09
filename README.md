@@ -83,3 +83,11 @@ src/utils                Packing engine, storage
 
 
 The images in `docs/` are overview graphics, not screenshots. Replace them with real screenshots of the running app whenever you like (keep the same file names).
+
+## Design system (2026 redesign)
+
+- **Palette:** Powder Blue, Soft Lavender, Sunset Peach, Pearl White, Deep Charcoal. Tokens and helpers (`.ps-glass`, `.ps-dusk`, `.ps-studio`) live in `src/index.css`.
+- **Type:** Bodoni Moda (display) and Figtree (body), bundled with fontsource.
+- **Garments:** `src/components/fashion/` draws each piece as SVG tinted with its real colour; uploaded photos take over when present.
+- **Outfit suggestions** (`src/utils/styleMatcher.ts`) are rule-based on warmth and occasion tags, and weather comes only from `/api/weather`. The Gemini routes are unchanged and remain the only AI.
+- Motion respects `prefers-reduced-motion`; three.js loads lazily.

@@ -1,4 +1,6 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { CloudSun, GripVertical, Pencil, Trash2 } from 'lucide-react';
 import {
   Check,
   Heart,
@@ -28,7 +30,14 @@ import {
   estimateItemVolumeLiters,
 } from '../../utils/packingEngine';
 import { compressImageFileToJpegDataUrl, uid } from '../../utils/storage';
-import { PageHero, SwatchCloud } from './PageHero';
+import { PageHero } from './PageHero';
+import type { WeatherReport } from '../../types';
+import { WARDROBE_CATEGORIES } from '../../types';
+import { GarmentThumb } from '../fashion/GarmentArt';
+import { OutfitFlatlay } from '../fashion/OutfitFlatlay';
+import { DragGhost, usePointerDrag } from './usePointerDrag';
+import { climateFromWeather, OCCASIONS, suggestLooks, type Climate } from '../../utils/styleMatcher';
+import type { PlatformRoute } from './HomePage';
 
 interface AIOutfitStudioPlatformProps {
   lists: PackingList[];
@@ -49,6 +58,11 @@ interface AIOutfitStudioPlatformProps {
     tripId: string,
     suggestion: AIMissingPieceSuggestion
   ) => boolean;
+  onDeleteOutfit: (outfitId: string) => void;
+  styleDraft: string[];
+  onDraftConsumed: () => void;
+  onSaveWeather: (tripId: string, weather: WeatherReport) => void;
+  onNavigate: (route: PlatformRoute) => void;
 }
 
 const OCCASION_OPTIONS = [
@@ -85,6 +99,11 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
   onUpdateTripDayOutfits,
   onSyncWardrobeToTrip,
   onAddMissingPieceToShopping,
+  onDeleteOutfit,
+  styleDraft,
+  onDraftConsumed,
+  onSaveWeather,
+  onNavigate,
 }) => {
   const activeTrip = useMemo(
     () =>
@@ -199,7 +218,7 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
           name: det.name || 'Uploaded Garment',
           category: det.category as WardrobeCategory,
           colorName: det.colorName || 'Neutral',
-          colorHex: det.colorHex || '#0A0A0A',
+          colorHex: det.colorHex || '#1B1926',
           secondaryColors: det.secondaryColors || [],
           pattern: det.pattern || 'Solid',
           style: det.style || 'Smart Casual',
@@ -448,119 +467,422 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
       : wardrobe.filter((w) => w.id !== currentItem.id);
   }, [swappingSlot, wardrobe, wardrobeMap]);
 
+  // ---------------- Styling table: mix and match by hand ----------------
+  const resolve = (ids: string[]) =>
+    ids.map((id) => wardrobeMap.get(id)).filter((w): w is WardrobeItem => Boolean(w));
+
+  const [table, setTable] = useState<string[]>(() =>
+    styleDraft.length ? styleDraft : activeTrip?.dayOutfits?.[0]?.itemIds ?? []
+  );
+  const [lookName, setLookName] = useState('');
+  const [occasion, setOccasion] = useState(OCCASIONS[0].label);
+  const [climateChoice, setClimateChoice] = useState<Climate | null>(null);
+  const [drawer, setDrawer] = useState<'All' | WardrobeCategory>('All');
+  const [wearDay, setWearDay] = useState(1);
+  const [tableNote, setTableNote] = useState('');
+  const [forecastBusy, setForecastBusy] = useState(false);
+  const tableRef = useRef<HTMLElement | null>(null);
+  const tableItems = resolve(table);
+
+  useEffect(() => {
+    if (styleDraft.length) onDraftConsumed();
+  }, [styleDraft, onDraftConsumed]);
+
+  /** One piece per body slot; a dress replaces top and bottom, and the reverse. */
+  const putOnTable = (id: string) => {
+    const piece = wardrobeMap.get(id);
+    if (!piece) return;
+    setTable((prev) => {
+      if (prev.includes(id)) return prev;
+      const kept = resolve(prev).filter((other) => {
+        if (piece.category === 'Accessories') return true;
+        if (other.category === piece.category) return false;
+        if (piece.category === 'Dresses') return other.category !== 'Tops' && other.category !== 'Bottoms';
+        if (piece.category === 'Tops' || piece.category === 'Bottoms') return other.category !== 'Dresses';
+        return true;
+      });
+      return [...kept.map((k) => k.id), id];
+    });
+  };
+  const takeOff = (id: string) => setTable((prev) => prev.filter((p) => p !== id));
+  const { drag, begin, wasDragged } = usePointerDrag((id, zone) => {
+    if (zone === 'board') putOnTable(id);
+  });
+
+  const forecastClimate = climateFromWeather(activeTrip?.weather);
+  const climate: Climate = climateChoice ?? forecastClimate ?? 'Mild';
+  const rainy = !climateChoice && (activeTrip?.weather?.summary.maxRainChance ?? 0) >= 40;
+  const ideas = useMemo(
+    () => suggestLooks(wardrobe, occasion, climate, rainy),
+    [wardrobe, occasion, climate, rainy]
+  );
+
+  const tripDayCount = activeTrip
+    ? Math.min(21, Math.max(1, calculateTripDays(activeTrip.startDate, activeTrip.endDate)))
+    : 0;
+  const defaultLookName = lookName.trim() || `${occasion} look`;
+
+  const saveTable = () => {
+    if (!tableItems.length) return;
+    onSaveOutfit({
+      id: uid('outfit'),
+      name: defaultLookName,
+      itemIds: tableItems.map((i) => i.id),
+      occasion,
+      weatherFit: `${climate} weather`,
+      aiGenerated: false,
+      isFavorite: false,
+      createdAt: new Date().toISOString(),
+    });
+    setLookName('');
+    setTableNote(`Saved "${defaultLookName}". It is in Saved looks below.`);
+  };
+
+  const wearOnDay = () => {
+    if (!activeTrip || !tableItems.length) return;
+    const day = Math.min(wearDay, tripDayCount);
+    const plan: DayOutfitPlan = {
+      dayIndex: day,
+      date: addDaysToDateStr(activeTrip.startDate, day - 1),
+      label: `Day ${day}`,
+      outfitName: defaultLookName,
+      itemIds: tableItems.map((i) => i.id),
+      activity: occasion,
+    };
+    onUpdateTripDayOutfits(
+      activeTrip.id,
+      [...activeTrip.dayOutfits.filter((d) => d.dayIndex !== day), plan].sort((a, b) => a.dayIndex - b.dayIndex)
+    );
+    setTableNote(`Planned for day ${day} of ${activeTrip.title}.`);
+  };
+
+  const toPackingItems = (pieces: WardrobeItem[]): PackingItem[] =>
+    pieces.map((w, idx) => ({
+      id: uid('item'),
+      name: w.name,
+      category: w.category === 'Footwear' ? 'Footwear' : w.category === 'Accessories' ? 'Accessories' : 'Clothing',
+      quantity: 1,
+      packed: false,
+      weightGrams: w.weightGrams,
+      volumeLiters: w.volumeLiters || estimateItemVolumeLiters(w.category, w.weightGrams),
+      priority: 'Helpful',
+      notes: `${w.colorName}, from your closet`,
+      order: idx,
+    }));
+
+  const packTable = () => {
+    if (!activeTrip || !tableItems.length) return;
+    const added = onSyncWardrobeToTrip(activeTrip.id, toPackingItems(tableItems));
+    setTableNote(
+      added > 0
+        ? `Added ${added} ${added === 1 ? 'piece' : 'pieces'} to the ${activeTrip.title} checklist.`
+        : `These pieces are already on the ${activeTrip.title} checklist.`
+    );
+  };
+
+  const loadForecast = async () => {
+    if (!activeTrip) return;
+    setForecastBusy(true);
+    setTableNote('');
+    try {
+      const params = new URLSearchParams({
+        city: activeTrip.destination || activeTrip.title,
+        startDate: activeTrip.startDate,
+        endDate: activeTrip.endDate,
+      });
+      const res = await fetch(`/api/weather?${params.toString()}`);
+      const data = await res.json();
+      if (!res.ok) setTableNote(data.error || 'Could not load the forecast for this city.');
+      else {
+        const report = data as WeatherReport;
+        onSaveWeather(activeTrip.id, report);
+        setClimateChoice(null);
+        setWeatherSummary(`${report.summary.avgLow}°–${report.summary.avgHigh}°C, ${report.summary.primaryCondition}`);
+      }
+    } catch {
+      setTableNote('Unable to reach the weather service right now.');
+    } finally {
+      setForecastBusy(false);
+    }
+  };
+
+  const showOnTable = (ids: string[], name: string) => {
+    setTable(ids);
+    setLookName(name);
+    setTableNote('');
+    tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const drawerItems = drawer === 'All' ? wardrobe : wardrobe.filter((w) => w.category === drawer);
+
   return (
-    <div className="ps-work relative min-h-[calc(100vh-4rem)] py-10 sm:py-14">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="ps-work relative min-h-[calc(100vh-4rem)] py-6 sm:py-10">
+      <div className="max-w-[1240px] mx-auto px-3 sm:px-6 lg:px-8 space-y-8">
         <PageHero
-          surface="#0B3B40"
-          tagline="Dress every day of the trip from clothes you already own."
+          tone="night"
+          title="Outfit studio"
+          tagline="Mix and match what you own, plan each day of the trip, and keep the looks you love."
           stats={[
-            { label: 'Pieces owned', value: wardrobe.length },
-            { label: 'Looks saved', value: savedOutfits.length },
-            { label: 'Trips', value: lists.length },
+            { label: 'pieces owned', value: wardrobe.length },
+            { label: 'looks saved', value: savedOutfits.length },
+            { label: 'days planned', value: activeTrip?.dayOutfits.length ?? 0 },
           ]}
+          actions={
+            <>
+              {lists.length > 0 && activeTrip && (
+                <select
+                  aria-label="Link to trip"
+                  value={activeTrip.id}
+                  onChange={(e) => handleSelectTripChange(e.target.value)}
+                  className="h-11 max-w-full bg-[#FCFAFD] text-[#1B1926] text-sm font-semibold"
+                >
+                  {lists.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      Trip: {l.title}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(e) => handleUploadFiles(e.target.files)}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploadingCount > 0}
+                className="h-11 px-5 rounded-full border border-white/35 text-sm font-semibold inline-flex items-center gap-2 hover:bg-white/10 transition-colors disabled:opacity-50"
+              >
+                {uploadingCount > 0 ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                {uploadingCount > 0 ? `Analyzing ${uploadingCount}...` : 'Upload Garment Photos'}
+              </button>
+            </>
+          }
         >
-          <SwatchCloud colours={wardrobe.map((w) => w.colorHex)} />
+          <div className="ps-studio absolute inset-y-0 left-1/2 -translate-x-1/2 aspect-square max-w-full rounded-full p-8">
+            <OutfitFlatlay items={tableItems.length ? tableItems : ideas[0]?.items ?? []} photos={wardrobePhotos} className="h-full" />
+          </div>
         </PageHero>
 
-        {/* ==================== HEADER ==================== */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1">
-            <p className="inline-flex h-7 items-center rounded-full bg-[#FBFAF8]/85 px-3.5 text-xs font-semibold text-[#0A0A0A]">AI Outfit Studio</p>
-            <h1 className="text-4xl sm:text-6xl font-bold leading-[1.02] tracking-[-0.045em] text-[#0A0A0A]">
-              Owned-Wardrobe Styling
-            </h1>
-            <p className="text-sm text-[#0A0A0A]/70 max-w-2xl">
-              Upload photos of clothes you actually own. Gemini Vision catalogs each piece and builds non-repeating, weather-ready combinations exclusively from your wardrobe.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={(e) => handleUploadFiles(e.target.files)}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploadingCount > 0}
-              className="h-10 px-4 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/20 text-sm font-medium text-[#0A0A0A] inline-flex items-center gap-2 hover:border-[#0A0A0A] transition-colors disabled:opacity-50 whitespace-nowrap"
-            >
-              {uploadingCount > 0 ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Upload className="w-4 h-4" />
-              )}
-              <span>
-                {uploadingCount > 0
-                  ? `Analyzing ${uploadingCount}...`
-                  : 'Upload Garment Photos'}
-              </span>
-            </button>
-          </div>
-        </div>
-
         {(uploadNotice || statusMessage) && (
-          <div className="rounded-lg bg-[#BCD2CF]/40 border border-[#0A0A0A]/12 px-4 py-3 text-sm font-medium text-[#0A0A0A]">
+          <div role="status" className="rounded-2xl bg-[#BDD8F4]/60 px-5 py-3 text-sm font-medium">
             {uploadNotice || statusMessage}
           </div>
         )}
-
         {(uploadError || matchError) && (
-          <div className="rounded-lg bg-[#E6DFD2]/50 border border-[#0A0A0A]/15 px-4 py-3 text-sm font-medium text-[#0A0A0A]">
+          <div role="alert" className="rounded-2xl bg-[#FFCDB5]/70 px-5 py-3 text-sm font-medium">
             {uploadError || matchError}
           </div>
         )}
 
+        {/* ==================== STYLING TABLE ==================== */}
+        <section ref={tableRef} aria-label="Styling table" className="scroll-mt-20 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
+          <div className="lg:col-span-7 min-w-0 space-y-3">
+            <div
+              data-dropzone="board"
+              className={`ps-dusk relative rounded-[2.25rem] p-6 sm:p-10 transition-shadow ${drag?.overZone === 'board' ? 'ring-4 ring-[#5B48A0]' : ''}`}
+            >
+              <OutfitFlatlay
+                items={tableItems}
+                photos={wardrobePhotos}
+                onPick={(item) => takeOff(item.id)}
+                pickLabel={(item) => `Take ${item.name} off the table`}
+                className="max-w-[460px] mx-auto"
+              />
+              {tableItems.length === 0 && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 pointer-events-none">
+                  <p className="font-serif text-3xl">An empty table</p>
+                  <p className="text-sm mt-1 max-w-xs">Tap or drag pieces from your closet, or try one of the matches below.</p>
+                </div>
+              )}
+              {tableItems.length > 0 && (
+                <button type="button" onClick={() => setTable([])} className="ps-glass absolute right-4 top-4 z-10 h-9 px-4 rounded-full text-xs font-semibold">
+                  Clear table
+                </button>
+              )}
+            </div>
+
+            <div className="ps-glass rounded-[2rem] p-4 space-y-3">
+              <p className="text-sm text-[#1B1926]/75">
+                {tableItems.length
+                  ? `${tableItems.length} pieces, ${tableItems.reduce((n, i) => n + i.volumeLiters, 0).toFixed(1)} L, ${(tableItems.reduce((n, i) => n + i.weightGrams, 0) / 1000).toFixed(2)} kg. Tap a piece to take it off.`
+                  : 'Your outfit totals show up here.'}
+              </p>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  aria-label="Outfit name"
+                  value={lookName}
+                  onChange={(e) => setLookName(e.target.value)}
+                  placeholder="Name this outfit"
+                  className="h-11 flex-1 min-w-0 bg-white border border-[#1B1926]/10 text-sm"
+                />
+                <button type="button" onClick={saveTable} disabled={!tableItems.length} className="h-11 px-5 rounded-full bg-[#1B1926] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 active:scale-95 transition-transform disabled:opacity-40">
+                  <Heart className="w-4 h-4" />
+                  Save outfit
+                </button>
+              </div>
+              {activeTrip && (
+                <div className="flex flex-wrap gap-2">
+                  <select aria-label="Trip day" value={Math.min(wearDay, tripDayCount)} onChange={(e) => setWearDay(Number(e.target.value))} className="h-10 bg-white border border-[#1B1926]/10 text-sm">
+                    {Array.from({ length: tripDayCount }, (_, i) => (
+                      <option key={i} value={i + 1}>Day {i + 1}</option>
+                    ))}
+                  </select>
+                  <button type="button" onClick={wearOnDay} disabled={!tableItems.length} className="h-10 px-4 rounded-full bg-[#D9D0F7] text-sm font-semibold disabled:opacity-40">
+                    Wear on this day
+                  </button>
+                  <button type="button" onClick={packTable} disabled={!tableItems.length} className="h-10 px-4 rounded-full bg-[#BDD8F4] text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-40">
+                    <Luggage className="w-4 h-4" />
+                    Pack these
+                  </button>
+                </div>
+              )}
+              <p role="status" className="text-sm font-semibold text-[#5B48A0]">{tableNote}</p>
+            </div>
+          </div>
+
+          {/* Closet drawer: a swipeable strip on phones, a grid on desktop */}
+          <div className="lg:col-span-5 min-w-0 rounded-[2.25rem] bg-white/80 p-4 sm:p-5 space-y-3 self-stretch">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="text-2xl">Your pieces</h2>
+              <button type="button" onClick={() => onNavigate('digital-wardrobe')} className="text-sm font-semibold underline underline-offset-4">
+                Open closet
+              </button>
+            </div>
+            <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+              {(['All', ...WARDROBE_CATEGORIES] as Array<'All' | WardrobeCategory>).map((c) => (
+                <button key={c} type="button" aria-pressed={drawer === c} onClick={() => setDrawer(c)} className={`shrink-0 h-8 px-3.5 rounded-full text-xs font-semibold ${drawer === c ? 'bg-[#1B1926] text-white' : 'bg-[#F1EEF7]'}`}>
+                  {c}
+                </button>
+              ))}
+            </div>
+            <div className="flex lg:grid lg:grid-cols-3 gap-2.5 overflow-x-auto lg:overflow-y-auto lg:max-h-[600px] snap-x no-scrollbar p-1">
+              {drawerItems.map((item) => {
+                const on = table.includes(item.id);
+                return (
+                  <div key={item.id} onPointerDown={begin(item.id, item.name)} className="relative shrink-0 w-28 lg:w-auto snap-start select-none">
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.9 }}
+                      aria-pressed={on}
+                      aria-label={on ? `Take ${item.name} off the table` : `Put ${item.name} on the table`}
+                      onClick={() => {
+                        if (wasDragged()) return;
+                        if (on) takeOff(item.id);
+                        else putOnTable(item.id);
+                      }}
+                      className={`ps-studio block w-full aspect-square rounded-3xl overflow-hidden ${on ? 'ring-[3px] ring-[#5B48A0]' : ''}`}
+                    >
+                      <GarmentThumb item={item} photos={wardrobePhotos} className="w-full h-full" />
+                    </motion.button>
+                    {on && (
+                      <span aria-hidden="true" className="absolute right-1.5 top-1.5 w-5 h-5 rounded-full bg-[#5B48A0] text-white flex items-center justify-center">
+                        <Check className="w-3 h-3" />
+                      </span>
+                    )}
+                    <span data-grip aria-hidden="true" className="absolute left-1 top-1 p-1 opacity-45 cursor-grab" style={{ touchAction: 'none' }}>
+                      <GripVertical className="w-3.5 h-3.5" />
+                    </span>
+                    <p className="mt-1 text-[11px] font-medium leading-tight line-clamp-2">{item.name}</p>
+                  </div>
+                );
+              })}
+              {drawerItems.length === 0 && <p className="col-span-3 text-sm py-8 text-center w-full">Nothing in this category yet.</p>}
+            </div>
+          </div>
+        </section>
+        <DragGhost drag={drag} />
+
+        {/* ==================== CLOSET MATCHES (rules, not AI) ==================== */}
+        <section aria-label="Outfit suggestions" className="space-y-4">
+          <div className="space-y-1">
+            <h2 className="text-3xl sm:text-4xl">Matches for {activeTrip?.destination || 'your next day out'}</h2>
+            <p className="text-sm text-[#1B1926]/70 max-w-2xl">
+              Picked by simple rules from the climate and occasion tags on your own pieces.{' '}
+              {forecastClimate && !climateChoice
+                ? `Climate comes from your saved forecast: ${activeTrip!.weather!.summary.avgLow}° to ${activeTrip!.weather!.summary.avgHigh}°C${rainy ? ', with rain likely' : ''}.`
+                : forecastClimate
+                ? 'You have overridden the forecast.'
+                : 'No forecast is loaded, so choose the climate yourself.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {OCCASIONS.map((o) => (
+              <button key={o.label} type="button" aria-pressed={occasion === o.label} onClick={() => setOccasion(o.label)} className={`h-9 px-4 rounded-full text-sm font-semibold transition-colors ${occasion === o.label ? 'bg-[#1B1926] text-white' : 'bg-white'}`}>
+                {o.label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {(['Warm', 'Mild', 'Cold'] as Climate[]).map((c) => (
+              <button key={c} type="button" aria-pressed={climate === c} onClick={() => setClimateChoice(c)} className={`h-9 px-4 rounded-full text-sm font-semibold ${climate === c ? 'bg-[#5B48A0] text-white' : 'bg-white'}`}>
+                {c}
+              </button>
+            ))}
+            {activeTrip && (
+              <button type="button" onClick={loadForecast} disabled={forecastBusy || !isOnline} className="h-9 px-4 rounded-full border border-[#1B1926]/20 text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-50">
+                {forecastBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CloudSun className="w-4 h-4" />}
+                {activeTrip.weather ? 'Use latest forecast' : 'Load forecast'}
+              </button>
+            )}
+          </div>
+          {ideas.length === 0 ? (
+            <p className="rounded-3xl bg-white/80 p-8 text-center text-sm">
+              Add a top and a bottom, or a dress, that suits {climate.toLowerCase()} weather to get matches.
+            </p>
+          ) : (
+            <div className="flex md:grid md:grid-cols-3 gap-4 overflow-x-auto snap-x no-scrollbar">
+              {ideas.map((idea) => (
+                <article key={idea.key} className="shrink-0 w-[78%] sm:w-[46%] md:w-auto snap-start rounded-[2rem] bg-white/85 p-4 space-y-3">
+                  <div className="ps-studio rounded-3xl p-4">
+                    <OutfitFlatlay items={idea.items} photos={wardrobePhotos} />
+                  </div>
+                  <p className="text-sm text-[#1B1926]/75 min-h-10">{idea.items.map((i) => i.name).join(', ')}</p>
+                  <button type="button" onClick={() => showOnTable(idea.items.map((i) => i.id), `${occasion} look`)} className="w-full h-10 rounded-full bg-[#1B1926] text-white text-sm font-semibold">
+                    Try it on the table
+                  </button>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
         {/* ==================== STYLING BRIEF & CONTROLS ==================== */}
-        <div className="rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/10 p-6 space-y-5">
+        <div className="rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-serif text-2xl font-medium text-[#0A0A0A]">
-                Trip Styling Brief
+              <h2 className="font-serif text-2xl font-medium text-[#1B1926]">
+                Plan the whole trip with AI
               </h2>
-              <p className="text-xs text-[#0A0A0A]/65 mt-0.5">
+              <p className="text-xs text-[#1B1926]/65 mt-0.5">
                 Using {wardrobe.length} owned wardrobe pieces ({wardrobe.filter((w) => w.photoId).length}{' '}
                 photo-scanned).
               </p>
             </div>
-            {lists.length > 0 && activeTrip && (
-              <select
-                aria-label="Link to trip"
-                value={activeTrip.id}
-                onChange={(e) => handleSelectTripChange(e.target.value)}
-                className="h-10 px-3.5 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-xs font-medium text-[#0A0A0A]"
-              >
-                {lists.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    Trip: {l.title}
-                  </option>
-                ))}
-              </select>
-            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <label className="space-y-1.5 text-xs font-medium text-[#0A0A0A]/75">
+            <label className="space-y-1.5 text-xs font-medium text-[#1B1926]/75">
               <span>Destination</span>
               <input
                 type="text"
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
-                className="w-full h-10 px-3 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm text-[#0A0A0A]"
+                className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
               />
             </label>
 
-            <label className="space-y-1.5 text-xs font-medium text-[#0A0A0A]/75">
+            <label className="space-y-1.5 text-xs font-medium text-[#1B1926]/75">
               <span>Days to Style</span>
               <select
                 value={durationDays}
                 onChange={(e) => setDurationDays(Number(e.target.value))}
-                className="w-full h-10 px-3 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm text-[#0A0A0A]"
+                className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
               >
                 {[2, 3, 4, 5, 6, 7].map((d) => (
                   <option key={d} value={d}>
@@ -570,14 +892,14 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
               </select>
             </label>
 
-            <label className="space-y-1.5 text-xs font-medium text-[#0A0A0A]/75">
+            <label className="space-y-1.5 text-xs font-medium text-[#1B1926]/75">
               <span>Expected Weather</span>
               <input
                 type="text"
                 list="weather-presets"
                 value={weatherSummary}
                 onChange={(e) => setWeatherSummary(e.target.value)}
-                className="w-full h-10 px-3 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm text-[#0A0A0A]"
+                className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
               />
               <datalist id="weather-presets">
                 {WEATHER_OPTIONS.map((opt) => (
@@ -588,7 +910,7 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs font-medium text-[#0A0A0A]/75">Occasions</p>
+            <p className="text-xs font-medium text-[#1B1926]/75">Occasions</p>
             <div className="flex flex-wrap gap-2">
               {OCCASION_OPTIONS.map((occ) => {
                 const selected = selectedOccasions.includes(occ);
@@ -599,8 +921,8 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
                     onClick={() => toggleOccasion(occ)}
                     className={`h-9 px-3.5 rounded-lg text-xs font-medium border transition-colors ${
                       selected
-                        ? 'bg-[#0B3B40] text-[#FBFAF8] border-[#0A0A0A]'
-                        : 'bg-[#FBFAF8] text-[#0A0A0A] border-[#0A0A0A]/15 hover:border-[#0A0A0A]'
+                        ? 'bg-[#1B1926] text-[#FCFAFD] border-[#1B1926]'
+                        : 'bg-[#FCFAFD] text-[#1B1926] border-[#1B1926]/15 hover:border-[#1B1926]'
                     }`}
                   >
                     {occ}
@@ -610,8 +932,8 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[#0A0A0A]/10 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-[#0A0A0A]/75">
+          <div className="pt-2 border-t border-[#1B1926]/10 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-[#1B1926]/75">
               {aiConfigured
                 ? 'Powered by Gemini Vision & Owned-Wardrobe Capsule Engine'
                 : 'Configure GEMINI_API_KEY in Secrets to enable live AI vision & matching'}
@@ -620,7 +942,7 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
               type="button"
               onClick={handleGenerateOutfits}
               disabled={matching || wardrobe.length < 2}
-              className="h-11 px-6 rounded-full bg-[#0B3B40] text-[#FBFAF8] text-sm font-medium inline-flex items-center gap-2 hover:bg-[#0A0A0A]/88 transition-colors disabled:opacity-50"
+              className="h-11 px-6 rounded-full bg-[#1B1926] text-[#FCFAFD] text-sm font-medium inline-flex items-center gap-2 hover:bg-[#1B1926]/88 transition-colors disabled:opacity-50"
             >
               {matching ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -642,13 +964,13 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
         {session && activeOutfit && (
           <div className="space-y-6">
             {/* Capsule Metrics & Sync Bar */}
-            <div className="rounded-3xl bg-[#D5DCD9]/45 border border-[#0A0A0A]/10 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="rounded-3xl bg-[#D9D0F7]/45 border border-[#1B1926]/10 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
               <div className="space-y-1 max-w-2xl">
-                <p className="text-xs font-medium text-[#0A0A0A]/65">Capsule Efficiency Summary</p>
-                <p className="text-sm font-medium text-[#0A0A0A] leading-relaxed">
+                <p className="text-xs font-medium text-[#1B1926]/65">Capsule Efficiency Summary</p>
+                <p className="text-sm font-medium text-[#1B1926] leading-relaxed">
                   {session.capsuleSummary}
                 </p>
-                <p className="text-xs text-[#0A0A0A]/70 tabular-nums">
+                <p className="text-xs text-[#1B1926]/70 tabular-nums">
                   {session.stats.totalOutfits} unique looks · {session.stats.uniquePiecesUsed}{' '}
                   pieces packed · {session.stats.reusedPiecesCount} versatile items reused
                 </p>
@@ -657,7 +979,7 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
                 <button
                   type="button"
                   onClick={handleSyncCapsuleToSuitcase}
-                  className="h-10 px-5 rounded-full bg-[#0B3B40] text-[#FBFAF8] text-xs font-medium inline-flex items-center gap-2 hover:bg-[#0A0A0A]/88 transition-colors shrink-0 self-start lg:self-auto"
+                  className="h-10 px-5 rounded-full bg-[#1B1926] text-[#FCFAFD] text-xs font-medium inline-flex items-center gap-2 hover:bg-[#1B1926]/88 transition-colors shrink-0 self-start lg:self-auto"
                 >
                   <Luggage className="w-4 h-4" />
                   <span>Sync Capsule to {activeTrip.title}</span>
@@ -679,8 +1001,8 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
                     }}
                     className={`h-10 px-4 rounded-lg text-xs font-medium border transition-colors ${
                       isActive
-                        ? 'bg-[#0B3B40] text-[#FBFAF8] border-[#0A0A0A]'
-                        : 'bg-[#FBFAF8] text-[#0A0A0A] border-[#0A0A0A]/15 hover:border-[#0A0A0A]'
+                        ? 'bg-[#1B1926] text-[#FCFAFD] border-[#1B1926]'
+                        : 'bg-[#FCFAFD] text-[#1B1926] border-[#1B1926]/15 hover:border-[#1B1926]'
                     }`}
                   >
                     Day {look.dayIndex} · {look.occasion}
@@ -690,17 +1012,17 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
             </div>
 
             {/* Active Outfit Composition Card */}
-            <div className="rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/10 p-6 space-y-6">
+            <div className="rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-6 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div className="space-y-1">
-                  <p className="text-xs font-medium text-[#0A0A0A]/75">
+                  <p className="text-xs font-medium text-[#1B1926]/75">
                     Day {activeOutfit.dayIndex}
                     {activeOutfit.date ? ` · ${activeOutfit.date}` : ''} · {activeOutfit.occasion}
                   </p>
-                  <h3 className="font-serif text-3xl font-medium text-[#0A0A0A]">
+                  <h3 className="font-serif text-3xl font-medium text-[#1B1926]">
                     {activeOutfit.title}
                   </h3>
-                  <p className="text-xs text-[#0A0A0A]/65">
+                  <p className="text-xs text-[#1B1926]/65">
                     Weather fit: {activeOutfit.weatherFit}
                   </p>
                 </div>
@@ -708,19 +1030,26 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSaveLook(activeOutfit)}
-                  className="h-10 px-4 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-xs font-medium text-[#0A0A0A] inline-flex items-center gap-1.5 hover:border-[#0A0A0A] transition-colors shrink-0 self-start"
+                  className="h-10 px-4 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-xs font-medium text-[#1B1926] inline-flex items-center gap-1.5 hover:border-[#1B1926] transition-colors shrink-0 self-start"
                 >
                   <Heart className="w-3.5 h-3.5" />
                   <span>Save Outfit</span>
                 </button>
               </div>
 
-              {/* Garment Collage Grid (Zero Overlaid Text — Clean Captions Below) */}
+              <div className="ps-dusk rounded-3xl p-5 space-y-3">
+                <OutfitFlatlay items={resolve(activeOutfit.itemIds)} photos={wardrobePhotos} className="max-w-[360px] mx-auto" />
+                <button type="button" onClick={() => showOnTable(activeOutfit.itemIds, activeOutfit.title)} className="ps-glass mx-auto flex h-10 px-4 rounded-full text-sm font-semibold items-center gap-1.5">
+                  <Pencil className="w-3.5 h-3.5" />
+                  Edit on the table
+                </button>
+              </div>
+
+              {/* Pieces, with swap */}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                 {activeOutfit.itemIds.map((itemId) => {
                   const piece = wardrobeMap.get(itemId);
                   if (!piece) return null;
-                  const photo = piece.photoId ? wardrobePhotos[piece.photoId] : undefined;
                   const isSwappingThis =
                     swappingSlot?.outfitId === activeOutfit.id &&
                     swappingSlot?.itemId === itemId;
@@ -728,32 +1057,19 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
                   return (
                     <div
                       key={itemId}
-                      className={`rounded-3xl border overflow-hidden flex flex-col justify-between bg-[#FBFAF8] ${
-                        isSwappingThis ? 'border-[#0A0A0A] ring-1 ring-[#0A0A0A]' : 'border-[#0A0A0A]/10'
+                      className={`rounded-3xl border overflow-hidden flex flex-col justify-between bg-[#FCFAFD] ${
+                        isSwappingThis ? 'border-[#1B1926] ring-1 ring-[#1B1926]' : 'border-[#1B1926]/10'
                       }`}
                     >
-                      <div className="aspect-square w-full bg-[#FBFAF8] flex items-center justify-center overflow-hidden">
-                        {photo ? (
-                          <img loading="lazy" decoding="async"
-                            src={photo}
-                            alt={piece.name}
-                            className="w-full h-full object-cover block"
-                          />
-                        ) : (
-                          <span
-                            className="w-12 h-12 rounded-lg border border-[#0A0A0A]/15 flex items-center justify-center"
-                            style={{ backgroundColor: piece.colorHex }}
-                          >
-                            <Shirt className="w-6 h-6 text-[#FBFAF8]" />
-                          </span>
-                        )}
+                      <div className="ps-studio aspect-square w-full flex items-center justify-center overflow-hidden">
+                        <GarmentThumb item={piece} photos={wardrobePhotos} className="w-full h-full" />
                       </div>
                       <div className="p-3.5 space-y-2">
                         <div>
-                          <p className="text-xs font-semibold text-[#0A0A0A] truncate">
+                          <p className="text-xs font-semibold text-[#1B1926] truncate">
                             {piece.name}
                           </p>
-                          <p className="text-[11px] text-[#0A0A0A]/75 truncate">
+                          <p className="text-[11px] text-[#1B1926]/75 truncate">
                             {piece.category} · {piece.colorName}
                           </p>
                         </div>
@@ -766,7 +1082,7 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
                                 : { outfitId: activeOutfit.id, itemId }
                             )
                           }
-                          className="w-full h-8 rounded-md bg-[#FBFAF8] border border-[#0A0A0A]/12 text-[11px] font-medium text-[#0A0A0A] inline-flex items-center justify-center gap-1 hover:border-[#0A0A0A] transition-colors"
+                          className="w-full h-8 rounded-md bg-[#FCFAFD] border border-[#1B1926]/12 text-[11px] font-medium text-[#1B1926] inline-flex items-center justify-center gap-1 hover:border-[#1B1926] transition-colors"
                         >
                           <RefreshCw className="w-3 h-3" />
                           <span>{isSwappingThis ? 'Cancel Swap' : 'Swap Piece'}</span>
@@ -779,8 +1095,8 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
 
               {/* Inline Swap Selector Panel */}
               {swappingSlot && swappingSlot.outfitId === activeOutfit.id && (
-                <div className="rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/15 p-4 space-y-3">
-                  <p className="text-xs font-semibold text-[#0A0A0A]">
+                <div className="rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/15 p-4 space-y-3">
+                  <p className="text-xs font-semibold text-[#1B1926]">
                     Choose a replacement from your wardrobe:
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -795,12 +1111,12 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
                             cand.id
                           )
                         }
-                        className="p-2.5 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/12 hover:border-[#0A0A0A] text-left transition-colors"
+                        className="p-2.5 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/12 hover:border-[#1B1926] text-left transition-colors"
                       >
-                        <p className="text-xs font-semibold text-[#0A0A0A] truncate">
+                        <p className="text-xs font-semibold text-[#1B1926] truncate">
                           {cand.name}
                         </p>
-                        <p className="text-[11px] text-[#0A0A0A]/75 truncate">
+                        <p className="text-[11px] text-[#1B1926]/75 truncate">
                           {cand.category} · {cand.colorName}
                         </p>
                       </button>
@@ -810,16 +1126,16 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
               )}
 
               {/* Styling Explanation */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#0A0A0A]/10">
-                <div className="rounded-lg bg-[#FBFAF8] p-4 space-y-1">
-                  <p className="text-xs font-semibold text-[#0A0A0A]">Why this combination works</p>
-                  <p className="text-sm text-[#0A0A0A]/75 leading-relaxed">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#1B1926]/10">
+                <div className="rounded-lg bg-[#FCFAFD] p-4 space-y-1">
+                  <p className="text-xs font-semibold text-[#1B1926]">Why this combination works</p>
+                  <p className="text-sm text-[#1B1926]/75 leading-relaxed">
                     {activeOutfit.whyItWorks}
                   </p>
                 </div>
-                <div className="rounded-lg bg-[#BCD2CF]/25 p-4 space-y-1">
-                  <p className="text-xs font-semibold text-[#0A0A0A]">Styling note</p>
-                  <p className="text-sm text-[#0A0A0A]/75 leading-relaxed">
+                <div className="rounded-lg bg-[#BDD8F4]/25 p-4 space-y-1">
+                  <p className="text-xs font-semibold text-[#1B1926]">Styling note</p>
+                  <p className="text-sm text-[#1B1926]/75 leading-relaxed">
                     {activeOutfit.stylingTip}
                   </p>
                 </div>
@@ -828,10 +1144,10 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
 
             {/* Missing Wardrobe Pieces Recommendations */}
             {session.missingPieces.length > 0 && (
-              <div className="rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/10 p-6 space-y-4">
+              <div className="rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-6 space-y-4">
                 <div>
-                  <p className="text-xs font-medium text-[#0A0A0A]/75">Wardrobe Gap Analysis</p>
-                  <h3 className="font-serif text-2xl font-medium text-[#0A0A0A]">
+                  <p className="text-xs font-medium text-[#1B1926]/75">Wardrobe Gap Analysis</p>
+                  <h3 className="font-serif text-2xl font-medium text-[#1B1926]">
                     High-Impact Pieces to Expand Your Capsule
                   </h3>
                 </div>
@@ -839,19 +1155,19 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
                   {session.missingPieces.map((piece) => (
                     <div
                       key={piece.name}
-                      className="rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/10 p-4 flex flex-col justify-between gap-3"
+                      className="rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-4 flex flex-col justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-sm font-semibold text-[#0A0A0A]">{piece.name}</p>
-                          <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#E6DFD2]/60 text-[#0A0A0A] shrink-0">
+                          <p className="text-sm font-semibold text-[#1B1926]">{piece.name}</p>
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#FFCDB5]/60 text-[#1B1926] shrink-0">
                             +{piece.unlockedCombosCount} looks
                           </span>
                         </div>
-                        <p className="text-xs text-[#0A0A0A]/65">
+                        <p className="text-xs text-[#1B1926]/65">
                           {piece.category} · Suggested shade: {piece.colorSuggestion}
                         </p>
-                        <p className="text-xs text-[#0A0A0A]/75 leading-relaxed">
+                        <p className="text-xs text-[#1B1926]/75 leading-relaxed">
                           {piece.impactSummary}
                         </p>
                       </div>
@@ -866,7 +1182,7 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
                                 : `"${piece.name}" is already in your shopping list.`
                             );
                           }}
-                          className="h-9 px-3.5 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-xs font-medium text-[#0A0A0A] inline-flex items-center justify-center gap-1.5 hover:border-[#0A0A0A] transition-colors self-start"
+                          className="h-9 px-3.5 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-xs font-medium text-[#1B1926] inline-flex items-center justify-center gap-1.5 hover:border-[#1B1926] transition-colors self-start"
                         >
                           <ShoppingBag className="w-3.5 h-3.5" />
                           <span>Add to Shopping List</span>
@@ -880,64 +1196,44 @@ export const AIOutfitStudioPlatform: React.FC<AIOutfitStudioPlatformProps> = ({
           </div>
         )}
 
-        {/* ==================== SAVED FAVORITE OUTFITS ==================== */}
-        <div className="rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/10 p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-[#0A0A0A]/75">Saved Looks</p>
-              <h2 className="font-serif text-2xl font-medium text-[#0A0A0A]">
-                Favorite Combinations ({savedOutfits.length})
-              </h2>
-            </div>
-          </div>
-
+        {/* ==================== SAVED LOOKS ==================== */}
+        <section aria-label="Saved looks" className="space-y-4">
+          <h2 className="text-3xl sm:text-4xl">Saved looks</h2>
           {savedOutfits.length === 0 ? (
-            <p className="text-sm text-[#0A0A0A]/75 py-4">
-              Generate daily looks above and save your favorites for quick packing reuse.
-            </p>
+            <p className="rounded-3xl bg-white/80 p-8 text-center text-sm">Save an outfit from the table and it will wait for you here.</p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {savedOutfits.slice(0, 6).map((look) => (
-                <div
-                  key={look.id}
-                  className="rounded-3xl bg-[#FBFAF8]/65 border border-[#0A0A0A]/10 p-4 flex flex-col justify-between gap-3"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-serif text-xl font-medium text-[#0A0A0A]">
-                        {look.name}
-                      </h3>
-                      <button
-                        type="button"
-                        onClick={() => onToggleFavoriteOutfit(look.id)}
-                        aria-label="Toggle favorite"
-                        className="p-1 text-[#0A0A0A] hover:opacity-70"
-                      >
-                        <Heart
-                          className={`w-4 h-4 ${look.isFavorite ? 'fill-[#0A0A0A]' : ''}`}
-                        />
-                      </button>
-                    </div>
-                    <p className="text-xs text-[#0A0A0A]/65">
-                      {look.occasion} · {look.weatherFit}
-                    </p>
-                    <ul className="text-xs text-[#0A0A0A]/80 space-y-1 pt-1">
-                      {look.itemIds.map((id) => {
-                        const w = wardrobeMap.get(id);
-                        return w ? (
-                          <li key={id} className="flex items-center gap-1.5 truncate">
-                            <Check className="w-3 h-3 text-[#0A0A0A]/75 shrink-0" />
-                            <span className="truncate">{w.name}</span>
-                          </li>
-                        ) : null;
-                      })}
-                    </ul>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {savedOutfits.map((look) => (
+                <article key={look.id} className="rounded-[2rem] bg-white/85 p-4 space-y-3 flex flex-col">
+                  <button type="button" onClick={() => showOnTable(look.itemIds, look.name)} aria-label={`Wear ${look.name} again`} className="ps-studio rounded-3xl p-5 block transition-transform hover:-translate-y-1">
+                    <OutfitFlatlay items={resolve(look.itemIds)} photos={wardrobePhotos} />
+                  </button>
+                  <div className="flex-1">
+                    <h3 className="font-serif text-xl">{look.name}</h3>
+                    <p className="text-sm text-[#1B1926]/65">{look.occasion}, {look.weatherFit}</p>
+                    <p className="text-xs text-[#1B1926]/65 mt-1">{resolve(look.itemIds).map((w) => w.name).join(', ')}</p>
                   </div>
-                </div>
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={() => showOnTable(look.itemIds, look.name)} className="flex-1 h-10 rounded-full bg-[#1B1926] text-white text-sm font-semibold">
+                      Wear again
+                    </button>
+                    <button type="button" onClick={() => onToggleFavoriteOutfit(look.id)} aria-label={`Favourite ${look.name}`} aria-pressed={look.isFavorite} className="w-10 h-10 rounded-full bg-[#F1EEF7] flex items-center justify-center active:scale-75 transition-transform">
+                      <Heart className={`w-4 h-4 ${look.isFavorite ? 'fill-[#A8432A] text-[#A8432A]' : ''}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.confirm(`Delete "${look.name}"?`) && onDeleteOutfit(look.id)}
+                      aria-label={`Delete ${look.name}`}
+                      className="w-10 h-10 rounded-full bg-[#F1EEF7] flex items-center justify-center"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </article>
               ))}
             </div>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

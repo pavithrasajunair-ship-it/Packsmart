@@ -104,7 +104,7 @@ export const DragGhost: React.FC<{ drag: DragState | null }> = ({ drag }) => {
   return createPortal(
     <div
       aria-hidden="true"
-      className="fixed left-0 top-0 z-[100] pointer-events-none rounded-full bg-[#0B3B40] text-[#FBFAF8] text-xs font-semibold px-3.5 py-2 shadow-[0_18px_40px_-12px_rgba(10,10,10,0.55)] border border-[#FBFAF8]/25 max-w-[220px] truncate"
+      className="fixed left-0 top-0 z-[100] pointer-events-none rounded-full bg-[#1B1926] text-[#FCFAFD] text-xs font-semibold px-3.5 py-2 shadow-[0_18px_40px_-12px_rgba(10,10,10,0.55)] border border-[#FCFAFD]/25 max-w-[220px] truncate"
       style={{ transform: `translate3d(${drag.x + 14}px, ${drag.y + 14}px, 0)` }}
     >
       {drag.label}

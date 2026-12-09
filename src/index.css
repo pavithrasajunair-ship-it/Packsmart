@@ -2,22 +2,27 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Type: one family, Plus Jakarta Sans. Headlines are heavy and tight, body is regular. */
-  --font-serif: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-editorial: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Bodoni Moda carries headlines like a fashion masthead; Figtree does the work. */
+  --font-serif: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
+  --font-editorial: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
+  --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
+  --font-sans: "Figtree Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Figtree Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* PackSmart palette: midnight teal, soft pearl, jet black. */
-  --color-teal: #0B3B40;
-  --color-pearl: #FBFAF8;
-  --color-jet: #0A0A0A;
-  --color-black: #0A0A0A;
-  --color-white: #FBFAF8;
-  --color-ink: #0A0A0A;
-  --color-paper: #FBFAF8;
-  --color-ivory: #FBFAF8;
+  /* PackSmart palette: powder blue, soft lavender, sunset peach, pearl, deep charcoal. */
+  --color-charcoal: #1B1926;
+  --color-pearl: #FCFAFD;
+  --color-mist: #F1EEF7;
+  --color-powder: #BDD8F4;
+  --color-lavender: #D9D0F7;
+  --color-peach: #FFCDB5;
+  --color-iris: #5B48A0;
+  --color-ember: #A8432A;
+  --color-black: #1B1926;
+  --color-white: #FCFAFD;
+  --color-ink: #1B1926;
+  --color-paper: #FCFAFD;
+  --color-ivory: #FCFAFD;
 }
 
 @layer base {
@@ -48,8 +53,8 @@
   h1, h2, .font-editorial {
     font-family: var(--font-serif);
     font-optical-sizing: auto;
-    font-weight: 700;
-    letter-spacing: -0.035em;
+    font-weight: 600;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
   h3, h4 {
@@ -75,7 +80,7 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--ps-black);
+    outline: 2px solid var(--ps-teal);
     outline-offset: 2px;
   }
 
@@ -146,8 +151,50 @@
   }
 }
 
-/* Workspace cards float above the pastel ground. */
-.ps-work [class*="rounded-3xl"][class*="bg-[#FBFAF8]"] {
-  box-shadow: 0 24px 60px -34px rgba(16, 16, 16, 0.38);
-  border-color: rgba(16, 16, 16, 0.06);
+/* Headline tracking wins over the tighter utilities used for the old sans face. */
+h1, h2 { letter-spacing: -0.015em; font-optical-sizing: auto; }
+
+/* Surfaces float on soft violet-tinted light. */
+.ps-work [class*="rounded-3xl"][class*="bg-[#FCFAFD]"] {
+  box-shadow: 0 30px 70px -48px rgba(70, 52, 130, 0.55);
+  border-color: rgba(91, 72, 160, 0.10);
 }
+.ps-work input:not([type="color"]):not([type="checkbox"]):not([type="number"]),
+.ps-work select { border-radius: 999px; padding-inline: 1rem; }
+
+/* Frosted glass: only for things that really sit over other content. */
+.ps-glass {
+  background: rgba(252, 250, 253, 0.68);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 18px 44px -26px rgba(55, 40, 110, 0.45);
+}
+
+/* The dusk sky seen from a window seat: powder, lavender, then sunset. */
+.ps-dusk {
+  background:
+    radial-gradient(60% 55% at 82% 88%, rgba(255, 176, 138, 0.85), transparent 70%),
+    radial-gradient(55% 60% at 8% 8%, rgba(255, 255, 255, 0.85), transparent 70%),
+    linear-gradient(165deg, #BDD8F4 0%, #D9D0F7 52%, #FFCDB5 100%);
+}
+
+/* A soft studio sweep behind garments. */
+.ps-studio {
+  background:
+    radial-gradient(75% 60% at 50% 18%, rgba(255, 255, 255, 0.95), transparent 75%),
+    linear-gradient(180deg, #F4F1FA, #E7E1F5);
+}
+
+@keyframes ps-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -12px; }
+}
+.ps-float { animation: ps-float 6s ease-in-out infinite; }
+
+@keyframes ps-sway {
+  0%, 100% { rotate: -1.2deg; }
+  50% { rotate: 1.2deg; }
+}
+.ps-hanger { transform-origin: 50% 0; }
+.ps-hanger:hover, .ps-hanger:focus-visible { animation: ps-sway 1.4s ease-in-out infinite; }
