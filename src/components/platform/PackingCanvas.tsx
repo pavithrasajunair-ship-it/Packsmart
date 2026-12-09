@@ -7,11 +7,11 @@ interface PackingCanvasProps {
   className?: string;
 }
 
-const TEAL = 0x14646b;
-const TEAL_DEEP = 0x0b3b40;
-const PEARL = 0xfbfaf8;
-const PEARL_DIM = 0xdfe7e4;
-const JET = 0x0a0a0a;
+const TEAL = 0xb7a6ee;
+const TEAL_DEEP = 0x3a3358;
+const PEARL = 0xfcfafd;
+const PEARL_DIM = 0xbdd8f4;
+const JET = 0x2a2640;
 
 /** A rounded, bevelled slab centred on the origin: w wide, h tall, d deep. */
 function slab(w: number, h: number, d: number, radius: number, bevel: number): THREE.BufferGeometry {
@@ -78,14 +78,14 @@ export const PackingCanvas: React.FC<PackingCanvasProps> = ({ scrollProgressRef,
     camera.position.set(0.25, 0.5, 7.4);
     camera.lookAt(0, 0.05, 0);
 
-    scene.add(new THREE.HemisphereLight(0xdff3f2, 0x0b3b40, 0.9));
+    scene.add(new THREE.HemisphereLight(0xf3e9ff, 0x3a3358, 0.9));
     const key = new THREE.DirectionalLight(0xffffff, 2.1);
     key.position.set(2.5, 4, 5);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0x9fd3d6, 1.4);
+    const rim = new THREE.DirectionalLight(0xffb99a, 1.4);
     rim.position.set(-4, 1.5, -2);
     scene.add(rim);
-    const fill = new THREE.PointLight(0xfbfaf8, 0.9, 12);
+    const fill = new THREE.PointLight(0xfcfafd, 0.9, 12);
     fill.position.set(-2.5, 0.5, 4);
     scene.add(fill);
 
@@ -442,13 +442,13 @@ export const PackingCanvas: React.FC<PackingCanvasProps> = ({ scrollProgressRef,
             type="button"
             onClick={() => toggleLidRef.current()}
             aria-pressed={lidClosed}
-            className="absolute right-2 top-2 z-10 h-8 px-3.5 rounded-full border border-[#FBFAF8]/35 bg-[#0B3B40]/70 text-xs font-semibold text-[#FBFAF8] hover:bg-[#FBFAF8]/15 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FBFAF8]"
+            className="absolute right-2 top-2 z-10 h-8 px-3.5 rounded-full ps-glass text-xs font-semibold text-[#1B1926] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1B1926]"
           >
             {lidClosed ? 'Open the case' : 'Close the case'}
           </button>
           <p
             aria-hidden="true"
-            className={`pointer-events-none absolute left-2 top-3 z-10 text-xs font-medium text-[#FBFAF8]/70 transition-opacity duration-500 ${
+            className={`pointer-events-none absolute left-2 top-3 z-10 text-xs font-medium text-[#1B1926]/70 transition-opacity duration-500 ${
               touched ? 'opacity-0' : 'opacity-100'
             }`}
           >

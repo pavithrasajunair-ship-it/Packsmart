@@ -446,7 +446,7 @@ export default function App() {
       shareCode: Math.random().toString(36).slice(2, 8).toUpperCase(),
       allowMemberEdits: true,
       groupMembers: [
-        { id: 'm-owner', name: userName, role: 'Owner', initials: userInitials, color: '#D5DCD9' },
+        { id: 'm-owner', name: userName, role: 'Owner', initials: userInitials, color: '#D9D0F7' },
       ],
       groupActivity: [],
       groupSuggestions: [],
@@ -565,6 +565,12 @@ export default function App() {
             ),
           }))
         }
+        onDeleteOutfit={(outfitId: string) =>
+          setState((prev) => ({
+            ...prev,
+            savedOutfits: prev.savedOutfits.filter((o) => o.id !== outfitId),
+          }))
+        }
         onUpdateTripDayOutfits={handleUpdateTripDayOutfits}
         onSyncWardrobeToTrip={handleSyncWardrobeToTrip}
         onAddMissingPieceToShopping={handleAddMissingPieceToShopping}
@@ -592,9 +598,9 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FBFAF8] text-[#0A0A0A] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#FCFAFD] text-[#1B1926] flex flex-col font-sans">
       {/* Minimal Editorial Workspace Top Bar (Strict 3-Zone Contract) */}
-      <header className="sticky top-0 z-30 h-16 bg-[#FBFAF8]/95 backdrop-blur-sm border-b border-[#0A0A0A]/10">
+      <header className="sticky top-0 z-30 h-16 bg-[#FCFAFD]/95 backdrop-blur-sm border-b border-[#1B1926]/10">
         <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
           <button
             type="button"
@@ -605,27 +611,27 @@ export default function App() {
             className="flex items-center gap-2.5 min-h-[44px] whitespace-nowrap shrink-0"
           >
             <BrandLogo size={28} />
-            <span className="font-serif font-semibold text-xl tracking-tight text-[#0A0A0A]">
+            <span className="font-serif font-semibold text-xl tracking-tight text-[#1B1926]">
               PackSmart
             </span>
           </button>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#0A0A0A]/65">
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#1B1926]/65">
             <button
               type="button"
               onClick={() => {
                 setSurfaceMode('editorial');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="hover:text-[#0A0A0A] transition-colors whitespace-nowrap"
+              className="hover:text-[#1B1926] transition-colors whitespace-nowrap"
             >
               Platform Home
             </button>
             <button
               type="button"
               onClick={() => navigateTab('trips')}
-              className={`hover:text-[#0A0A0A] transition-colors whitespace-nowrap ${
-                activeTab === 'trips' ? 'text-[#0A0A0A] underline underline-offset-4' : ''
+              className={`hover:text-[#1B1926] transition-colors whitespace-nowrap ${
+                activeTab === 'trips' ? 'text-[#1B1926] underline underline-offset-4' : ''
               }`}
             >
               My Trips
@@ -633,8 +639,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateTab('wardrobe')}
-              className={`hover:text-[#0A0A0A] transition-colors whitespace-nowrap ${
-                activeTab === 'wardrobe' ? 'text-[#0A0A0A] underline underline-offset-4' : ''
+              className={`hover:text-[#1B1926] transition-colors whitespace-nowrap ${
+                activeTab === 'wardrobe' ? 'text-[#1B1926] underline underline-offset-4' : ''
               }`}
             >
               AI Outfit Studio
@@ -642,8 +648,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateTab('essentials')}
-              className={`hover:text-[#0A0A0A] transition-colors whitespace-nowrap ${
-                activeTab === 'essentials' ? 'text-[#0A0A0A] underline underline-offset-4' : ''
+              className={`hover:text-[#1B1926] transition-colors whitespace-nowrap ${
+                activeTab === 'essentials' ? 'text-[#1B1926] underline underline-offset-4' : ''
               }`}
             >
               Document Vault
@@ -652,7 +658,7 @@ export default function App() {
 
           <div className="flex items-center gap-3 shrink-0">
             {!isOnline && (
-              <span className="text-xs font-medium text-[#0A0A0A] bg-[#E6DFD2] rounded-md px-2.5 py-1 flex items-center gap-1 whitespace-nowrap">
+              <span className="text-xs font-medium text-[#1B1926] bg-[#FFCDB5] rounded-md px-2.5 py-1 flex items-center gap-1 whitespace-nowrap">
                 <WifiOff className="w-3.5 h-3.5" />
                 <span>Offline</span>
               </span>
@@ -663,7 +669,7 @@ export default function App() {
                 setSurfaceMode('editorial');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="md:hidden h-9 px-3 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-xs font-medium text-[#0A0A0A] whitespace-nowrap"
+              className="md:hidden h-9 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-xs font-medium text-[#1B1926] whitespace-nowrap"
             >
               Platform
             </button>
@@ -671,7 +677,7 @@ export default function App() {
               type="button"
               onClick={() => navigateTab('profile')}
               aria-label="Open Profile"
-              className="w-9 h-9 rounded-lg bg-[#0B3B40] text-[#FBFAF8] text-xs font-semibold flex items-center justify-center shrink-0"
+              className="w-9 h-9 rounded-lg bg-[#1B1926] text-[#FCFAFD] text-xs font-semibold flex items-center justify-center shrink-0"
             >
               {state.user.initials}
             </button>
@@ -682,7 +688,7 @@ export default function App() {
       {/* Main Responsive Content Canvas */}
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-24">
         {sharedImportNotice && (
-          <div className="mb-4 p-3.5 rounded-2xl bg-[#BCD2CF66] dark:bg-[#0B3B40] text-[#0A0A0A] dark:text-[#FBFAF8] text-xs font-semibold">
+          <div className="mb-4 p-3.5 rounded-2xl bg-[#BDD8F466] dark:bg-[#1B1926] text-[#1B1926] dark:text-[#FCFAFD] text-xs font-semibold">
             {sharedImportNotice}
           </div>
         )}
@@ -883,7 +889,7 @@ export default function App() {
       {/* Fixed 5-Tab Workspace Navigation Bar */}
       <nav
         aria-label="Primary workspace navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 bg-[#FBFAF8]/95 backdrop-blur-sm border-t border-[#0A0A0A]/10 pb-safe"
+        className="fixed bottom-0 left-0 right-0 z-40 bg-[#FCFAFD]/95 backdrop-blur-sm border-t border-[#1B1926]/10 pb-safe"
       >
         <div className="max-w-xl mx-auto grid grid-cols-5 items-center h-16 px-1">
           {[
@@ -905,8 +911,8 @@ export default function App() {
                 aria-current={isActive ? 'page' : undefined}
                 className={`flex flex-col items-center justify-center min-h-[48px] transition-colors ${
                   isActive
-                    ? 'text-[#0A0A0A]'
-                    : 'text-[#0A0A0A]/50 hover:text-[#0A0A0A]'
+                    ? 'text-[#1B1926]'
+                    : 'text-[#1B1926]/50 hover:text-[#1B1926]'
                 }`}
               >
                 <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.7]'}`} />

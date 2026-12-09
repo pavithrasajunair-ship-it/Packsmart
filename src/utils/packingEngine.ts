@@ -250,14 +250,14 @@ export interface SuitcaseAnalysis {
 }
 
 const COMPARTMENT_COLORS: Record<string, string> = {
-  Clothing: '#D5DCD9',
-  Footwear: '#0A0A0A',
-  Electronics: '#BCD2CF',
-  Toiletries: '#BCD2CF',
-  Accessories: '#E6DFD2',
-  'Medicines & First Aid': '#E6DFD2',
-  Documents: '#0A0A0A',
-  Miscellaneous: '#D5DCD9',
+  Clothing: '#D9D0F7',
+  Footwear: '#1B1926',
+  Electronics: '#BDD8F4',
+  Toiletries: '#BDD8F4',
+  Accessories: '#FFCDB5',
+  'Medicines & First Aid': '#FFCDB5',
+  Documents: '#1B1926',
+  Miscellaneous: '#D9D0F7',
 };
 
 export function analyzeSuitcaseSpace(
@@ -293,7 +293,7 @@ export function analyzeSuitcaseSpace(
       volumeLiters: Number(data.vol.toFixed(1)),
       percentOfBag: Math.round((data.vol / Math.max(capacityLiters, totalVolumeLiters)) * 100),
       weightKg: Number((data.grams / 1000).toFixed(2)),
-      color: COMPARTMENT_COLORS[category] || '#D5DCD9',
+      color: COMPARTMENT_COLORS[category] || '#D9D0F7',
     }))
     .sort((a, b) => b.volumeLiters - a.volumeLiters);
 

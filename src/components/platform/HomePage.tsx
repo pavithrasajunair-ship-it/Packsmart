@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import type { OutfitCombination, PackingList, WardrobeItem } from '../../types';
 import { analyzeSuitcaseSpace, daysUntilDate } from '../../utils/packingEngine';
-import { PackingCanvas } from './PackingCanvas';
+import { HeroSuitcase } from '../fashion/HeroSuitcase';
 import { LineRevealText, MagneticButton, prefersReducedMotion } from '../editorial/MotionPrimitives';
 import { CapsuleCalculator, DepartureBoard } from './HomeExtras';
 import { PackingStorySection } from '../editorial/PackingStorySection';
@@ -86,12 +86,12 @@ const ScrollMarquee: React.FC<{ words: string[]; reverse?: boolean }> = ({ words
     <div ref={wrapRef} aria-hidden="true" className="relative overflow-hidden py-4 sm:py-5 select-none">
       <div
         ref={rowRef}
-        className="flex w-max items-center gap-5 sm:gap-8 text-[clamp(1rem,2vw,1.6rem)] leading-none font-semibold tracking-[-0.02em] text-[#0A0A0A] will-change-transform"
+        className="flex w-max items-center gap-5 sm:gap-8 text-[clamp(1rem,2vw,1.6rem)] leading-none font-semibold tracking-[-0.02em] text-[#1B1926] will-change-transform"
       >
         {line.map((w, i) => (
           <React.Fragment key={`${w}-${i}`}>
             <span>{w}</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#0A0A0A]/40 shrink-0" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#1B1926]/40 shrink-0" />
           </React.Fragment>
         ))}
       </div>
@@ -121,91 +121,6 @@ export const HomePage: React.FC<HomePageProps> = ({
   const daysLeft = activeTrip ? daysUntilDate(activeTrip.startDate) : null;
 
   /* ------------------------------------------------------------------ */
-  /* Scene 1: hero. The suitcase is the single memorable object.         */
-  /* ------------------------------------------------------------------ */
-  const heroRef = useRef<HTMLElement | null>(null);
-  const headRef = useRef<HTMLDivElement | null>(null);
-  const caseWrapRef = useRef<HTMLDivElement | null>(null);
-  const parallaxRef = useRef<HTMLDivElement | null>(null);
-  const captionRef = useRef<HTMLParagraphElement | null>(null);
-  const suitcaseScroll = useRef(0);
-  const quickX = useRef<((v: number) => void) | null>(null);
-  const quickY = useRef<((v: number) => void) | null>(null);
-
-  // Layout effect: the hero's pin must exist before the pinned sections below it measure themselves.
-  useLayoutEffect(() => {
-    const hero = heroRef.current;
-    if (!hero || prefersReducedMotion()) return;
-
-    if (parallaxRef.current) {
-      quickX.current = gsap.quickTo(parallaxRef.current, 'x', { duration: 0.8, ease: 'power3' });
-      quickY.current = gsap.quickTo(parallaxRef.current, 'y', { duration: 0.8, ease: 'power3' });
-    }
-
-    const mm = gsap.matchMedia();
-
-    // Desktop: the hero pins and the scene transforms while you scroll through it.
-    mm.add('(min-width: 1024px)', () => {
-      const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: hero,
-          start: 'top top',
-          end: '+=120%',
-          pin: true,
-          scrub: 1.2,
-          anticipatePin: 1,
-          refreshPriority: 10,
-          onUpdate: (self) => {
-            suitcaseScroll.current = self.progress;
-          },
-        },
-      });
-      tl.to(headRef.current, { yPercent: -22, opacity: 0, ease: 'power2.in' }, 0.05)
-        .to(caseWrapRef.current, { xPercent: -46, scale: 1.18, ease: 'power2.inOut' }, 0)
-        .fromTo(captionRef.current, { opacity: 0, y: 24 }, { opacity: 1, y: 0, ease: 'power2.out' }, 0.55);
-      return () => {
-        tl.scrollTrigger?.kill();
-        tl.kill();
-        suitcaseScroll.current = 0;
-      };
-    });
-
-    // Phones and tablets: no pin, the suitcase simply turns as the hero leaves.
-    mm.add('(max-width: 1023px)', () => {
-      const st = ScrollTrigger.create({
-        trigger: hero,
-        start: 'top top',
-        end: 'bottom top',
-        scrub: true,
-        onUpdate: (self) => {
-          suitcaseScroll.current = self.progress;
-        },
-      });
-      if (captionRef.current) gsap.set(captionRef.current, { opacity: 1, y: 0 });
-      return () => st.kill();
-    });
-
-    const refresh = window.setTimeout(() => ScrollTrigger.refresh(), 700);
-    const onLoad = () => ScrollTrigger.refresh();
-    window.addEventListener('load', onLoad);
-
-    return () => {
-      window.clearTimeout(refresh);
-      window.removeEventListener('load', onLoad);
-      mm.revert();
-    };
-  }, []);
-
-  const handleHeroMove = (e: React.PointerEvent<HTMLElement>) => {
-    const hero = heroRef.current;
-    if (!hero || !quickX.current || !quickY.current) return;
-    const r = hero.getBoundingClientRect();
-    quickX.current(((e.clientX - r.left) / r.width - 0.5) * -30);
-    quickY.current(((e.clientY - r.top) / r.height - 0.5) * -18);
-  };
-
-  /* ------------------------------------------------------------------ */
   /* Scene 3: spatial deck. Browse the four tools in 3D, no scrolling.   */
   /* ------------------------------------------------------------------ */
   const modules: DeckModule[] = [
@@ -221,8 +136,8 @@ export const HomePage: React.FC<HomePageProps> = ({
           : '40L carry-on optimizer',
       cta: 'Open Smart Packing',
       features: ['Suitcase volume tracking','Weight and allowance checks','Checklist by category'],
-      surface: '#0B3B40',
-      ink: '#FBFAF8',
+      surface: '#1B1926',
+      ink: '#FCFAFD',
     },
     {
       route: 'ai-outfit-studio',
@@ -233,8 +148,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       stat: `${wardrobe.length} pieces owned, ${savedOutfits.length} looks saved`,
       cta: 'Open AI Outfit Studio',
       features: ['Weather-ready looks','No repeated outfits','Built from clothes you own'],
-      surface: '#FBFAF8',
-      ink: '#0A0A0A',
+      surface: '#FFCDB5',
+      ink: '#1B1926',
     },
     {
       route: 'trip-planner',
@@ -247,8 +162,8 @@ export const HomePage: React.FC<HomePageProps> = ({
         : `${lists.length} itineraries`,
       cta: 'Open Trip Planner',
       features: ['Live destination forecast','Departure countdown','Saved itineraries'],
-      surface: '#0A0A0A',
-      ink: '#FBFAF8',
+      surface: '#BDD8F4',
+      ink: '#1B1926',
     },
     {
       route: 'digital-wardrobe',
@@ -259,8 +174,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       stat: `${wardrobe.filter((w) => w.photoId).length} items scanned from photos`,
       cta: 'Browse Wardrobe',
       features: ['AI tagging from a photo','Tops to outerwear','Search and filters'],
-      surface: '#CFDCDA',
-      ink: '#0A0A0A',
+      surface: '#D9D0F7',
+      ink: '#1B1926',
     },
   ];
 
@@ -376,10 +291,10 @@ export const HomePage: React.FC<HomePageProps> = ({
         defaults: { ease: 'none' },
         scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.8 },
       });
-      tl.to(sky, { backgroundColor: '#E2E8E5', duration: 1 })
-        .to(sky, { backgroundColor: '#ECE9E3', duration: 1 })
-        .to(sky, { backgroundColor: '#DCE5E2', duration: 1 })
-        .to(sky, { backgroundColor: '#ECE9E3', duration: 1 });
+      tl.to(sky, { backgroundColor: '#D9D0F7', duration: 1 })
+        .to(sky, { backgroundColor: '#FFE0D1', duration: 1 })
+        .to(sky, { backgroundColor: '#D5E6F9', duration: 1 })
+        .to(sky, { backgroundColor: '#EDE8FB', duration: 1 });
     }, root);
     return () => ctx.revert();
   }, []);
@@ -433,75 +348,68 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <div ref={rootRef} className="relative text-[#0A0A0A]">
+    <div ref={rootRef} className="relative text-[#1B1926]">
       {/* One continuous sky behind every scene: dawn powder, dusk lavender, sunset peach. */}
       <div
         ref={skyRef}
         aria-hidden="true"
-        className="fixed inset-0 z-0 pointer-events-none bg-[#BCD2CF]"
+        className="fixed inset-0 z-0 pointer-events-none bg-[#BDD8F4]"
         style={{ backgroundImage: 'radial-gradient(70% 55% at 75% 15%, rgba(255,255,255,0.65), rgba(255,255,255,0) 70%)' }}
       />
       <div className="relative z-10">
-      {/* ==================== SCENE 1: HERO, PINNED ON DESKTOP ==================== */}
-      <section
-        ref={heroRef}
-        onPointerMove={handleHeroMove}
-        aria-label="PackSmart introduction"
-        className="relative min-h-[100svh] overflow-hidden flex items-center bg-[#0B3B40] text-[#FBFAF8]"
-      >
-        <div
-          aria-hidden="true"
-          className="absolute inset-0"
-          style={{ backgroundImage: 'radial-gradient(55% 60% at 72% 48%, rgba(251,250,248,0.10), rgba(251,250,248,0) 70%)' }}
-        />
-        <div className="relative w-full max-w-[1320px] mx-auto px-6 sm:px-10 pt-24 pb-20 lg:pt-20 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-          <div ref={headRef} className="lg:col-span-6 relative z-10 space-y-8">
+      {/* ==================== HERO ==================== */}
+      <section aria-label="PackSmart introduction" className="ps-dusk relative min-h-[calc(100svh-4rem)] overflow-hidden flex items-center">
+        <div className="relative w-full max-w-[1320px] mx-auto px-5 sm:px-10 py-12 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-6 relative z-10 space-y-7 text-center lg:text-left">
             <LineRevealText
               as="h1"
               trigger="mount"
-              className="text-[clamp(2.7rem,6.6vw,6rem)] leading-[0.98] tracking-[-0.045em] text-[#FBFAF8]"
-              lines={['Pack less stress.', 'Travel with', 'confidence.']}
+              className="text-[clamp(2.75rem,6.1vw,5.6rem)] leading-[1.02]"
+              lines={['Pack smarter.', 'Travel lighter.', 'Look better.']}
             />
-            <p className="max-w-md text-base sm:text-lg leading-relaxed text-[#FBFAF8]/75">
-              Plan the trip, read the forecast, fit the suitcase and style every day from clothes you already own.
+            <p className="max-w-md mx-auto lg:mx-0 text-base sm:text-lg leading-relaxed text-[#1B1926]/80">
+              Your personal travel stylist and intelligent packing companion. Plan outfits, organize essentials, and make
+              every journey effortless.
             </p>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
               <MagneticButton
-                onClick={() => onNavigate('dashboard')}
+                onClick={() => onNavigate('smart-packing')}
                 cursorLabel="Go"
-                className="h-12 px-7 rounded-full bg-[#FBFAF8] text-[#0A0A0A] text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap"
+                className="h-13 px-8 rounded-full bg-[#1B1926] text-[#FCFAFD] text-base font-semibold inline-flex items-center gap-2 whitespace-nowrap shadow-[0_20px_34px_-18px_rgba(27,25,38,0.8)]"
               >
-                <span>Open dashboard</span>
-                <ArrowRight className="w-4 h-4" />
+                <Luggage className="w-4 h-4" />
+                <span>Start Packing</span>
               </MagneticButton>
               <button
                 type="button"
-                onClick={() => onNavigate('ai-outfit-studio')}
-                className="h-12 px-7 rounded-full border border-[#FBFAF8]/35 text-sm font-medium text-[#FBFAF8] hover:bg-[#FBFAF8]/10 transition-colors whitespace-nowrap"
+                onClick={() => onNavigate('digital-wardrobe')}
+                className="ps-glass h-13 px-8 rounded-full text-base font-semibold inline-flex items-center gap-2 whitespace-nowrap transition-transform hover:-translate-y-0.5"
               >
-                Try AI Outfit Studio
+                <Shirt className="w-4 h-4" />
+                Explore Your Wardrobe
               </button>
             </div>
+            {activeTrip && (
+              <button
+                type="button"
+                onClick={() => onNavigate('dashboard')}
+                className="ps-glass mx-auto lg:mx-0 flex items-center gap-4 rounded-3xl p-2.5 pr-6 text-left transition-transform hover:-translate-y-0.5"
+              >
+                <img src={activeTrip.coverImage} alt="" className="w-16 h-16 rounded-2xl object-cover" />
+                <span>
+                  <span className="block font-serif text-lg leading-tight">{activeTrip.title}</span>
+                  <span className="block text-sm text-[#1B1926]/70 tabular-nums">
+                    {daysLeft !== null && daysLeft > 0 ? `Leaves in ${daysLeft} days` : daysLeft === 0 ? 'Leaves today' : 'Open your dashboard'}
+                    , {packedPct}% packed
+                  </span>
+                </span>
+              </button>
+            )}
           </div>
-
-          <div className="lg:col-span-6 relative">
-            <div ref={caseWrapRef} className="will-change-transform">
-              <div ref={parallaxRef} className="h-[46vh] sm:h-[54vh] lg:h-[72vh]">
-                <PackingCanvas scrollProgressRef={suitcaseScroll} />
-              </div>
-            </div>
-            <p
-              ref={captionRef}
-              className="absolute left-0 right-0 bottom-0 text-center text-sm text-[#FBFAF8]/75 lg:opacity-0"
-            >
-              Open it up and everything has its place.
-            </p>
+          <div className="lg:col-span-6">
+            <HeroSuitcase wardrobe={wardrobe} />
           </div>
         </div>
-
-        <span aria-hidden="true" className="hidden lg:block absolute left-1/2 bottom-6 w-px h-10 bg-[#FBFAF8]/20 overflow-hidden">
-          <span className="block w-full h-full bg-[#FBFAF8] ps-scroll-cue" />
-        </span>
       </section>
 
       <ScrollMarquee words={['Plan', 'Pack', 'Style', 'Go']} />
@@ -513,7 +421,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section
         ref={deckRef}
         aria-label="Browse the four PackSmart tools"
-        className="relative text-[#0A0A0A] min-h-screen flex items-center overflow-hidden"
+        className="relative text-[#1B1926] min-h-screen flex items-center overflow-hidden"
       >
         <div className="w-full max-w-[1320px] mx-auto px-6 sm:px-10 py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
           <div className="lg:col-span-5 space-y-7 relative z-10">
@@ -533,14 +441,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className="space-y-4"
                 >
                   <h3 className="font-serif text-3xl">{current.title}</h3>
-                  <p className="max-w-md text-base leading-relaxed text-[#0A0A0A]/75">
+                  <p className="max-w-md text-base leading-relaxed text-[#1B1926]/75">
                     {current.description}
                   </p>
                   <p className="text-sm font-medium tabular-nums">{current.stat}</p>
                   <button
                     type="button"
                     onClick={() => onNavigate(current.route)}
-                    className="h-11 px-6 rounded-full bg-[#0B3B40] text-[#FBFAF8] text-sm font-medium inline-flex items-center gap-2 hover:bg-[#0A0A0A]/85 transition-colors"
+                    className="h-11 px-6 rounded-full bg-[#1B1926] text-[#FCFAFD] text-sm font-medium inline-flex items-center gap-2 hover:bg-[#1B1926]/85 transition-colors"
                   >
                     <span>{current.cta}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -548,13 +456,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </motion.div>
               </AnimatePresence>
             </div>
-            <p className="hidden lg:block text-sm text-[#0A0A0A]/70">Scroll to move through the tools, or drag the cards.</p>
+            <p className="hidden lg:block text-sm text-[#1B1926]/70">Scroll to move through the tools, or drag the cards.</p>
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => go(-1)}
                 aria-label="Previous tool"
-                className="w-11 h-11 rounded-full border border-[#0A0A0A]/30 flex items-center justify-center hover:bg-[#FBFAF8]/60 transition-colors"
+                className="w-11 h-11 rounded-full border border-[#1B1926]/30 flex items-center justify-center hover:bg-[#FCFAFD]/60 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
@@ -562,7 +470,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 type="button"
                 onClick={() => go(1)}
                 aria-label="Next tool"
-                className="w-11 h-11 rounded-full border border-[#0A0A0A]/30 flex items-center justify-center hover:bg-[#FBFAF8]/60 transition-colors"
+                className="w-11 h-11 rounded-full border border-[#1B1926]/30 flex items-center justify-center hover:bg-[#FCFAFD]/60 transition-colors"
               >
                 <ArrowRight className="w-4 h-4" />
               </button>
@@ -575,7 +483,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     aria-current={i === active}
                     onClick={() => setActive(i)}
                     className={`h-2 rounded-full transition-all duration-300 ${
-                      i === active ? 'w-8 bg-[#0B3B40]' : 'w-2 bg-[#0A0A0A]/30'
+                      i === active ? 'w-8 bg-[#1B1926]' : 'w-2 bg-[#1B1926]/30'
                     }`}
                   />
                 ))}
@@ -657,7 +565,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       color: m.ink,
                       gridArea: '1 / 1',
                     }}
-                    className="ps-card relative overflow-hidden w-[min(72vw,330px)] h-[360px] sm:h-[430px] rounded-[28px] p-7 flex flex-col justify-between gap-6 border border-[#0A0A0A]/15 outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
+                    className="ps-card relative overflow-hidden w-[min(72vw,330px)] h-[360px] sm:h-[430px] rounded-[28px] p-7 flex flex-col justify-between gap-6 border border-[#1B1926]/15 outline-none focus-visible:ring-2 focus-visible:ring-[#1B1926]"
                   >
                     <span
                       aria-hidden="true"
@@ -665,7 +573,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       style={{
                         opacity: 'var(--spot, 0)',
                         backgroundImage: `radial-gradient(260px circle at var(--mx, 50%) var(--my, 40%), ${
-                          m.ink === '#FBFAF8' ? 'rgba(251,250,248,0.20)' : 'rgba(11,59,64,0.14)'
+                          m.ink === '#FCFAFD' ? 'rgba(252,250,253,0.20)' : 'rgba(91,72,160,0.14)'
                         }, rgba(0,0,0,0) 65%)`,
                       }}
                     />
@@ -765,7 +673,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   : ['Ready for your', 'next journey']
               }
             />
-            <p className="max-w-xl text-base leading-relaxed text-[#0A0A0A]/75">
+            <p className="max-w-xl text-base leading-relaxed text-[#1B1926]/75">
               {activeTrip
                 ? `${activeTrip.destination || activeTrip.tripType}, ${activeTrip.startDate} to ${activeTrip.endDate}. Check the live weather, finish the timeline or zip the suitcase.`
                 : 'Create your first itinerary to generate a packing list, a live forecast and wardrobe combinations.'}
@@ -774,14 +682,14 @@ export const HomePage: React.FC<HomePageProps> = ({
               <MagneticButton
                 onClick={() => onNavigate('dashboard')}
                 cursorLabel="Go"
-                className="h-12 px-7 rounded-full bg-[#0B3B40] text-[#FBFAF8] text-sm font-medium whitespace-nowrap"
+                className="h-12 px-7 rounded-full bg-[#1B1926] text-[#FCFAFD] text-sm font-medium whitespace-nowrap"
               >
                 Go to dashboard
               </MagneticButton>
               <button
                 type="button"
                 onClick={() => onNavigate('trip-planner')}
-                className="h-12 px-7 rounded-full border border-[#0A0A0A]/30 text-sm font-medium hover:bg-[#D5DCD9]/50 transition-colors whitespace-nowrap"
+                className="h-12 px-7 rounded-full border border-[#1B1926]/30 text-sm font-medium hover:bg-[#D9D0F7]/50 transition-colors whitespace-nowrap"
               >
                 Plan a new trip
               </button>
@@ -791,14 +699,14 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div data-speed="-0.5" className="lg:col-span-5 flex flex-col items-center gap-6">
             <div className="relative w-[220px] h-[220px] sm:w-[260px] sm:h-[260px]">
               <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90" role="img" aria-label={`Packing readiness ${packedPct} percent`}>
-                <circle cx="100" cy="100" r="88" fill="none" stroke="#0B3B40" strokeOpacity="0.14" strokeWidth="10" />
+                <circle cx="100" cy="100" r="88" fill="none" stroke="#1B1926" strokeOpacity="0.14" strokeWidth="10" />
                 <circle
                   ref={ringRef}
                   cx="100"
                   cy="100"
                   r="88"
                   fill="none"
-                  stroke="#0B3B40"
+                  stroke="#1B1926"
                   strokeWidth="10"
                   strokeLinecap="round"
                 />
@@ -808,24 +716,24 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <span ref={ringTextRef} />
                   <span className="text-3xl">%</span>
                 </span>
-                <span className="text-sm text-[#0A0A0A]/65">packed</span>
+                <span className="text-sm text-[#1B1926]/65">packed</span>
               </div>
             </div>
             <dl className="grid grid-cols-3 gap-6 text-center tabular-nums">
               <div>
-                <dt className="text-xs text-[#0A0A0A]/60">Departure</dt>
+                <dt className="text-xs text-[#1B1926]/60">Departure</dt>
                 <dd className="text-sm font-semibold mt-0.5">
                   {daysLeft !== null && daysLeft >= 0 ? `${daysLeft} days` : 'Ready'}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#0A0A0A]/60">Suitcase</dt>
+                <dt className="text-xs text-[#1B1926]/60">Suitcase</dt>
                 <dd className="text-sm font-semibold mt-0.5">
                   {metrics ? `${metrics.totalVolumeLiters}L / ${metrics.capacityLiters}L` : '40L'}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#0A0A0A]/60">Forecast</dt>
+                <dt className="text-xs text-[#1B1926]/60">Forecast</dt>
                 <dd className="text-sm font-semibold mt-0.5 inline-flex items-center gap-1">
                   <CloudSun className="w-3.5 h-3.5" />
                   <span>{activeTrip?.weather ? `${activeTrip.weather.summary.avgHigh}°C` : 'Live API'}</span>
@@ -837,11 +745,11 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* ==================== FOOTER ==================== */}
-      <footer className="relative bg-[#0A0A0A] text-[#FBFAF8]">
+      <footer className="relative bg-[#1B1926] text-[#FCFAFD]">
         <div className="max-w-[1320px] mx-auto px-6 sm:px-10 py-12 flex flex-col sm:flex-row sm:items-end justify-between gap-8">
           <div className="space-y-1">
             <p className="font-serif text-4xl">PackSmart</p>
-            <p className="text-sm text-[#FBFAF8]/70">Pack less stress. Travel with confidence.</p>
+            <p className="text-sm text-[#FCFAFD]/70">Pack less stress. Travel with confidence.</p>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
             {(
@@ -857,7 +765,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 key={route}
                 type="button"
                 onClick={() => onNavigate(route)}
-                className="text-[#FBFAF8]/75 hover:text-[#FBFAF8] underline-offset-4 hover:underline transition-colors"
+                className="text-[#FCFAFD]/75 hover:text-[#FCFAFD] underline-offset-4 hover:underline transition-colors"
               >
                 {label}
               </button>
@@ -865,7 +773,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <button
               type="button"
               onClick={onOpenVault}
-              className="text-[#FBFAF8]/75 hover:text-[#FBFAF8] underline-offset-4 hover:underline transition-colors"
+              className="text-[#FCFAFD]/75 hover:text-[#FCFAFD] underline-offset-4 hover:underline transition-colors"
             >
               Document Vault
             </button>

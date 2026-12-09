@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { motion, useScroll, useSpring } from 'motion/react';
-import { Menu, ShieldCheck, WifiOff, X } from 'lucide-react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
+import { Home, Luggage, Menu, Plane, ShieldCheck, Shirt, Sparkles, WifiOff, X } from 'lucide-react';
 import type {
   AIMissingPieceSuggestion,
   DayOutfitPlan,
@@ -30,18 +30,13 @@ gsap.registerPlugin(ScrollTrigger);
 
 /** Each workspace page has its own pastel ground; the shell fades between them. */
 const ROUTE_BG: Record<string, string> = {
-  home: '#FBFAF8',
-  dashboard: '#F3F1EC',
-  'trip-planner': '#F3F1EC',
-  'smart-packing': '#F3F1EC',
-  'ai-outfit-studio': '#F3F1EC',
-  'digital-wardrobe': '#F3F1EC',
+  home: '#FCFAFD',
+  dashboard: '#F6F1F7',
+  'trip-planner': '#EEF3FB',
+  'smart-packing': '#F2EFFB',
+  'ai-outfit-studio': '#F8F1F3',
+  'digital-wardrobe': '#FAF3F1',
 };
-
-/** Colours the page transition sweeps through, in the order they cover the screen. */
-const CURTAIN_COLOURS = ['#0B3B40', '#0A0A0A', '#FBFAF8'];
-/** The route swaps while the curtain fully covers the screen. */
-const CURTAIN_SWAP_MS = 760;
 
 interface PlatformShellProps {
   user: UserAccount;
@@ -67,6 +62,7 @@ interface PlatformShellProps {
   onDeleteWardrobeItem: (itemId: string) => void;
   onSaveOutfit: (outfit: OutfitCombination) => void;
   onToggleFavoriteOutfit: (outfitId: string) => void;
+  onDeleteOutfit: (outfitId: string) => void;
   onUpdateTripDayOutfits: (tripId: string, dayOutfits: DayOutfitPlan[]) => void;
   onSyncWardrobeToTrip: (tripId: string, items: PackingItem[]) => number;
   onAddMissingPieceToShopping: (
@@ -75,6 +71,14 @@ interface PlatformShellProps {
   ) => boolean;
   onSaveWeather: (listId: string, weather: WeatherReport) => void;
 }
+
+const TABS: Array<{ route: PlatformRoute; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+  { route: 'home', label: 'Home', icon: Home },
+  { route: 'trip-planner', label: 'Trips', icon: Plane },
+  { route: 'smart-packing', label: 'Pack', icon: Luggage },
+  { route: 'ai-outfit-studio', label: 'Style', icon: Sparkles },
+  { route: 'digital-wardrobe', label: 'Closet', icon: Shirt },
+];
 
 const NAV_ITEMS: Array<{ route: PlatformRoute; label: string }> = [
   { route: 'dashboard', label: 'Dashboard' },
@@ -105,6 +109,7 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
   onDeleteWardrobeItem,
   onSaveOutfit,
   onToggleFavoriteOutfit,
+  onDeleteOutfit,
   onUpdateTripDayOutfits,
   onSyncWardrobeToTrip,
   onAddMissingPieceToShopping,
@@ -116,8 +121,8 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const [curtain, setCurtain] = useState(0);
-  const navTimer = useRef<number | null>(null);
+  /** Pieces picked in the closet, waiting to land on the styling table. */
+  const [styleDraft, setStyleDraft] = useState<string[]>([]);
   const mainRef = useRef<HTMLElement | null>(null);
 
   const { scrollYProgress } = useScroll();
@@ -129,35 +134,16 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
       window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
       return;
     }
-    if (navTimer.current !== null) window.clearTimeout(navTimer.current);
-    if (prefersReducedMotion()) {
-      setRoute(next);
-      window.scrollTo({ top: 0, behavior: 'auto' });
-      return;
-    }
-    // Cinematic wipe: three colour panels sweep up, the route swaps underneath, they sweep away.
-    setCurtain((c) => c + 1);
-    navTimer.current = window.setTimeout(() => {
-      setRoute(next);
-      window.scrollTo({ top: 0, behavior: 'auto' });
-      navTimer.current = null;
-    }, CURTAIN_SWAP_MS);
+    setRoute(next);
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
-
-  useEffect(() => {
-    return () => {
-      if (navTimer.current !== null) window.clearTimeout(navTimer.current);
-    };
-  }, []);
 
   // Workspace views: their top-level blocks rise into place as they enter the viewport.
   useEffect(() => {
     const el = mainRef.current;
     if (!el || prefersReducedMotion()) return;
-    // The new page fades up from the curtain instead of cutting in.
-    gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.9, delay: 0.15, ease: 'power2.out', clearProps: 'opacity' });
     if (route === 'home') return;
-    const blocks = Array.from(el.querySelectorAll<HTMLElement>(':scope > div > div > *'));
+    const blocks = Array.from(el.querySelectorAll<HTMLElement>(':scope > div > div > div > *'));
     if (blocks.length === 0) return;
     const ctx = gsap.context(() => {
       gsap.set(blocks, { autoAlpha: 0, y: 36 });
@@ -184,46 +170,25 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
   }, [route]);
 
   return (
-    <div className="min-h-screen bg-[#FBFAF8] text-[#0A0A0A] flex flex-col font-sans">
+    <div className="min-h-screen text-[#1B1926] flex flex-col font-sans">
       <motion.div
         aria-hidden="true"
-        style={{ scaleX: progressX }}
-        className="fixed top-0 left-0 right-0 h-[3px] origin-left bg-[#0B3B40] z-[60]"
+        style={{ scaleX: progressX, backgroundImage: 'linear-gradient(90deg, #9CC3EE, #B7A6EE, #FF9F7A)' }}
+        className="fixed top-0 left-0 right-0 h-[3px] origin-left z-[60]"
       />
-      {curtain > 0 && (
-        <div key={curtain} aria-hidden="true" className="fixed inset-0 z-[90] pointer-events-none">
-          {CURTAIN_COLOURS.map((colour, i) => (
-            <motion.div
-              key={colour}
-              className="absolute inset-0"
-              style={{ backgroundColor: colour }}
-              initial={{ y: '100%' }}
-              animate={{ y: ['100%', '0%', '0%', '-100%'] }}
-              transition={{ duration: 1.25, times: [0, 0.42, 0.58, 1], ease: [0.76, 0, 0.24, 1], delay: i * 0.08 }}
-            />
-          ))}
-        </div>
-      )}
-      {/* ==================== STICKY 3-ZONE TOP NAVIGATION ==================== */}
-      <header className="sticky top-0 z-40 h-16 bg-[#FBFAF8]/95 backdrop-blur-sm border-b border-[#0A0A0A]/10">
-        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
-          {/* Zone 1: Brand Wordmark */}
+      {/* ==================== NAVIGATION ==================== */}
+      <header className="sticky top-0 z-40 h-16 bg-[#FCFAFD]/75 backdrop-blur-xl border-b border-white/60">
+        <div className="max-w-[1320px] mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => navigateTo('home')}
             className="flex items-center gap-2.5 whitespace-nowrap shrink-0 hover:opacity-80 transition-opacity"
           >
-            <BrandLogo size={28} />
-            <span className="font-serif text-xl font-semibold tracking-tight text-[#0A0A0A]">
-              PackSmart
-            </span>
+            <BrandLogo size={30} />
+            <span className="font-serif text-2xl font-semibold">PackSmart</span>
           </button>
 
-          {/* Zone 2: Clean Single-Line Nav Links */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-6"
-          >
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 rounded-full bg-[#1B1926]/[0.05] p-1">
             {NAV_ITEMS.map((item) => {
               const active = route === item.route;
               return (
@@ -232,111 +197,96 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
                   type="button"
                   onClick={() => navigateTo(item.route)}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative text-sm whitespace-nowrap transition-colors duration-150 py-1 ${
-                    active
-                      ? 'text-[#0A0A0A] font-medium'
-                      : 'text-[#0A0A0A]/65 hover:text-[#0A0A0A]'
+                  className={`relative h-9 px-4 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                    active ? 'text-[#FCFAFD]' : 'text-[#1B1926]/70 hover:text-[#1B1926]'
                   }`}
                 >
-                  {item.label}
                   {active && (
                     <motion.span
-                      layoutId="nav-underline"
-                      className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-[#0B3B40]"
+                      layoutId="nav-pill"
+                      className="absolute inset-0 rounded-full bg-[#1B1926]"
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                     />
                   )}
+                  <span className="relative">{item.label}</span>
                 </button>
               );
             })}
           </nav>
 
-          {/* Zone 3: Right Utility CTA + Mobile Toggle */}
           <div className="flex items-center gap-2.5 shrink-0">
             {!isOnline && (
-              <span className="h-8 px-2.5 rounded-md bg-[#E6DFD2] text-[#0A0A0A] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap">
+              <span className="h-8 px-2.5 rounded-full bg-[#FFCDB5] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap">
                 <WifiOff className="w-3.5 h-3.5" />
                 <span>Offline</span>
               </span>
             )}
-
             <button
               type="button"
               onClick={() => onEnterClassicWorkspace('essentials')}
-              className="hidden sm:inline-flex h-9 px-3.5 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-xs font-medium text-[#0A0A0A] items-center gap-1.5 hover:border-[#0A0A0A] transition-colors whitespace-nowrap"
+              className="hidden sm:inline-flex h-10 px-4 rounded-full border border-[#1B1926]/15 text-sm font-medium items-center gap-1.5 hover:border-[#1B1926] transition-colors whitespace-nowrap"
             >
-              <ShieldCheck className="w-3.5 h-3.5" />
+              <ShieldCheck className="w-4 h-4" />
               <span>Vault &amp; Tools</span>
             </button>
-
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden w-10 h-10 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 flex items-center justify-center text-[#0A0A0A]"
+              className="lg:hidden w-10 h-10 rounded-full border border-[#1B1926]/15 flex items-center justify-center"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
 
-        {/* Clean Responsive Mobile / Tablet Navigation Panel */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden bg-[#FBFAF8] border-b border-[#0A0A0A]/12 px-4 sm:px-6 py-4 space-y-1.5 shadow-sm">
-            <button
-              type="button"
-              onClick={() => navigateTo('home')}
-              className={`w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-medium ${
-                route === 'home'
-                  ? 'bg-[#0B3B40] text-[#FBFAF8]'
-                  : 'text-[#0A0A0A] hover:bg-[#FBFAF8]'
-              }`}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.22 }}
+              className="lg:hidden absolute top-full inset-x-0 bg-[#FCFAFD] border-b border-[#1B1926]/10 px-4 sm:px-6 py-4 grid grid-cols-2 gap-2 shadow-xl"
             >
-              Overview
-            </button>
-            {NAV_ITEMS.map((item) => {
-              const active = route === item.route;
-              return (
+              {[{ route: 'home' as PlatformRoute, label: 'Overview' }, ...NAV_ITEMS].map((item) => (
                 <button
                   key={item.route}
                   type="button"
                   onClick={() => navigateTo(item.route)}
-                  className={`w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-medium ${
-                    active
-                      ? 'bg-[#0B3B40] text-[#FBFAF8]'
-                      : 'text-[#0A0A0A] hover:bg-[#FBFAF8]'
+                  className={`text-left px-4 py-3 rounded-2xl text-sm font-semibold ${
+                    route === item.route ? 'bg-[#1B1926] text-[#FCFAFD]' : 'bg-[#F1EEF7]'
                   }`}
                 >
                   {item.label}
                 </button>
-              );
-            })}
-            <div className="pt-2 mt-2 border-t border-[#0A0A0A]/10">
+              ))}
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   onEnterClassicWorkspace('essentials');
                 }}
-                className="w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-medium bg-[#FBFAF8] text-[#0A0A0A] inline-flex items-center gap-2"
+                className="col-span-2 px-4 py-3 rounded-2xl text-sm font-semibold bg-[#D9D0F7] inline-flex items-center gap-2"
               >
                 <ShieldCheck className="w-4 h-4" />
                 <span>Document Vault &amp; Classic Tools</span>
               </button>
-            </div>
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* ==================== ACTIVE PLATFORM VIEW ==================== */}
       <motion.main
         ref={mainRef}
-        className="flex-1"
+        className="flex-1 pb-24 lg:pb-0"
         initial={false}
-        animate={{ backgroundColor: ROUTE_BG[route] || '#FBFAF8' }}
-        transition={{ duration: 0.8, ease: 'easeInOut' }}
+        animate={{ backgroundColor: ROUTE_BG[route] || '#FCFAFD' }}
+        transition={{ duration: 0.6, ease: 'easeInOut' }}
       >
+       <motion.div key={route} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }}>
         {route === 'home' && (
           <HomePage
             lists={lists}
@@ -371,6 +321,9 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
             user={user}
             lists={lists}
             selectedTripId={selectedTripId}
+            wardrobe={wardrobe}
+            wardrobePhotos={wardrobePhotos}
+            documents={documents}
             personalEssentials={personalEssentials}
             memoryInsights={memoryInsights}
             defaultAllowanceKg={defaultAllowanceKg}
@@ -410,6 +363,11 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
             onSaveWardrobePhoto={onSaveWardrobePhoto}
             onSaveOutfit={onSaveOutfit}
             onToggleFavoriteOutfit={onToggleFavoriteOutfit}
+            onDeleteOutfit={onDeleteOutfit}
+            styleDraft={styleDraft}
+            onDraftConsumed={() => setStyleDraft([])}
+            onSaveWeather={onSaveWeather}
+            onNavigate={navigateTo}
             onUpdateTripDayOutfits={onUpdateTripDayOutfits}
             onSyncWardrobeToTrip={onSyncWardrobeToTrip}
             onAddMissingPieceToShopping={onAddMissingPieceToShopping}
@@ -425,9 +383,36 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
             onSaveWardrobePhoto={onSaveWardrobePhoto}
             onDeleteWardrobeItem={onDeleteWardrobeItem}
             onNavigate={navigateTo}
+            onStylePieces={(ids) => {
+              setStyleDraft(ids);
+              navigateTo('ai-outfit-studio');
+            }}
           />
         )}
+       </motion.div>
       </motion.main>
+
+      {/* Thumb-reach tab bar on phones and tablets */}
+      <nav aria-label="Quick navigation" className="lg:hidden fixed inset-x-3 bottom-3 z-40 ps-glass rounded-[1.75rem] p-1.5 grid grid-cols-5 mb-[env(safe-area-inset-bottom)]">
+        {TABS.map((tab) => {
+          const active = route === tab.route;
+          return (
+            <button
+              key={tab.route}
+              type="button"
+              onClick={() => navigateTo(tab.route)}
+              aria-current={active ? 'page' : undefined}
+              className={`relative h-13 rounded-3xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${active ? 'text-[#FCFAFD]' : 'text-[#1B1926]/70'}`}
+            >
+              {active && (
+                <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-3xl bg-[#1B1926]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />
+              )}
+              <tab.icon className="relative w-5 h-5" />
+              <span className="relative">{tab.label}</span>
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 };

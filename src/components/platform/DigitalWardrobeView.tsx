@@ -1,23 +1,14 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
-import {
-  Footprints,
-  Glasses,
-  Layers,
-  Loader2,
-  Wind,
-  Plus,
-  Shirt,
-  Sparkles,
-  Trash2,
-  Upload,
-  X,
-} from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'motion/react';
+import { Check, GripVertical, Loader2, Plus, Search, Sparkles, Trash2, Upload, X } from 'lucide-react';
 import type { WardrobeCategory, WardrobeItem } from '../../types';
 import { WARDROBE_CATEGORIES } from '../../types';
 import { compressImageFileToJpegDataUrl, uid } from '../../utils/storage';
 import type { PlatformRoute } from './HomePage';
-import { PageHero, SwatchCloud } from './PageHero';
+import { PageHero } from './PageHero';
+import { DragGhost, usePointerDrag } from './usePointerDrag';
+import { GarmentShapeArt, GarmentThumb, type GarmentShape } from '../fashion/GarmentArt';
 
 interface DigitalWardrobeViewProps {
   wardrobe: WardrobeItem[];
@@ -27,33 +18,51 @@ interface DigitalWardrobeViewProps {
   onSaveWardrobePhoto: (photoId: string, dataUrl: string) => Promise<void>;
   onDeleteWardrobeItem: (itemId: string) => void;
   onNavigate: (route: PlatformRoute) => void;
+  onStylePieces: (ids: string[]) => void;
 }
 
-/** Pick black or white for an icon so it reads on any garment colour. */
-function inkFor(hex: string): string {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return '#0A0A0A';
-  const n = parseInt(m[1], 16);
-  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-  return lum > 0.6 ? '#0A0A0A' : '#FBFAF8';
-}
+const CATEGORY_SHAPE: Record<WardrobeCategory, GarmentShape> = {
+  Tops: 'tee',
+  Bottoms: 'trousers',
+  Dresses: 'sundress',
+  Footwear: 'sneaker',
+  Accessories: 'sunglasses',
+  Outerwear: 'jacket',
+};
 
-function iconFor(category: string): React.ComponentType<{ className?: string }> {
-  switch (category) {
-    case 'Bottoms':
-      return Layers;
-    case 'Dresses':
-      return Sparkles;
-    case 'Footwear':
-      return Footprints;
-    case 'Outerwear':
-      return Wind;
-    case 'Accessories':
-      return Glasses;
-    default:
-      return Shirt;
-  }
-}
+/** The first few pieces of the closet, hanging on a rail. */
+const ClothesRail: React.FC<{
+  items: WardrobeItem[];
+  photos: Record<string, string>;
+  onOpen: (item: WardrobeItem) => void;
+}> = ({ items, photos, onOpen }) => {
+  const hanging = items.filter((i) => i.category !== 'Footwear' && i.category !== 'Accessories').slice(0, 5);
+  return (
+    <div className="absolute inset-0 flex flex-col justify-center">
+      <div aria-hidden="true" className="h-2 rounded-full bg-[#1B1926] shadow-lg" />
+      <div className="flex justify-center items-start h-[78%] -mt-1">
+        {hanging.map((item, i) => (
+          <motion.button
+            key={item.id}
+            type="button"
+            onClick={() => onOpen(item)}
+            aria-label={`Open ${item.name}`}
+            className="ps-hanger relative flex-1 min-w-0 -mx-2 sm:-mx-3"
+            initial={{ y: -24, opacity: 0, rotate: 8 }}
+            animate={{ y: 0, opacity: 1, rotate: 0 }}
+            transition={{ type: 'spring', stiffness: 130, damping: 9, delay: i * 0.08 }}
+            style={{ zIndex: 10 - i }}
+          >
+            <svg viewBox="0 0 60 34" className="w-1/2 mx-auto" aria-hidden="true">
+              <path d="M30 14v-4a5 5 0 1 0-5-5M30 14 4 30h52Z" fill="none" stroke="#1B1926" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <GarmentThumb item={item} photos={photos} padding="0" className="w-full aspect-square -mt-3 !overflow-visible rounded-2xl" />
+          </motion.button>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
   wardrobe,
@@ -63,6 +72,7 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
   onSaveWardrobePhoto,
   onDeleteWardrobeItem,
   onNavigate,
+  onStylePieces,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -75,13 +85,59 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
   const [manualName, setManualName] = useState('');
   const [manualCategory, setManualCategory] = useState<WardrobeCategory>('Tops');
   const [manualColor, setManualColor] = useState('Warm Ivory');
-  const [manualHex, setManualHex] = useState('#D5DCD9');
+  const [manualHex, setManualHex] = useState('#D9D0F7');
   const [manualWarmth, setManualWarmth] =
     useState<WardrobeItem['warmth']>('All-Season');
 
   const [uploadingCount, setUploadingCount] = useState(0);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+
+  const [colorFilter, setColorFilter] = useState('All');
+  const [occasionFilter, setOccasionFilter] = useState('All');
+  const [picked, setPicked] = useState<string[]>([]);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+
+  const togglePick = (id: string) =>
+    setPicked((prev) => (prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]));
+  const { drag, begin, wasDragged } = usePointerDrag((id, zone) => {
+    if (zone === 'outfit-tray') setPicked((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  });
+  const openItem = (item: WardrobeItem) => {
+    if (wasDragged()) return;
+    setConfirmRemove(false);
+    setSelectedItem(item);
+  };
+
+  useEffect(() => {
+    if (!selectedItem) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setSelectedItem(null);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedItem]);
+
+  const colours = useMemo(() => {
+    const map = new Map<string, string>();
+    wardrobe.forEach((w) => !map.has(w.colorName) && map.set(w.colorName, w.colorHex));
+    return Array.from(map);
+  }, [wardrobe]);
+  const occasions = useMemo(
+    () => Array.from(new Set(wardrobe.flatMap((w) => w.activities))).sort(),
+    [wardrobe]
+  );
+  const pickedItems = picked
+    .map((id) => wardrobe.find((w) => w.id === id))
+    .filter((w): w is WardrobeItem => Boolean(w));
+
+  const clearFilters = () => {
+    setCategoryFilter('All');
+    setWarmthFilter('All');
+    setColorFilter('All');
+    setOccasionFilter('All');
+    setQuery('');
+  };
+  const filtersActive =
+    categoryFilter !== 'All' || warmthFilter !== 'All' || colorFilter !== 'All' || occasionFilter !== 'All' || query !== '';
 
   const filteredWardrobe = useMemo(() => {
     return wardrobe.filter((item) => {
@@ -93,9 +149,11 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
         item.name.toLowerCase().includes(q) ||
         item.colorName.toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q);
-      return catOk && warmthOk && textOk;
+      const colorOk = colorFilter === 'All' || item.colorName === colorFilter;
+      const occasionOk = occasionFilter === 'All' || item.activities.includes(occasionFilter);
+      return catOk && warmthOk && textOk && colorOk && occasionOk;
     });
-  }, [wardrobe, categoryFilter, warmthFilter, query]);
+  }, [wardrobe, categoryFilter, warmthFilter, colorFilter, occasionFilter, query]);
 
   const handleUploadPhotos = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -135,7 +193,7 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
           name: det.name || 'Detected Garment',
           category: det.category as WardrobeCategory,
           colorName: det.colorName || 'Neutral',
-          colorHex: det.colorHex || '#0A0A0A',
+          colorHex: det.colorHex || '#1B1926',
           secondaryColors: det.secondaryColors || [],
           pattern: det.pattern || 'Solid',
           style: det.style || 'Minimalist',
@@ -185,86 +243,65 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
   };
 
   return (
-    <div className="ps-work relative min-h-[calc(100vh-4rem)] py-10 sm:py-14">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <div className="ps-work relative min-h-[calc(100vh-4rem)] py-6 sm:py-10">
+      <div className="max-w-[1240px] mx-auto px-3 sm:px-6 lg:px-8 space-y-6 pb-32">
         <PageHero
-          surface="#0B3B40"
-          tagline="Your whole closet, tagged, filtered and ready to pack."
+          tone="peach"
+          title="Your closet"
+          tagline="Browse what you own, pull pieces together, and send them to the styling table."
           stats={[
-            { label: 'Pieces', value: wardrobe.length },
-            { label: 'Categories', value: new Set(wardrobe.map((w) => w.category)).size },
-            { label: 'Photo scans', value: wardrobe.filter((w) => w.photoId).length },
+            { label: 'pieces', value: wardrobe.length },
+            { label: 'categories', value: new Set(wardrobe.map((w) => w.category)).size },
+            { label: 'photo scans', value: wardrobe.filter((w) => w.photoId).length },
           ]}
+          actions={
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(e) => handleUploadPhotos(e.target.files)}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploadingCount > 0}
+                className="h-11 px-5 rounded-full bg-[#1B1926] text-[#FCFAFD] text-sm font-semibold inline-flex items-center gap-2 transition-transform hover:-translate-y-0.5 disabled:opacity-50"
+              >
+                {uploadingCount > 0 ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                {uploadingCount > 0 ? `Scanning ${uploadingCount}...` : 'Scan Photos with AI'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowManualForm((v) => !v)}
+                aria-expanded={showManualForm}
+                className="ps-glass h-11 px-5 rounded-full text-sm font-semibold inline-flex items-center gap-1.5 transition-transform hover:-translate-y-0.5"
+              >
+                <Plus className="w-4 h-4" />
+                Add Manually
+              </button>
+            </>
+          }
         >
-          <SwatchCloud colours={wardrobe.map((w) => w.colorHex)} />
+          <ClothesRail items={wardrobe} photos={wardrobePhotos} onOpen={openItem} />
         </PageHero>
 
-        {/* ==================== HEADER ==================== */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1">
-            <p className="inline-flex h-7 items-center rounded-full bg-[#FBFAF8]/85 px-3.5 text-xs font-semibold text-[#0A0A0A]">Digital Wardrobe</p>
-            <h1 className="text-4xl sm:text-6xl font-bold leading-[1.02] tracking-[-0.045em] text-[#0A0A0A]">
-              Owned Clothing Archive
-            </h1>
-            <p className="text-sm text-[#0A0A0A]/70">
-              {wardrobe.length} garments cataloged · {wardrobe.filter((w) => w.photoId).length} with uploaded photos
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={(e) => handleUploadPhotos(e.target.files)}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploadingCount > 0}
-              className="h-10 px-4 rounded-full bg-[#0B3B40] text-[#FBFAF8] text-sm font-medium inline-flex items-center gap-2 hover:bg-[#0A0A0A]/88 transition-colors disabled:opacity-50"
-            >
-              {uploadingCount > 0 ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Upload className="w-4 h-4" />
-              )}
-              <span>
-                {uploadingCount > 0 ? `Scanning ${uploadingCount}...` : 'Scan Photos with AI'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowManualForm((v) => !v)}
-              className="h-10 px-4 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/20 text-sm font-medium text-[#0A0A0A] inline-flex items-center gap-1.5 hover:border-[#0A0A0A] transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Manually</span>
-            </button>
-          </div>
-        </div>
-
         {notice && (
-          <div className="rounded-lg bg-[#BCD2CF]/40 border border-[#0A0A0A]/12 px-4 py-3 text-sm font-medium text-[#0A0A0A]">
-            {notice}
-          </div>
+          <div role="status" className="rounded-2xl bg-[#BDD8F4]/60 px-5 py-3 text-sm font-medium">{notice}</div>
         )}
         {error && (
-          <div className="rounded-lg bg-[#E6DFD2]/50 border border-[#0A0A0A]/15 px-4 py-3 text-sm font-medium text-[#0A0A0A]">
-            {error}
-          </div>
+          <div role="alert" className="rounded-2xl bg-[#FFCDB5]/70 px-5 py-3 text-sm font-medium">{error}</div>
         )}
 
         {/* ==================== MANUAL ENTRY FORM ==================== */}
         {showManualForm && (
           <form
             onSubmit={handleAddManual}
-            className="rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/15 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
+            className="rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/15 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
           >
-            <label className="space-y-1 text-xs font-medium text-[#0A0A0A]/75 lg:col-span-2">
+            <label className="space-y-1 text-xs font-medium text-[#1B1926]/75 lg:col-span-2">
               <span>Garment Name *</span>
               <input
                 type="text"
@@ -272,15 +309,15 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                 value={manualName}
                 onChange={(e) => setManualName(e.target.value)}
                 placeholder="e.g., Ivory Linen Shirt"
-                className="w-full h-10 px-3 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm text-[#0A0A0A]"
+                className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
               />
             </label>
-            <label className="space-y-1 text-xs font-medium text-[#0A0A0A]/75">
+            <label className="space-y-1 text-xs font-medium text-[#1B1926]/75">
               <span>Category</span>
               <select
                 value={manualCategory}
                 onChange={(e) => setManualCategory(e.target.value as WardrobeCategory)}
-                className="w-full h-10 px-3 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm text-[#0A0A0A]"
+                className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
               >
                 {WARDROBE_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -289,12 +326,12 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                 ))}
               </select>
             </label>
-            <label className="space-y-1 text-xs font-medium text-[#0A0A0A]/75">
+            <label className="space-y-1 text-xs font-medium text-[#1B1926]/75">
               <span>Warmth</span>
               <select
                 value={manualWarmth}
                 onChange={(e) => setManualWarmth(e.target.value as WardrobeItem['warmth'])}
-                className="w-full h-10 px-3 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm text-[#0A0A0A]"
+                className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
               >
                 <option value="Warm Weather">Warm Weather</option>
                 <option value="All-Season">All-Season</option>
@@ -307,11 +344,11 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                 aria-label="Color swatch"
                 value={manualHex}
                 onChange={(e) => setManualHex(e.target.value)}
-                className="h-10 w-10 rounded-lg border border-[#0A0A0A]/15 bg-[#FBFAF8] p-1 shrink-0"
+                className="h-10 w-10 rounded-lg border border-[#1B1926]/15 bg-[#FCFAFD] p-1 shrink-0"
               />
               <button
                 type="submit"
-                className="flex-1 h-10 rounded-full bg-[#0B3B40] text-[#FBFAF8] text-xs font-medium hover:bg-[#0A0A0A]/88"
+                className="flex-1 h-10 rounded-full bg-[#1B1926] text-[#FCFAFD] text-xs font-medium hover:bg-[#1B1926]/88"
               >
                 Save Piece
               </button>
@@ -319,246 +356,331 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
           </form>
         )}
 
-        {/* ==================== FILTER BAR ==================== */}
-        <div className="rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/10 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
+        {/* ==================== CLOSET NAVIGATION ==================== */}
+        <div className="space-y-3">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-7">
             {(['All', ...WARDROBE_CATEGORIES] as Array<'All' | WardrobeCategory>).map((cat) => {
               const active = categoryFilter === cat;
+              const count = cat === 'All' ? wardrobe.length : wardrobe.filter((w) => w.category === cat).length;
               return (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setCategoryFilter(cat)}
-                  className={`h-8 px-3 rounded-md text-xs font-medium transition-colors ${
-                    active
-                      ? 'bg-[#0B3B40] text-[#FBFAF8]'
-                      : 'bg-[#FBFAF8] text-[#0A0A0A]/70 hover:text-[#0A0A0A]'
-                  }`}
+                  aria-pressed={active}
+                  className="group relative shrink-0 w-[88px] sm:w-auto rounded-t-[2.75rem] rounded-b-3xl pt-3 pb-2.5 flex flex-col items-center gap-1"
                 >
-                  {cat}
+                  {active ? (
+                    <motion.span layoutId="closet-cat" className="absolute inset-0 rounded-t-[2.75rem] rounded-b-3xl bg-[#1B1926]" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />
+                  ) : (
+                    <span className="absolute inset-0 rounded-t-[2.75rem] rounded-b-3xl bg-white/70" />
+                  )}
+                  <span className="relative w-11 h-11 transition-transform group-hover:-translate-y-1">
+                    {cat === 'All' ? (
+                      <span className={`w-full h-full flex items-center justify-center font-serif text-2xl ${active ? 'text-white' : ''}`}>{count}</span>
+                    ) : (
+                      <GarmentShapeArt shape={CATEGORY_SHAPE[cat]} color={active ? '#FFCDB5' : '#B7A6EE'} className="w-full h-full" />
+                    )}
+                  </span>
+                  <span className={`relative text-xs font-semibold ${active ? 'text-white' : ''}`}>
+                    {cat}
+                    {cat !== 'All' && <span className="opacity-60 tabular-nums"> {count}</span>}
+                  </span>
                 </button>
               );
             })}
           </div>
 
-          <input
-            type="search"
-            aria-label="Search wardrobe by name, colour or category"
-            placeholder="Search name or colour"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="h-9 w-full sm:w-56 px-4 rounded-full bg-[#FBFAF8] border border-[#0A0A0A]/15 text-xs font-medium text-[#0A0A0A] placeholder:text-[#0A0A0A]/50"
-          />
-
-          <select
-            aria-label="Filter by season warmth"
-            value={warmthFilter}
-            onChange={(e) => setWarmthFilter(e.target.value)}
-            className="h-9 px-3 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-xs font-medium text-[#0A0A0A]"
-          >
-            <option value="All">All Climates</option>
-            <option value="Warm Weather">Warm Weather</option>
-            <option value="All-Season">All-Season</option>
-            <option value="Cool & Cold">Cool &amp; Cold</option>
-          </select>
-        </div>
-
-        {/* ==================== UNIFORM SHOWROOM GRID (ZERO OVERLAID TEXT) ==================== */}
-        {filteredWardrobe.length === 0 && (
-          <div role="status" className="rounded-3xl bg-[#FBFAF8]/80 p-10 text-center space-y-3">
-            <p className="text-xl font-bold tracking-[-0.03em]">
-              {wardrobe.length === 0 ? 'Your wardrobe is empty' : 'No pieces match these filters'}
-            </p>
-            <p className="text-sm text-[#0A0A0A]/75">
-              {wardrobe.length === 0
-                ? 'Upload photos of clothes you own or add a piece by hand to start building outfits.'
-                : 'Try a different category, climate or search word.'}
-            </p>
-            {wardrobe.length > 0 && (
+          <div className="ps-glass rounded-[2rem] p-4 space-y-3">
+            <div className="flex flex-col md:flex-row md:items-center gap-3">
+              <div className="relative flex-1">
+                <Search aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 opacity-50" />
+                <input
+                  type="search"
+                  aria-label="Search wardrobe by name, colour or category"
+                  placeholder="Search name or colour"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="h-10 w-full !pl-10 bg-white border border-[#1B1926]/10 text-sm"
+                />
+              </div>
+              <select
+                aria-label="Filter by season warmth"
+                value={warmthFilter}
+                onChange={(e) => setWarmthFilter(e.target.value)}
+                className="h-10 bg-white border border-[#1B1926]/10 text-sm font-medium"
+              >
+                <option value="All">All climates</option>
+                <option value="Warm Weather">Warm Weather</option>
+                <option value="All-Season">All-Season</option>
+                <option value="Cool & Cold">Cool &amp; Cold</option>
+              </select>
+              <select
+                aria-label="Filter by occasion"
+                value={occasionFilter}
+                onChange={(e) => setOccasionFilter(e.target.value)}
+                className="h-10 bg-white border border-[#1B1926]/10 text-sm font-medium"
+              >
+                <option value="All">All occasions</option>
+                {occasions.map((o) => (
+                  <option key={o} value={o}>{o}</option>
+                ))}
+              </select>
+            </div>
+            <div role="group" aria-label="Filter by colour" className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1">
               <button
                 type="button"
-                onClick={() => {
-                  setCategoryFilter('All');
-                  setWarmthFilter('All');
-                  setQuery('');
-                }}
-                className="h-10 px-5 rounded-full bg-[#0B3B40] text-[#FBFAF8] text-sm font-semibold"
+                onClick={() => setColorFilter('All')}
+                aria-pressed={colorFilter === 'All'}
+                className={`h-8 px-3 shrink-0 rounded-full text-xs font-semibold ${colorFilter === 'All' ? 'bg-[#1B1926] text-white' : 'bg-white'}`}
               >
-                Clear filters
+                Any colour
               </button>
-            )}
-          </div>
-        )}
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-          {filteredWardrobe.map((item) => {
-            const photo = item.photoId ? wardrobePhotos[item.photoId] : undefined;
-            const Icon = iconFor(item.category);
-            return (
-              <motion.button
-                key={item.id}
-                type="button"
-                onClick={() => setSelectedItem(item)}
-                whileHover={{ y: -8, rotate: -0.6 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-                className="text-left rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/10 overflow-hidden flex flex-col"
-              >
-                <div
-                  className="relative aspect-square w-full flex items-center justify-center overflow-hidden"
-                  style={{ backgroundColor: photo ? '#FBFAF8' : item.colorHex }}
-                >
-                  {photo ? (
-                    <img decoding="async"
-                      src={photo}
-                      alt={item.name}
-                      className="w-full h-full object-cover block"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full"
-                        style={{ backgroundColor: inkFor(item.colorHex), opacity: 0.08 }}
-                      />
-                      <span className="relative" style={{ color: inkFor(item.colorHex) }}>
-                        <Icon className="w-20 h-20 sm:w-24 sm:h-24" />
-                      </span>
-                      <span className="absolute left-3 bottom-3 rounded-full bg-[#FBFAF8]/90 px-3 py-1 text-xs font-semibold text-[#0A0A0A]">
-                        {item.colorName}
-                      </span>
-                    </>
-                  )}
-                </div>
-
-                <div className="p-4 flex-1 flex flex-col justify-between gap-2">
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-semibold text-[#0A0A0A] truncate">{item.name}</p>
-                    <p className="text-xs text-[#0A0A0A]/75 truncate">
-                      {item.category} · {item.colorName}
-                    </p>
-                  </div>
-                  <div className="pt-2 border-t border-[#0A0A0A]/8 flex items-center justify-between text-[11px] text-[#0A0A0A]/75 tabular-nums">
-                    <span>{item.warmth}</span>
-                    <span>{item.volumeLiters}L</span>
-                  </div>
-                </div>
-              </motion.button>
-            );
-          })}
-        </div>
-
-        {/* ==================== GARMENT INSPECTOR MODAL ==================== */}
-        {selectedItem && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={selectedItem.name}
-            className="fixed inset-0 z-50 bg-[#0A0A0A]/45 flex items-center justify-center p-4"
-            onClick={() => setSelectedItem(null)}
-          >
-            <div
-              className="w-full max-w-lg rounded-2xl bg-[#FBFAF8] border border-[#0A0A0A]/15 overflow-hidden"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between px-6 py-4 border-b border-[#0A0A0A]/10">
-                <div>
-                  <p className="text-xs font-medium text-[#0A0A0A]/75">{selectedItem.category}</p>
-                  <h3 className="font-serif text-2xl font-medium text-[#0A0A0A]">
-                    {selectedItem.name}
-                  </h3>
-                </div>
+              {colours.map(([name, hex]) => (
                 <button
+                  key={name}
                   type="button"
-                  onClick={() => setSelectedItem(null)}
-                  aria-label="Close modal"
-                  className="w-9 h-9 rounded-lg bg-[#FBFAF8] flex items-center justify-center text-[#0A0A0A] hover:bg-[#0B3B40] hover:text-[#FBFAF8] transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="p-6 space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-center">
-                  <div className="aspect-square rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/10 overflow-hidden flex items-center justify-center">
-                    {selectedItem.photoId && wardrobePhotos[selectedItem.photoId] ? (
-                      <img loading="lazy" decoding="async"
-                        src={wardrobePhotos[selectedItem.photoId]}
-                        alt={selectedItem.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span
-                        className="w-16 h-16 rounded-3xl border border-[#0A0A0A]/15 flex items-center justify-center"
-                        style={{ backgroundColor: selectedItem.colorHex }}
-                      >
-                        <Shirt className="w-8 h-8 text-[#FBFAF8]" />
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="space-y-3 text-xs">
-                    <div>
-                      <p className="text-[#0A0A0A]/75">Color &amp; Pattern</p>
-                      <p className="text-sm font-medium text-[#0A0A0A] mt-0.5">
-                        {selectedItem.colorName}
-                        {selectedItem.pattern ? ` · ${selectedItem.pattern}` : ''}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[#0A0A0A]/75">Climate Suitability</p>
-                      <p className="text-sm font-medium text-[#0A0A0A] mt-0.5">
-                        {selectedItem.warmth}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[#0A0A0A]/75">Suitcase Footprint</p>
-                      <p className="text-sm font-medium text-[#0A0A0A] mt-0.5 tabular-nums">
-                        {selectedItem.volumeLiters}L · {selectedItem.weightGrams}g
-                      </p>
-                    </div>
-                    {selectedItem.notes && (
-                      <div>
-                        <p className="text-[#0A0A0A]/75">Styling Note</p>
-                        <p className="text-xs text-[#0A0A0A]/80 mt-0.5 leading-relaxed">
-                          {selectedItem.notes}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-[#0A0A0A]/10 flex flex-wrap items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onDeleteWardrobeItem(selectedItem.id);
-                      setSelectedItem(null);
-                    }}
-                    className="h-10 px-4 rounded-lg bg-[#E6DFD2]/45 text-xs font-medium text-[#0A0A0A] inline-flex items-center gap-1.5 hover:bg-[#E6DFD2] transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Remove Item</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedItem(null);
-                      onNavigate('ai-outfit-studio');
-                    }}
-                    className="h-10 px-5 rounded-full bg-[#0B3B40] text-[#FBFAF8] text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[#0A0A0A]/88 transition-colors"
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Style in AI Outfit Studio</span>
-                  </button>
-                </div>
-              </div>
+                  title={name}
+                  aria-label={name}
+                  aria-pressed={colorFilter === name}
+                  onClick={() => setColorFilter(colorFilter === name ? 'All' : name)}
+                  className={`w-8 h-8 shrink-0 rounded-full border-2 border-white shadow transition-transform hover:scale-110 ${
+                    colorFilter === name ? 'ring-2 ring-[#1B1926] scale-110' : ''
+                  }`}
+                  style={{ backgroundColor: hex }}
+                />
+              ))}
             </div>
           </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <p className="font-medium" aria-live="polite">
+            Showing {filteredWardrobe.length} of {wardrobe.length}. Tap + or drag pieces together to build an outfit.
+          </p>
+          {filtersActive && (
+            <button type="button" onClick={clearFilters} className="shrink-0 underline underline-offset-4 font-semibold">
+              Clear filters
+            </button>
+          )}
+        </div>
+
+        {filteredWardrobe.length === 0 && (
+          <div role="status" className="rounded-[2rem] bg-white/80 p-10 text-center space-y-2">
+            <p className="font-serif text-2xl">
+              {wardrobe.length === 0 ? 'Your wardrobe is empty' : 'No pieces match these filters'}
+            </p>
+            <p className="text-sm text-[#1B1926]/75">
+              {wardrobe.length === 0
+                ? 'Upload photos of clothes you own or add a piece by hand to start building outfits.'
+                : 'Try a different category, colour, occasion or search word.'}
+            </p>
+          </div>
         )}
+
+        {/* ==================== GALLERY ==================== */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 sm:gap-x-5 gap-y-6">
+          <AnimatePresence mode="popLayout">
+            {filteredWardrobe.map((item) => {
+              const isPicked = picked.includes(item.id);
+              return (
+                <motion.article
+                  key={item.id}
+                  layout
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.6, rotate: -8 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 26 }}
+                  className="group relative select-none"
+                  onPointerDown={begin(item.id, item.name)}
+                >
+                  <button
+                    type="button"
+                    onClick={() => openItem(item)}
+                    className={`ps-studio block w-full aspect-[4/5] rounded-t-[7rem] rounded-b-[1.75rem] overflow-hidden transition-shadow ${
+                      isPicked ? 'ring-[3px] ring-[#5B48A0]' : 'group-hover:shadow-[0_28px_44px_-28px_rgba(70,52,130,0.8)]'
+                    }`}
+                  >
+                    <GarmentThumb
+                      item={item}
+                      photos={wardrobePhotos}
+                      padding="14%"
+                      className="w-full h-full transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3"
+                    />
+                    <span className="sr-only">Open details for {item.name}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-nodrag
+                    onClick={() => togglePick(item.id)}
+                    aria-pressed={isPicked}
+                    aria-label={isPicked ? `Remove ${item.name} from outfit` : `Add ${item.name} to outfit`}
+                    className={`absolute right-1.5 top-1.5 w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-transform active:scale-75 ${
+                      isPicked ? 'bg-[#5B48A0] text-white' : 'bg-white'
+                    }`}
+                  >
+                    {isPicked ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                  </button>
+                  <div className="pt-2.5 px-1 flex items-start gap-1">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm font-semibold leading-snug">{item.name}</h3>
+                      <p className="text-xs text-[#1B1926]/65 mt-0.5">{item.warmth}, {item.volumeLiters} L</p>
+                    </div>
+                    <span data-grip aria-hidden="true" className="lg:opacity-0 group-hover:opacity-60 opacity-50 cursor-grab p-1" style={{ touchAction: 'none' }}>
+                      <GripVertical className="w-4 h-4" />
+                    </span>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </AnimatePresence>
+        </div>
       </div>
+
+      {/* ==================== OUTFIT TRAY ==================== */}
+      {createPortal(
+        <AnimatePresence>
+          {(pickedItems.length > 0 || drag) && (
+            <motion.div
+              data-dropzone="outfit-tray"
+              initial={{ y: 120, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 120, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+              className={`fixed z-40 inset-x-3 bottom-24 lg:bottom-5 mx-auto max-w-2xl ps-glass rounded-[2rem] p-2.5 flex items-center gap-3 ${
+                drag?.overZone === 'outfit-tray' ? 'ring-[3px] ring-[#5B48A0]' : ''
+              }`}
+            >
+              <div className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                {pickedItems.length === 0 && <p className="px-3 py-3 text-sm font-semibold">Drop here to start an outfit</p>}
+                <AnimatePresence>
+                  {pickedItems.map((item) => (
+                    <motion.button
+                      key={item.id}
+                      type="button"
+                      initial={{ scale: 0, rotate: -30 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      exit={{ scale: 0 }}
+                      onClick={() => togglePick(item.id)}
+                      aria-label={`Remove ${item.name} from outfit`}
+                      title={item.name}
+                      className="ps-studio shrink-0 w-13 h-13 rounded-2xl overflow-hidden"
+                    >
+                      <GarmentThumb item={item} photos={wardrobePhotos} className="w-full h-full" />
+                    </motion.button>
+                  ))}
+                </AnimatePresence>
+              </div>
+              {pickedItems.length > 0 && (
+                <>
+                  <button type="button" onClick={() => setPicked([])} aria-label="Clear outfit tray" className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center hover:bg-[#1B1926]/10">
+                    <X className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onStylePieces(picked)}
+                    className="h-12 px-5 shrink-0 rounded-full bg-[#1B1926] text-white text-sm font-semibold inline-flex items-center gap-2"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    Style {pickedItems.length}
+                  </button>
+                </>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
+      <DragGhost drag={drag} />
+
+      {/* ==================== PIECE INSPECTOR ==================== */}
+      {createPortal(
+        <AnimatePresence>
+          {selectedItem && (
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={selectedItem.name}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-[#1B1926]/55 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
+              onClick={() => setSelectedItem(null)}
+            >
+              <motion.div
+                initial={{ y: 60, scale: 0.96 }}
+                animate={{ y: 0, scale: 1 }}
+                exit={{ y: 60, scale: 0.96 }}
+                transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+                className="w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-[2rem] sm:rounded-[2rem] bg-[#FCFAFD] text-[#1B1926] grid sm:grid-cols-2"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="ps-studio aspect-square sm:aspect-auto sm:min-h-[420px] max-h-[40vh] sm:max-h-none w-full">
+                  <GarmentThumb item={selectedItem} photos={wardrobePhotos} padding="14%" className="w-full h-full" />
+                </div>
+                <div className="p-6 space-y-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm text-[#1B1926]/65">{selectedItem.category}</p>
+                      <h2 className="text-3xl leading-tight">{selectedItem.name}</h2>
+                    </div>
+                    <button type="button" autoFocus onClick={() => setSelectedItem(null)} aria-label="Close modal" className="w-10 h-10 shrink-0 rounded-full bg-[#F1EEF7] flex items-center justify-center">
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <dl className="divide-y divide-[#1B1926]/10 text-sm">
+                    {[
+                      ['Colour', `${selectedItem.colorName}${selectedItem.pattern ? `, ${selectedItem.pattern.toLowerCase()}` : ''}`],
+                      ['Climate', selectedItem.warmth],
+                      ['In the suitcase', `${selectedItem.volumeLiters} L, ${selectedItem.weightGrams} g`],
+                      ['Occasions', selectedItem.activities.join(', ') || 'None tagged'],
+                    ].map(([k, v]) => (
+                      <div key={k} className="py-2.5 flex justify-between gap-4">
+                        <dt className="text-[#1B1926]/65 shrink-0">{k}</dt>
+                        <dd className="font-semibold text-right">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {selectedItem.notes && <p className="text-sm leading-relaxed text-[#1B1926]/75">{selectedItem.notes}</p>}
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const id = selectedItem.id;
+                        setSelectedItem(null);
+                        onStylePieces(picked.includes(id) ? picked : [...picked, id]);
+                      }}
+                      className="h-12 rounded-full bg-[#1B1926] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      Style this piece
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!confirmRemove) {
+                          setConfirmRemove(true);
+                          return;
+                        }
+                        setPicked((prev) => prev.filter((p) => p !== selectedItem.id));
+                        onDeleteWardrobeItem(selectedItem.id);
+                        setSelectedItem(null);
+                      }}
+                      className={`h-11 rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 ${
+                        confirmRemove ? 'bg-[#A8432A] text-white' : 'bg-[#FFCDB5]/60'
+                      }`}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      {confirmRemove ? 'Tap again to remove for good' : 'Remove Item'}
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </div>
   );
 };

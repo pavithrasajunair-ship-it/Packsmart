@@ -1,24 +1,31 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
-  Calendar,
   Check,
   ChevronDown,
   ChevronUp,
+  Cloud,
+  CloudFog,
+  CloudRain,
+  CloudSnow,
   CloudSun,
+  CloudLightning,
+  Sun,
   GripVertical,
   Loader2,
-  MapPin,
   Plus,
   ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react';
 import type {
+  DocumentRecord,
   PackingList,
   PersonalEssential,
   TripType,
   UserAccount,
+  WardrobeItem,
   WeatherPreference,
   WeatherReport,
 } from '../../types';
@@ -32,7 +39,8 @@ import {
 } from '../../utils/packingEngine';
 import { uid } from '../../utils/storage';
 import type { PlatformRoute } from './HomePage';
-import { PageHero, PhotoFan } from './PageHero';
+import { OutfitFlatlay } from '../fashion/OutfitFlatlay';
+import { TickBox } from '../fashion/PackCelebration';
 import { DragGhost, usePointerDrag } from './usePointerDrag';
 
 import kyotoCoverImg from '../../assets/images/editorial_destination_kyoto_1795242652961.jpg';
@@ -43,6 +51,9 @@ interface TripPlannerViewProps {
   user: UserAccount;
   lists: PackingList[];
   selectedTripId: string | null;
+  wardrobe: WardrobeItem[];
+  wardrobePhotos: Record<string, string>;
+  documents: DocumentRecord[];
   personalEssentials: PersonalEssential[];
   memoryInsights: MemoryLearningInsights;
   defaultAllowanceKg: number;
@@ -62,6 +73,21 @@ const WEATHER_PREFS: WeatherPreference[] = [
   'Rainy / Monsoon',
   'Cold & Winter',
 ];
+function weatherIcon(code: number) {
+  if (code === 0 || code === 1) return Sun;
+  if (code === 2) return CloudSun;
+  if (code === 45 || code === 48) return CloudFog;
+  if (code >= 95) return CloudLightning;
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return CloudSnow;
+  if (code >= 51) return CloudRain;
+  return Cloud;
+}
+
+const prettyDate = (iso: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) => {
+  const d = new Date(`${iso}T12:00:00`);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, opts);
+};
+
 const ACTIVITY_OPTIONS = [
   'City Sightseeing',
   'Fine Dining',
@@ -75,6 +101,9 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
   user,
   lists,
   selectedTripId,
+  wardrobe,
+  wardrobePhotos,
+  documents,
   personalEssentials,
   memoryInsights,
   defaultAllowanceKg,
@@ -212,7 +241,7 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
           name: user.name,
           role: 'Owner',
           initials: user.initials,
-          color: '#0A0A0A',
+          color: '#1B1926',
         },
       ],
       groupActivity: [],
@@ -230,6 +259,9 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
     setShowComposer(false);
     setCreating(false);
   };
+
+  const coverFor = (trip: PackingList, idx: number) =>
+    trip.coverImage && !trip.coverImage.startsWith('http') ? trip.coverImage : coverPool[idx % coverPool.length];
 
   const handleRefreshWeather = async () => {
     if (!activeTrip) return;
@@ -298,34 +330,28 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
     });
   };
 
+  const activeIdx = Math.max(0, lists.findIndex((l) => l.id === activeTrip?.id));
+  const days = activeTrip ? calculateTripDays(activeTrip.startDate, activeTrip.endDate) : 0;
+  const until = activeTrip ? daysUntilDate(activeTrip.startDate) : 0;
+  const packedItems = activeTrip ? activeTrip.items.filter((i) => i.packed).length : 0;
+  const pct = activeTrip && activeTrip.items.length ? Math.round((packedItems / activeTrip.items.length) * 100) : 0;
+  const essentialsLeft = activeTrip ? activeTrip.items.filter((i) => i.essential && !i.packed) : [];
+  const resolve = (ids: string[]) =>
+    ids.map((id) => wardrobe.find((w) => w.id === id)).filter((w): w is WardrobeItem => Boolean(w));
+
   return (
-    <div className="ps-work relative min-h-[calc(100vh-4rem)] py-10 sm:py-14">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <PageHero
-          surface="#0B3B40"
-          tagline="Where to next? Pick a place, read the sky, pack for it."
-          stats={[
-            { label: 'Itineraries', value: lists.length },
-            { label: 'Upcoming', value: lists.filter((l) => !l.completed).length },
-            { label: 'Items listed', value: lists.reduce((n, l) => n + l.items.length, 0) },
-          ]}
-        >
-          <PhotoFan images={[kyotoCoverImg, horizonCoverImg, amalfiCoverImg]} />
-        </PageHero>
-
-        {/* ==================== HEADER ==================== */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1">
-            <p className="inline-flex h-7 items-center rounded-full bg-[#FBFAF8]/85 px-3.5 text-xs font-semibold text-[#0A0A0A]">Trip Planner</p>
-            <h1 className="text-4xl sm:text-6xl font-bold leading-[1.02] tracking-[-0.045em] text-[#0A0A0A]">
-              Itineraries &amp; Preparation
-            </h1>
+    <div className="ps-work relative min-h-[calc(100vh-4rem)] py-6 sm:py-10">
+      <div className="max-w-[1240px] mx-auto px-3 sm:px-6 lg:px-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 px-1">
+          <div className="space-y-3">
+            <h1 className="text-5xl sm:text-7xl leading-none">Your journeys</h1>
+            <p className="text-base text-[#1B1926]/70">Where to next? Pick a place, read the sky, pack for it.</p>
           </div>
-
           <button
             type="button"
             onClick={() => setShowComposer((v) => !v)}
-            className="h-10 px-5 rounded-full bg-[#0B3B40] text-[#FBFAF8] text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:bg-[#0A0A0A]/88 transition-colors self-start sm:self-auto whitespace-nowrap"
+            aria-expanded={showComposer}
+            className="h-12 px-6 rounded-full bg-[#1B1926] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 self-start sm:self-auto whitespace-nowrap transition-transform hover:-translate-y-0.5"
           >
             {showComposer ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             <span>{showComposer ? 'Close Composer' : 'New Trip'}</span>
@@ -336,19 +362,19 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
         {showComposer && (
           <form
             onSubmit={handleCreateTrip}
-            className="rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/15 p-6 space-y-5"
+            className="rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/15 p-6 space-y-5"
           >
             <div className="space-y-1">
-              <h2 className="font-serif text-2xl font-medium text-[#0A0A0A]">
+              <h2 className="font-serif text-2xl font-medium text-[#1B1926]">
                 Plan a New Journey
               </h2>
-              <p className="text-xs text-[#0A0A0A]/65">
+              <p className="text-xs text-[#1B1926]/65">
                 PackSmart will fetch live destination weather and build your checklist, timeline, and departure tasks automatically.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <label className="space-y-1.5 text-xs font-medium text-[#0A0A0A]/75">
+              <label className="space-y-1.5 text-xs font-medium text-[#1B1926]/75">
                 <span>Destination City *</span>
                 <input
                   type="text"
@@ -356,49 +382,49 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
                   placeholder="e.g., Kyoto, Lisbon, Goa"
-                  className="w-full h-10 px-3 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm text-[#0A0A0A]"
+                  className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
                 />
               </label>
 
-              <label className="space-y-1.5 text-xs font-medium text-[#0A0A0A]/75">
+              <label className="space-y-1.5 text-xs font-medium text-[#1B1926]/75">
                 <span>Trip Name (Optional)</span>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g., Autumn in Kyoto"
-                  className="w-full h-10 px-3 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm text-[#0A0A0A]"
+                  className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
                 />
               </label>
 
-              <label className="space-y-1.5 text-xs font-medium text-[#0A0A0A]/75">
+              <label className="space-y-1.5 text-xs font-medium text-[#1B1926]/75">
                 <span>Departure Date</span>
                 <input
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm text-[#0A0A0A]"
+                  className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
                 />
               </label>
 
-              <label className="space-y-1.5 text-xs font-medium text-[#0A0A0A]/75">
+              <label className="space-y-1.5 text-xs font-medium text-[#1B1926]/75">
                 <span>Return Date</span>
                 <input
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm text-[#0A0A0A]"
+                  className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
                 />
               </label>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label className="space-y-1.5 text-xs font-medium text-[#0A0A0A]/75">
+              <label className="space-y-1.5 text-xs font-medium text-[#1B1926]/75">
                 <span>Trip Purpose</span>
                 <select
                   value={tripType}
                   onChange={(e) => setTripType(e.target.value as TripType)}
-                  className="w-full h-10 px-3 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm text-[#0A0A0A]"
+                  className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
                 >
                   {TRIP_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -408,12 +434,12 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                 </select>
               </label>
 
-              <label className="space-y-1.5 text-xs font-medium text-[#0A0A0A]/75">
+              <label className="space-y-1.5 text-xs font-medium text-[#1B1926]/75">
                 <span>Climate &amp; Weather</span>
                 <select
                   value={weatherPreference}
                   onChange={(e) => setWeatherPreference(e.target.value as WeatherPreference)}
-                  className="w-full h-10 px-3 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm text-[#0A0A0A]"
+                  className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
                 >
                   {WEATHER_PREFS.map((w) => (
                     <option key={w} value={w}>
@@ -425,7 +451,7 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
             </div>
 
             <div className="space-y-2">
-              <p className="text-xs font-medium text-[#0A0A0A]/75">Planned Activities</p>
+              <p className="text-xs font-medium text-[#1B1926]/75">Planned Activities</p>
               <div className="flex flex-wrap gap-2">
                 {ACTIVITY_OPTIONS.map((act) => {
                   const selected = selectedActivities.includes(act);
@@ -436,8 +462,8 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                       onClick={() => toggleActivity(act)}
                       className={`h-9 px-3.5 rounded-lg text-xs font-medium border transition-colors ${
                         selected
-                          ? 'bg-[#0B3B40] text-[#FBFAF8] border-[#0A0A0A]'
-                          : 'bg-[#FBFAF8] text-[#0A0A0A] border-[#0A0A0A]/15 hover:border-[#0A0A0A]'
+                          ? 'bg-[#1B1926] text-[#FCFAFD] border-[#1B1926]'
+                          : 'bg-[#FCFAFD] text-[#1B1926] border-[#1B1926]/15 hover:border-[#1B1926]'
                       }`}
                     >
                       {act}
@@ -447,18 +473,18 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-[#0A0A0A]/10">
+            <div className="flex justify-end gap-3 pt-2 border-t border-[#1B1926]/10">
               <button
                 type="button"
                 onClick={() => setShowComposer(false)}
-                className="h-10 px-4 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-sm font-medium text-[#0A0A0A]"
+                className="h-10 px-4 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm font-medium text-[#1B1926]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={creating || !destination.trim()}
-                className="h-10 px-6 rounded-full bg-[#0B3B40] text-[#FBFAF8] text-sm font-medium inline-flex items-center gap-2 hover:bg-[#0A0A0A]/88 disabled:opacity-50"
+                className="h-10 px-6 rounded-full bg-[#1B1926] text-[#FCFAFD] text-sm font-medium inline-flex items-center gap-2 hover:bg-[#1B1926]/88 disabled:opacity-50"
               >
                 {creating && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>Create Trip &amp; Smart Checklist</span>
@@ -467,157 +493,196 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
           </form>
         )}
 
-        {/* ==================== UNIFORM DESTINATION CARDS GRID (METADATA BELOW IMAGE) ==================== */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {/* ==================== POSTCARD STRIP ==================== */}
+        <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x py-2 px-1">
           {lists.map((trip, idx) => {
             const isSelected = activeTrip?.id === trip.id;
-            const days = calculateTripDays(trip.startDate, trip.endDate);
-            const until = daysUntilDate(trip.startDate);
-            const packed = trip.items.filter((i) => i.packed).length;
-            const coverSrc =
-              trip.coverImage && trip.coverImage.startsWith('http')
-                ? coverPool[idx % coverPool.length]
-                : trip.coverImage || coverPool[idx % coverPool.length];
-
+            const left = daysUntilDate(trip.startDate);
             return (
               <button
                 key={trip.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => onSelectTrip(trip.id)}
-                className={`text-left rounded-3xl bg-[#0A0A0A]/10 overflow-hidden border transition-colors flex flex-col ${
-                  isSelected
-                    ? 'border-[#0A0A0A] ring-1 ring-[#0A0A0A]'
-                    : 'border-[#0A0A0A]/10 hover:border-[#0A0A0A]/35'
+                className={`group snap-start shrink-0 flex items-center gap-3 rounded-[1.5rem] p-2 pr-5 text-left transition-all ${
+                  isSelected ? 'bg-[#1B1926] text-white -translate-y-0.5 shadow-xl' : 'bg-white hover:-translate-y-0.5'
                 }`}
               >
-                <div className="w-full aspect-[16/9] bg-[#0A0A0A]/10 overflow-hidden">
-                  <img decoding="async"
-                    src={coverSrc}
-                    alt={trip.title}
-                    className="w-full h-full object-cover block"
-                    loading="lazy"
-                  />
-                </div>
-                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between gap-2 text-xs text-[#0A0A0A]/75">
-                      <span>{trip.tripType}</span>
-                      <span className="tabular-nums">
-                        {until >= 0 ? `In ${until} days` : `${days} days`}
-                      </span>
-                    </div>
-                    <h3 className="font-serif text-2xl font-medium text-[#0A0A0A]">
-                      {trip.title}
-                    </h3>
-                    <p className="text-xs text-[#0A0A0A]/65 inline-flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5" />
-                      <span>
-                        {trip.destination || 'Flexible destination'} · {trip.startDate}
-                      </span>
-                    </p>
-                  </div>
-
-                  <div className="pt-3 border-t border-[#0A0A0A]/10 flex items-center justify-between text-xs tabular-nums">
-                    <span className="text-[#0A0A0A]/65">
-                      {packed}/{trip.items.length} packed
-                    </span>
-                    <span className="font-medium text-[#0A0A0A]">
-                      {isSelected ? 'Selected' : 'Inspect'}
-                    </span>
-                  </div>
-                </div>
+                <span className="w-16 h-16 rounded-2xl overflow-hidden shrink-0">
+                  <img src={coverFor(trip, idx)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                </span>
+                <span>
+                  <span className="block font-serif text-lg leading-tight max-w-[200px] truncate">{trip.title}</span>
+                  <span className="block text-xs opacity-70 tabular-nums">
+                    {trip.completed ? 'Completed' : left > 0 ? `In ${left} days` : left === 0 ? 'Today' : prettyDate(trip.startDate)}
+                  </span>
+                </span>
               </button>
             );
           })}
         </div>
 
-        {/* ==================== SELECTED TRIP DETAIL: TIMELINE + BEFORE YOU LEAVE ==================== */}
+        {/* ==================== EDITORIAL TRIP SPREAD ==================== */}
         {activeTrip && (
           <div className="space-y-6">
-            {/* Weather & Quick Route Bar */}
-            <div className="rounded-3xl bg-[#BCD2CF]/28 border border-[#0A0A0A]/10 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-[#0A0A0A]/65">Active Itinerary</p>
-                <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#0A0A0A]">
-                  {activeTrip.title}
-                </h2>
-                <p className="text-sm text-[#0A0A0A]/75 inline-flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 tabular-nums">
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>
-                      {activeTrip.startDate} to {activeTrip.endDate}
-                    </span>
-                  </span>
-                  {activeTrip.weather && (
-                    <>
-                      <span>·</span>
-                      <span className="tabular-nums font-medium text-[#0A0A0A]">
-                        {activeTrip.weather.summary.avgLow}°–{activeTrip.weather.summary.avgHigh}°C ·{' '}
-                        {activeTrip.weather.summary.primaryCondition}
-                      </span>
-                    </>
-                  )}
-                </p>
-                {weatherError && (
-                  <p className="text-xs text-[#0A0A0A] bg-[#E6DFD2]/60 rounded-md px-3 py-1.5 mt-2 inline-block">
-                    {weatherError}
+            <motion.article key={activeTrip.id} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="rounded-[2.5rem] overflow-hidden bg-white">
+              <div className="relative h-[380px] sm:h-[500px] overflow-hidden">
+                <motion.img
+                  src={coverFor(activeTrip, activeIdx)}
+                  alt={`Cover for ${activeTrip.title}`}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  initial={{ scale: 1.14 }}
+                  animate={{ scale: 1 }}
+                  transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1] }}
+                />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#1B1926]/90 via-[#1B1926]/25 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10 text-white space-y-2">
+                  <h2 className="text-5xl sm:text-8xl leading-[0.95] break-words">
+                    {(activeTrip.destination || activeTrip.title).split(',')[0]}
+                  </h2>
+                  <p className="text-base sm:text-lg opacity-90">
+                    {activeTrip.title}
+                    {activeTrip.destination.includes(',') ? ` in ${activeTrip.destination.split(',').slice(1).join(',').trim()}` : ''}
                   </p>
-                )}
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleRefreshWeather}
-                  disabled={weatherBusy || !isOnline}
-                  className="h-10 px-4 rounded-lg bg-[#FBFAF8] border border-[#0A0A0A]/15 text-xs font-medium text-[#0A0A0A] inline-flex items-center gap-1.5 hover:border-[#0A0A0A] transition-colors disabled:opacity-50"
-                >
-                  {weatherBusy ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <CloudSun className="w-3.5 h-3.5" />
-                  )}
-                  <span>{activeTrip.weather ? 'Refresh Weather' : 'Load Weather'}</span>
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#1B1926]/10">
+                {[
+                  ['Leaves', prettyDate(activeTrip.startDate, { weekday: 'short', day: 'numeric', month: 'short' })],
+                  ['Returns', prettyDate(activeTrip.endDate, { weekday: 'short', day: 'numeric', month: 'short' })],
+                  ['Duration', `${days} ${days === 1 ? 'day' : 'days'}`],
+                  ['Countdown', activeTrip.completed ? 'Completed' : until > 0 ? `${until} days to go` : until === 0 ? 'Today' : 'Under way or past'],
+                ].map(([k, v]) => (
+                  <div key={k} className="bg-white px-6 py-4">
+                    <dt className="text-xs text-[#1B1926]/60">{k}</dt>
+                    <dd className="font-serif text-xl sm:text-2xl">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </motion.article>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:items-start">
+              {/* Weather */}
+              <section aria-label="Weather" className="lg:col-span-8 min-w-0 rounded-[2rem] bg-[#BDD8F4]/60 p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-serif text-2xl">The sky there</h3>
+                    {activeTrip.weather && (
+                      <p className="text-sm tabular-nums">
+                        {activeTrip.weather.summary.avgLow}° to {activeTrip.weather.summary.avgHigh}°C, {activeTrip.weather.summary.primaryCondition.toLowerCase()}, rain up to {activeTrip.weather.summary.maxRainChance}%
+                      </p>
+                    )}
+                  </div>
+                  <button type="button" onClick={handleRefreshWeather} disabled={weatherBusy || !isOnline} className="h-10 px-4 rounded-full bg-[#1B1926] text-white text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-50">
+                    {weatherBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CloudSun className="w-4 h-4" />}
+                    {activeTrip.weather ? 'Refresh Weather' : 'Load Weather'}
+                  </button>
+                </div>
+                {weatherError && <p role="alert" className="text-sm font-medium bg-[#FFCDB5] rounded-2xl px-4 py-2">{weatherError}</p>}
+                {activeTrip.weather ? (
+                  <>
+                    <ul className="flex gap-2 overflow-x-auto no-scrollbar">
+                      {activeTrip.weather.days.map((d) => {
+                        const Icon = weatherIcon(d.weatherCode);
+                        return (
+                          <li key={d.date} title={d.condition} className="shrink-0 w-[72px] rounded-full bg-white/85 py-4 flex flex-col items-center gap-2">
+                            <span className="text-xs font-semibold">{prettyDate(d.date, { weekday: 'short' })}</span>
+                            <Icon className="w-6 h-6" aria-label={d.condition} />
+                            <span className="font-serif text-xl tabular-nums">{Math.round(d.tempMax)}°</span>
+                            <span className="text-xs opacity-60 tabular-nums">{Math.round(d.tempMin)}°</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <p className="text-xs opacity-70">{activeTrip.weather.note}</p>
+                  </>
+                ) : (
+                  <p className="text-sm">No forecast saved yet. Load it to see each day and get packing suggestions.</p>
+                )}
+              </section>
+
+              {/* Packing progress + essentials */}
+              <section aria-label="Packing progress" className="lg:col-span-4 rounded-[2rem] bg-[#1B1926] text-white p-6 space-y-4">
+                <div className="flex items-baseline justify-between">
+                  <h3 className="font-serif text-2xl">Packing</h3>
+                  <span className="font-serif text-4xl tabular-nums">{pct}%</span>
+                </div>
+                <div className="h-2.5 rounded-full bg-white/15 overflow-hidden">
+                  <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg,#BDD8F4,#B7A6EE,#FFB797)' }} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 1 }} />
+                </div>
+                <p className="text-sm opacity-80">{packedItems} of {activeTrip.items.length} items in the case.</p>
+                <div className="space-y-1.5">
+                  <p className="text-sm font-semibold">{essentialsLeft.length ? 'Essentials still out' : 'Every essential is packed.'}</p>
+                  {essentialsLeft.slice(0, 4).map((i) => (
+                    <button
+                      key={i.id}
+                      type="button"
+                      onClick={() => onUpdateList({ ...activeTrip, items: activeTrip.items.map((x) => (x.id === i.id ? { ...x, packed: true } : x)), updatedAt: new Date().toISOString() })}
+                      aria-label={`Mark ${i.name} packed`}
+                      className="w-full flex items-center gap-2.5 text-left text-sm rounded-2xl bg-white/10 px-3 py-2 hover:bg-white/20"
+                    >
+                      <TickBox checked={false} />
+                      <span>{i.name}</span>
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs opacity-70">{documents.length} documents kept in your vault.</p>
+                <button type="button" onClick={() => onNavigate('smart-packing')} className="w-full h-11 rounded-full bg-white text-[#1B1926] text-sm font-semibold inline-flex items-center justify-center gap-1.5">
+                  Smart Packing
+                  <ArrowRight className="w-4 h-4" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('smart-packing')}
-                  className="h-10 px-4 rounded-full bg-[#0B3B40] text-[#FBFAF8] text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[#0A0A0A]/88 transition-colors"
-                >
-                  <span>Smart Packing</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('ai-outfit-studio')}
-                  className="h-10 px-4 rounded-lg bg-[#D5DCD9]/70 text-[#0A0A0A] text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[#D5DCD9] transition-colors"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Plan Outfits</span>
+              </section>
+            </div>
+
+            {/* Planned outfits */}
+            <section aria-label="Planned outfits" className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+                <h3 className="font-serif text-3xl">Planned outfits</h3>
+                <button type="button" onClick={() => onNavigate('ai-outfit-studio')} className="h-10 px-4 rounded-full bg-[#D9D0F7] text-sm font-semibold inline-flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4" />
+                  Plan Outfits
                 </button>
               </div>
-            </div>
+              {activeTrip.dayOutfits.length === 0 ? (
+                <p className="rounded-[2rem] bg-white/80 p-8 text-center text-sm">No outfits planned yet. Build one in the studio and choose a day for it.</p>
+              ) : (
+                <div className="flex gap-4 overflow-x-auto no-scrollbar snap-x">
+                  {activeTrip.dayOutfits.map((d) => (
+                    <figure key={d.dayIndex} className="shrink-0 snap-start w-[240px] sm:w-[280px] space-y-2">
+                      <div className="ps-dusk rounded-t-[8rem] rounded-b-[2rem] px-6 pt-12 pb-6">
+                        <OutfitFlatlay items={resolve(d.itemIds)} photos={wardrobePhotos} />
+                      </div>
+                      <figcaption className="px-2">
+                        <span className="block font-serif text-lg">{d.outfitName}</span>
+                        <span className="block text-sm opacity-70">{d.label}, {prettyDate(d.date)}{d.activity ? `. ${d.activity}` : ''}</span>
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
+            </section>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Preparation Timeline */}
-              <div className="lg:col-span-6 rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/10 p-6 space-y-4">
+              <div className="lg:col-span-6 rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-medium text-[#0A0A0A]/75">Countdown Schedule</p>
-                    <h3 className="font-serif text-2xl font-medium text-[#0A0A0A]">
+                    <p className="text-xs font-medium text-[#1B1926]/75">Countdown Schedule</p>
+                    <h3 className="font-serif text-2xl font-medium text-[#1B1926]">
                       Preparation Timeline
                     </h3>
                   </div>
-                  <span className="text-xs font-medium text-[#0A0A0A]/65 tabular-nums">
+                  <span className="text-xs font-medium text-[#1B1926]/65 tabular-nums">
                     {activeTrip.timelineTasks.filter((t) => t.completed).length}/
                     {activeTrip.timelineTasks.length}
                   </span>
                 </div>
 
-                <p className="text-xs text-[#0A0A0A]/70">
+                <p className="text-xs text-[#1B1926]/70">
                   Drag a step by its handle, or use the arrows, to reorder your plan.
                 </p>
-                <div className="divide-y divide-[#0A0A0A]/8">
+                <div className="divide-y divide-[#1B1926]/8">
                   {activeTrip.timelineTasks.map((task, idx) => {
                     const dragging = taskDrag.drag?.id === task.id;
                     const target =
@@ -629,12 +694,12 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                         onPointerDown={taskDrag.begin(task.id, task.title)}
                         className={`flex items-start gap-1 -mx-2 px-2 rounded-lg transition-colors select-none ${
                           dragging ? 'opacity-40' : ''
-                        } ${target ? 'bg-[#BCD2CF]/40 shadow-[inset_0_2px_0_#0B3B40]' : ''}`}
+                        } ${target ? 'bg-[#BDD8F4]/40 shadow-[inset_0_2px_0_#1B1926]' : ''}`}
                       >
                         <span
                           data-grip
                           aria-hidden="true"
-                          className="pt-3.5 text-[#0A0A0A]/45 cursor-grab"
+                          className="pt-3.5 text-[#1B1926]/45 cursor-grab"
                           style={{ touchAction: 'none' }}
                         >
                           <GripVertical className="w-4 h-4" />
@@ -645,14 +710,14 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                             if (taskDrag.wasDragged()) return;
                             handleToggleTimeline(task.id);
                           }}
-                          className="flex-1 min-w-0 py-3 flex items-start justify-between gap-3 text-left hover:bg-[#FBFAF8]/60 rounded-lg transition-colors"
+                          className="flex-1 min-w-0 py-3 flex items-start justify-between gap-3 text-left hover:bg-[#FCFAFD]/60 rounded-lg transition-colors"
                         >
                           <div className="flex items-start gap-3 min-w-0">
                             <span
                               className={`mt-0.5 w-4 h-4 rounded flex items-center justify-center border shrink-0 ${
                                 task.completed
-                                  ? 'bg-[#0B3B40] border-[#0A0A0A] text-[#FBFAF8]'
-                                  : 'border-[#0A0A0A]/30 bg-[#FBFAF8]'
+                                  ? 'bg-[#1B1926] border-[#1B1926] text-[#FCFAFD]'
+                                  : 'border-[#1B1926]/30 bg-[#FCFAFD]'
                               }`}
                             >
                               {task.completed && <Check className="w-3 h-3" />}
@@ -661,18 +726,18 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                               <p
                                 className={`text-sm ${
                                   task.completed
-                                    ? 'line-through text-[#0A0A0A]/45'
-                                    : 'text-[#0A0A0A] font-medium'
+                                    ? 'line-through text-[#1B1926]/45'
+                                    : 'text-[#1B1926] font-medium'
                                 }`}
                               >
                                 {task.title}
                               </p>
                               {task.notes && (
-                                <p className="text-xs text-[#0A0A0A]/75 mt-0.5">{task.notes}</p>
+                                <p className="text-xs text-[#1B1926]/75 mt-0.5">{task.notes}</p>
                               )}
                             </div>
                           </div>
-                          <span className="text-xs text-[#0A0A0A]/75 tabular-nums shrink-0">
+                          <span className="text-xs text-[#1B1926]/75 tabular-nums shrink-0">
                             {task.dueDate}
                           </span>
                         </button>
@@ -682,7 +747,7 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                             onClick={() => nudgeTimeline(task.id, -1)}
                             disabled={idx === 0}
                             aria-label={`Move ${task.title} up`}
-                            className="p-1 rounded text-[#0A0A0A]/60 hover:text-[#0B3B40] disabled:opacity-25"
+                            className="p-1 rounded text-[#1B1926]/60 hover:text-[#1B1926] disabled:opacity-25"
                           >
                             <ChevronUp className="w-3.5 h-3.5" />
                           </button>
@@ -691,7 +756,7 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                             onClick={() => nudgeTimeline(task.id, 1)}
                             disabled={idx === activeTrip.timelineTasks.length - 1}
                             aria-label={`Move ${task.title} down`}
-                            className="p-1 rounded text-[#0A0A0A]/60 hover:text-[#0B3B40] disabled:opacity-25"
+                            className="p-1 rounded text-[#1B1926]/60 hover:text-[#1B1926] disabled:opacity-25"
                           >
                             <ChevronDown className="w-3.5 h-3.5" />
                           </button>
@@ -707,31 +772,31 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
               </div>
 
               {/* Before You Leave Mode */}
-              <div className="lg:col-span-6 rounded-3xl bg-[#FBFAF8] border border-[#0A0A0A]/10 p-6 space-y-4">
+              <div className="lg:col-span-6 rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-medium text-[#0A0A0A]/75">Departure Safety</p>
-                    <h3 className="font-serif text-2xl font-medium text-[#0A0A0A]">
+                    <p className="text-xs font-medium text-[#1B1926]/75">Departure Safety</p>
+                    <h3 className="font-serif text-2xl font-medium text-[#1B1926]">
                       Before You Leave
                     </h3>
                   </div>
-                  <ShieldCheck className="w-4 h-4 text-[#0A0A0A]/65" />
+                  <ShieldCheck className="w-4 h-4 text-[#1B1926]/65" />
                 </div>
 
-                <div className="divide-y divide-[#0A0A0A]/8">
+                <div className="divide-y divide-[#1B1926]/8">
                   {activeTrip.beforeLeaveTasks.map((task) => (
                     <button
                       key={task.id}
                       type="button"
                       onClick={() => handleToggleBeforeLeave(task.id)}
-                      className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-[#FBFAF8]/60 px-2 -mx-2 rounded-lg transition-colors"
+                      className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-[#FCFAFD]/60 px-2 -mx-2 rounded-lg transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span
                           className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 ${
                             task.completed
-                              ? 'bg-[#0B3B40] border-[#0A0A0A] text-[#FBFAF8]'
-                              : 'border-[#0A0A0A]/30 bg-[#FBFAF8]'
+                              ? 'bg-[#1B1926] border-[#1B1926] text-[#FCFAFD]'
+                              : 'border-[#1B1926]/30 bg-[#FCFAFD]'
                           }`}
                         >
                           {task.completed && <Check className="w-3 h-3" />}
@@ -739,14 +804,14 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                         <span
                           className={`text-sm ${
                             task.completed
-                              ? 'line-through text-[#0A0A0A]/45'
-                              : 'text-[#0A0A0A] font-medium'
+                              ? 'line-through text-[#1B1926]/45'
+                              : 'text-[#1B1926] font-medium'
                           }`}
                         >
                           {task.title}
                         </span>
                       </div>
-                      <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#FBFAF8] text-[#0A0A0A]/65 shrink-0">
+                      <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#FCFAFD] text-[#1B1926]/65 shrink-0">
                         {task.category}
                       </span>
                     </button>
