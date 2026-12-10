@@ -12,6 +12,7 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/cormorant": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@fontsource-variable/sora": "^5.3.1",
     "@google/genai": "^3.6.1",

@@ -348,7 +348,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <div ref={rootRef} className="relative text-[#E6ECFB]">
+    <div ref={rootRef} className="ps-elegant relative text-[#E6ECFB]">
       {/* One continuous sky behind every scene: dawn powder, dusk lavender, sunset peach. */}
       <div
         ref={skyRef}

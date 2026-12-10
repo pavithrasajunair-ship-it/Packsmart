@@ -30,12 +30,12 @@ gsap.registerPlugin(ScrollTrigger);
 
 /** Each workspace page has its own pastel ground; the shell fades between them. */
 const ROUTE_BG: Record<string, string> = {
-  home: '#040817',
-  dashboard: '#050B1F',
-  'trip-planner': '#050E2A',
-  'smart-packing': '#060C26',
-  'ai-outfit-studio': '#070E2E',
-  'digital-wardrobe': '#050A1E',
+  home: 'rgba(4,8,23,0.78)',
+  dashboard: 'rgba(5,11,31,0.78)',
+  'trip-planner': 'rgba(5,14,42,0.78)',
+  'smart-packing': 'rgba(6,12,38,0.78)',
+  'ai-outfit-studio': 'rgba(7,14,46,0.78)',
+  'digital-wardrobe': 'rgba(5,10,30,0.78)',
 };
 
 interface PlatformShellProps {
@@ -170,6 +170,38 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
     };
   }, [route]);
 
+  // Rise-into-view for panels as they are scrolled to (skipped when the visitor prefers reduced motion).
+  useEffect(() => {
+    const root = mainRef.current;
+    if (!root || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return;
+    let batch = 0;
+    let timer: number | undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target as HTMLElement;
+          el.style.setProperty('--rv-d', `${Math.min(batch++, 6) * 70}ms`);
+          el.classList.add('ps-in');
+          io.unobserve(el);
+        });
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => { batch = 0; }, 120);
+      },
+      { threshold: 0.06, rootMargin: '0px 0px -5% 0px' },
+    );
+    const scan = () => {
+      root.querySelectorAll<HTMLElement>('[class*="rounded-3xl"]:not(.ps-rv)').forEach((el) => {
+        el.classList.add('ps-rv');
+        io.observe(el);
+      });
+    };
+    scan();
+    const mo = new MutationObserver(scan);
+    mo.observe(root, { childList: true, subtree: true });
+    return () => { mo.disconnect(); io.disconnect(); window.clearTimeout(timer); };
+  }, [route]);
+
   return (
     <div className="min-h-screen text-[#E6ECFB] flex flex-col font-sans">
       <motion.div
@@ -284,10 +316,10 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
         ref={mainRef}
         className="flex-1 pb-24 lg:pb-0"
         initial={false}
-        animate={{ backgroundColor: ROUTE_BG[route] || '#040817' }}
+        animate={{ backgroundColor: ROUTE_BG[route] || 'rgba(4,8,23,0.78)' }}
         transition={{ duration: 0.6, ease: 'easeInOut' }}
       >
-       <motion.div key={route} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }}>
+       <motion.div key={route} initial={{ opacity: 0, y: 22, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}>
         {route === 'home' && (
           <HomePage
             lists={lists}

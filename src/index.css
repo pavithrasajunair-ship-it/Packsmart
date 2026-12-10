@@ -6,6 +6,7 @@
   --font-serif: "Sora Variable", "Plus Jakarta Sans Variable", system-ui, sans-serif;
   --font-editorial: "Sora Variable", "Plus Jakarta Sans Variable", system-ui, sans-serif;
   --font-display: "Sora Variable", "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-elegant: "Cormorant Variable", "Cormorant Garamond", Georgia, serif;
   --font-sans: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
@@ -179,6 +180,8 @@ body {
 button[class*="bg-[#2547E0]"]:not([class*="/"]),
 a[class*="bg-[#2547E0]"]:not([class*="/"]) {
   background-image: var(--ps-metal);
+  background-size: 260% 100%;
+  animation: ps-sheen 6s linear infinite;
   box-shadow: 0 10px 28px -12px rgba(47, 85, 240, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   color: #fff;
 }
@@ -228,3 +231,83 @@ a[class*="bg-[#2547E0]"]:not([class*="/"]) {
 }
 .ps-hanger { transform-origin: 50% 0; }
 .ps-hanger:hover, .ps-hanger:focus-visible { animation: ps-sway 1.4s ease-in-out infinite; }
+
+
+/* ---------- Home page type: an elegant high-contrast serif for headlines ---------- */
+.ps-elegant :is(h1, h2, h3, [class*="font-serif"]) {
+  font-family: var(--font-elegant);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  font-size-adjust: 0.5;
+}
+
+/* ---------- Motion ---------- */
+@keyframes ps-sheen { from { background-position: 0% 0; } to { background-position: 260% 0; } }
+@keyframes ps-aurora { to { transform: translate3d(7%, -5%, 0) rotate(10deg) scale(1.12); } }
+@keyframes ps-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-4px) rotate(0.8deg); } }
+@keyframes ps-twinkle { from { opacity: 0.25; } to { opacity: 1; } }
+
+/* Slow drifting light behind every page. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -25%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 34% at 22% 28%, rgba(47, 85, 240, 0.34), transparent 70%),
+    radial-gradient(34% 30% at 78% 68%, rgba(127, 156, 255, 0.22), transparent 70%),
+    radial-gradient(26% 24% at 60% 12%, rgba(226, 188, 107, 0.1), transparent 70%);
+  animation: ps-aurora 24s ease-in-out infinite alternate;
+}
+
+/* Stars that twinkle in the hero sky. */
+.ps-dusk::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 22%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 34% 14%, #cfdcff, transparent),
+    radial-gradient(1.8px 1.8px at 52% 30%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 71% 12%, #e2bc6b, transparent),
+    radial-gradient(1.6px 1.6px at 88% 26%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 22% 62%, #cfdcff, transparent),
+    radial-gradient(1.6px 1.6px at 94% 58%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 44% 80%, #e2bc6b, transparent);
+  animation: ps-twinkle 3.6s ease-in-out infinite alternate;
+}
+
+/* Cards rise into view as they are scrolled to (class added by the shell). */
+.ps-rv {
+  opacity: 0;
+  translate: 0 34px;
+  transition: opacity 0.8s var(--ps-ease), translate 0.8s var(--ps-ease);
+  transition-delay: var(--rv-d, 0ms);
+}
+.ps-rv.ps-in { opacity: 1; translate: 0 0; }
+
+/* Garment tiles: idle bob, lift on hover and a sweep of light across the cloth. */
+.ps-studio { position: relative; isolation: isolate; overflow: hidden; }
+.ps-studio svg { animation: ps-bob 7s ease-in-out infinite; transition: transform 0.6s var(--ps-ease); }
+.ps-studio:nth-child(2n) svg, :nth-child(2n) > .ps-studio svg { animation-delay: -2.3s; }
+.ps-studio:nth-child(3n) svg, :nth-child(3n) > .ps-studio svg { animation-delay: -4.6s; }
+.ps-studio::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 34%, rgba(255, 255, 255, 0.7) 50%, transparent 66%);
+  transform: translateX(-130%);
+  transition: transform 0.95s var(--ps-ease);
+}
+.group:hover .ps-studio::after, .ps-studio:hover::after { transform: translateX(130%); }
+.group:hover .ps-studio svg, .ps-studio:hover svg { transform: translateY(-6px) scale(1.09) rotate(-2deg); animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, .ps-dusk::after, .ps-studio svg,
+  button[class*="bg-[#2547E0]"], a[class*="bg-[#2547E0]"] { animation: none !important; }
+  .ps-rv { opacity: 1; translate: none; transition: none; }
+}

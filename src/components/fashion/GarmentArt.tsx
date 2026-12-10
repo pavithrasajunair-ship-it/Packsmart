@@ -137,7 +137,23 @@ const SHAPES: Record<GarmentShape, Parts> = {
   },
 };
 
-/** A drawn garment tinted with the piece's real colour. */
+/** Soft drape lines, placed per silhouette family so cloth looks gathered rather than flat. */
+function foldsFor(shape: GarmentShape): string[] {
+  switch (shape) {
+    case 'tee': case 'shirt': case 'knit': case 'polo': case 'blazer': case 'jacket': case 'shell':
+      return ['M38 52 Q44 72 36 98', 'M82 52 Q76 72 84 98', 'M52 58 Q56 78 50 100', 'M70 60 Q66 80 72 100', 'M26 40 Q32 46 30 54', 'M94 40 Q88 46 90 54'];
+    case 'trousers': case 'shorts':
+      return ['M44 36 Q46 70 42 108', 'M76 36 Q74 70 78 108', 'M56 44 Q58 70 54 100', 'M64 44 Q62 70 66 100', 'M36 40 Q42 44 40 52'];
+    case 'sundress': case 'wrapdress': case 'skirt':
+      return ['M48 50 Q40 80 30 108', 'M60 52 Q60 84 58 110', 'M72 50 Q80 80 90 108', 'M54 56 Q50 84 44 108', 'M66 56 Q70 84 76 108'];
+    case 'scarf':
+      return ['M44 40 Q50 70 44 100', 'M76 40 Q70 70 76 100'];
+    default:
+      return [];
+  }
+}
+
+/** A drawn garment tinted with the piece's real colour, shaded like cloth: weave, folds, edge shadow and stitching. */
 export const GarmentShapeArt: React.FC<{
   shape: GarmentShape;
   color: string;
@@ -147,7 +163,12 @@ export const GarmentShapeArt: React.FC<{
   const id = useId().replace(/:/g, '');
   const parts = SHAPES[shape];
   const light = luminance(color) > 0.55;
-  const line = light ? 'rgba(27,25,38,0.38)' : 'rgba(255,255,255,0.42)';
+  const hard = shape === 'sneaker' || shape === 'sandal' || shape === 'boot' || shape === 'sunglasses' || shape === 'bag' || shape === 'hat';
+  const stitch = light ? 'rgba(40,34,30,0.5)' : 'rgba(255,255,255,0.5)';
+  const folds = foldsFor(shape);
+  // Weave speckle is dark on pale cloth and pale on dark cloth, so the texture always reads.
+  const weave = light ? '0 0 0' : '1 1 1';
+  const [wr, wg, wb] = weave.split(' ');
   return (
     <svg
       viewBox="0 0 120 120"
@@ -155,25 +176,50 @@ export const GarmentShapeArt: React.FC<{
       role={title ? 'img' : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
-      style={{ filter: 'drop-shadow(0 10px 9px rgba(45,32,92,0.22))', overflow: 'visible' }}
+      style={{ filter: 'drop-shadow(0 14px 10px rgba(0,10,50,0.34))', overflow: 'visible' }}
     >
       <defs>
-        <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.34" />
-          <stop offset="0.45" stopColor="#fff" stopOpacity="0" />
-          <stop offset="1" stopColor="#140c2e" stopOpacity="0.24" />
+        <linearGradient id={`g${id}`} x1="0.1" y1="0" x2="0.9" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity={light ? 0.5 : 0.3} />
+          <stop offset="0.42" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#020a30" stopOpacity={light ? 0.34 : 0.5} />
         </linearGradient>
+        <radialGradient id={`r${id}`} cx="0.3" cy="0.22" r="0.75">
+          <stop offset="0" stopColor="#fff" stopOpacity={hard ? 0.6 : 0.28} />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <filter id={`w${id}`} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency={hard ? '0.5 0.9' : '1.6 1.0'} numOctaves="2" seed="7" result="n" />
+          <feColorMatrix in="n" type="matrix" values={`0 0 0 0 ${wr}  0 0 0 0 ${wg}  0 0 0 0 ${wb}  0 0 0 ${hard ? 0.5 : 1.15} ${hard ? -0.2 : -0.42}`} />
+        </filter>
+        <filter id={`i${id}`} x="-10%" y="-10%" width="120%" height="120%">
+          <feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0" /></feComponentTransfer>
+          <feGaussianBlur in="inv" stdDeviation="3.4" result="b" />
+          <feOffset in="b" dx="1" dy="2.4" result="o" />
+          <feComposite in="o" in2="SourceAlpha" operator="in" result="s" />
+          <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0.02  0 0 0 0 0.12  0 0 0 0.62 0" />
+        </filter>
+        <filter id={`f${id}`}><feGaussianBlur stdDeviation="1.5" /></filter>
+        <clipPath id={`c${id}`}>
+          {parts.body.map((d) => <path key={d} d={d} clipRule="evenodd" />)}
+        </clipPath>
       </defs>
-      {parts.body.map((d) => (
-        <g key={d}>
-          <path d={d} fill={color} fillRule="evenodd" />
-          <path d={d} fill={`url(#g${id})`} fillRule="evenodd" stroke="rgba(27,25,38,0.22)" strokeWidth="0.9" strokeLinejoin="round" />
+      {parts.body.map((d) => <path key={d} d={d} fill={color} fillRule="evenodd" />)}
+      <g clipPath={`url(#c${id})`}>
+        <rect x="-10" y="-10" width="140" height="140" filter={`url(#w${id})`} opacity={light ? 0.2 : 0.14} />
+        <rect x="-10" y="-10" width="140" height="140" fill={`url(#g${id})`} />
+        <rect x="-10" y="-10" width="140" height="140" fill={`url(#r${id})`} />
+        <g filter={`url(#f${id})`} fill="none" strokeLinecap="round">
+          {folds.map((d) => <path key={`d${d}`} d={d} stroke="#020a30" strokeOpacity={light ? 0.2 : 0.4} strokeWidth="3.2" />)}
+          {folds.map((d, i) => <path key={`l${d}`} d={d} transform={`translate(${i % 2 ? -2.6 : 2.6} 0)`} stroke="#fff" strokeOpacity={light ? 0.5 : 0.2} strokeWidth="1.8" />)}
         </g>
-      ))}
-      <g fill="none" stroke={line} strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round">
+        {parts.body.map((d) => <path key={`s${d}`} d={d} fill="#000" fillRule="evenodd" filter={`url(#i${id})`} />)}
+      </g>
+      {parts.body.map((d) => <path key={`o${d}`} d={d} fill="none" fillRule="evenodd" stroke="rgba(0,6,40,0.34)" strokeWidth="0.8" strokeLinejoin="round" />)}
+      <g fill="none" stroke={stitch} strokeWidth="0.9" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1.6 2.2">
         {parts.seams?.map((d) => <path key={d} d={d} />)}
       </g>
-      {parts.dots?.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={line} />)}
+      {parts.dots?.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={stitch} />)}
     </svg>
   );
 };
