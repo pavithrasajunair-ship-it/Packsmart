@@ -185,22 +185,22 @@ export const AIAssistantScreen: React.FC<AIAssistantScreenProps> = ({
   return (
     <div className="flex flex-col h-[calc(100vh-120px)] max-w-3xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#1B19261f] dark:border-[#FCFAFD24]">
+      <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#E6ECFB1f] ">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={onBack}
             aria-label="Back"
-            className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center rounded-2xl text-[#1B1926] dark:text-white hover:bg-[#FCFAFD] dark:hover:bg-[#FCFAFD0f]"
+            className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center rounded-2xl text-[#E6ECFB] hover:bg-[#0B1536] "
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="min-w-0">
-            <h1 className="font-display text-lg sm:text-xl font-extrabold text-[#1B1926] dark:text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#1B1926]" />
+            <h1 className="font-display text-lg sm:text-xl font-extrabold text-[#E6ECFB] flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#E6ECFB]" />
               <span>PackSmart AI</span>
             </h1>
-            <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8] truncate">
+            <p className="text-xs text-[#E6ECFBb2] truncate">
               {isOnline && aiConfigured
                 ? 'Live AI Assistant · Connected via server'
                 : 'Offline Smart Rules Advisor · No cloud key active'}
@@ -213,7 +213,7 @@ export const AIAssistantScreen: React.FC<AIAssistantScreenProps> = ({
             type="button"
             onClick={() => onSaveMessages([])}
             aria-label="Clear chat"
-            className="min-h-[40px] px-3 rounded-xl text-xs font-semibold text-[#1B192699] hover:text-[#1B1926] flex items-center gap-1"
+            className="min-h-[40px] px-3 rounded-xl text-xs font-semibold text-[#E6ECFB99] hover:text-[#E6ECFB] flex items-center gap-1"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Clear</span>
@@ -223,14 +223,14 @@ export const AIAssistantScreen: React.FC<AIAssistantScreenProps> = ({
 
       {/* Active List Context Selector */}
       <div className="py-3 flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor="ai-list-ctx" className="text-xs font-semibold text-[#1B1926b2] dark:text-[#FCFAFDa8]">
+        <label htmlFor="ai-list-ctx" className="text-xs font-semibold text-[#E6ECFBb2] ">
           Tailor suggestions & add items to:
         </label>
         <select
           id="ai-list-ctx"
           value={selectedListId}
           onChange={(e) => setSelectedListId(e.target.value)}
-          className="min-h-[40px] px-3 rounded-xl bg-white dark:bg-[#FCFAFD0f] border border-[#1B19261f] dark:border-[#FCFAFD24] text-xs font-semibold text-[#1B1926] dark:text-white max-w-[260px]"
+          className="min-h-[40px] px-3 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-xs font-semibold text-[#E6ECFB] max-w-[260px]"
         >
           {lists.length === 0 && <option value="">No packing lists yet</option>}
           {lists.map((l) => (
@@ -242,8 +242,8 @@ export const AIAssistantScreen: React.FC<AIAssistantScreenProps> = ({
       </div>
 
       {(!isOnline || !aiConfigured || statusNotice) && (
-        <div className="mb-3 p-3 rounded-2xl bg-[#D9D0F766] dark:bg-[#FCFAFD0f] border border-[#D9D0F7] dark:border-[#FCFAFD24] text-xs text-[#1B1926cc] dark:text-[#FCFAFD] flex items-start gap-2">
-          <WifiOff className="w-4 h-4 text-[#1B1926] dark:text-[#D9D0F7] shrink-0 mt-0.5" />
+        <div className="mb-3 p-3 rounded-2xl bg-[#1A2C7866] border border-[#3552C8] text-xs text-[#E6ECFBcc] flex items-start gap-2">
+          <WifiOff className="w-4 h-4 text-[#E6ECFB] shrink-0 mt-0.5" />
           <span>
             {statusNotice ||
               (!isOnline
@@ -257,17 +257,17 @@ export const AIAssistantScreen: React.FC<AIAssistantScreenProps> = ({
       <div className="flex-1 overflow-y-auto space-y-4 pr-1 pb-4">
         {messages.length === 0 ? (
           <div className="py-4 space-y-5">
-            <div className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl p-5 border border-[#1B19261f] dark:border-[#FCFAFD24]">
-              <h2 className="font-display text-base font-bold text-[#1B1926] dark:text-white">
+            <div className="bg-[#0B1536] rounded-3xl p-5 border border-[#E6ECFB1f] ">
+              <h2 className="font-display text-base font-bold text-[#E6ECFB] ">
                 Ask anything about what to pack
               </h2>
-              <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8] mt-1 leading-relaxed">
+              <p className="text-xs text-[#E6ECFBb2] mt-1 leading-relaxed">
                 PackSmart checks your attached list to prevent duplicate suggestions, explains why each item matters, and lets you add recommendations in one tap.
               </p>
             </div>
 
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-[#1B1926b2] dark:text-[#FCFAFDa8]">
+              <p className="text-xs font-semibold text-[#E6ECFBb2] ">
                 Try asking:
               </p>
               <div className="flex flex-col gap-2">
@@ -276,7 +276,7 @@ export const AIAssistantScreen: React.FC<AIAssistantScreenProps> = ({
                     key={prompt}
                     type="button"
                     onClick={() => sendQuestion(prompt)}
-                    className="min-h-[46px] px-4 py-3 rounded-2xl bg-white dark:bg-[#FCFAFD0f] border border-[#1B19261f] dark:border-[#FCFAFD24] hover:border-[#1B192673] text-left text-sm font-medium text-[#1B1926] dark:text-[#FCFAFD] transition-colors"
+                    className="min-h-[46px] px-4 py-3 rounded-2xl bg-[#0B1536] border border-[#E6ECFB1f] hover:border-[#E6ECFB73] text-left text-sm font-medium text-[#E6ECFB] transition-colors"
                   >
                     {prompt}
                   </button>
@@ -293,12 +293,12 @@ export const AIAssistantScreen: React.FC<AIAssistantScreenProps> = ({
               <div
                 className={`max-w-[92%] sm:max-w-[85%] rounded-3xl px-4 py-3.5 text-sm leading-relaxed ${
                   msg.role === 'user'
-                    ? 'bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white rounded-br-lg'
-                    : 'bg-white dark:bg-[#FCFAFD0f] border border-[#1B19261f] dark:border-[#FCFAFD24] text-[#1B1926] dark:text-[#FCFAFD] rounded-bl-lg'
+                    ? 'bg-[#2547E0] text-white rounded-br-lg'
+                    : 'bg-[#0B1536] border border-[#E6ECFB1f] text-[#E6ECFB] rounded-bl-lg'
                 }`}
               >
                 {msg.role === 'assistant' && (
-                  <p className="text-[11px] font-semibold text-[#1B1926] dark:text-[#D9D0F7] mb-1">
+                  <p className="text-[11px] font-semibold text-[#E6ECFB] mb-1">
                     {msg.source === 'gemini' ? 'PackSmart AI · Gemini' : 'PackSmart · Offline Smart Rules Advisor'}
                   </p>
                 )}
@@ -306,8 +306,8 @@ export const AIAssistantScreen: React.FC<AIAssistantScreenProps> = ({
 
                 {/* Suggested Items with 1-tap Add */}
                 {msg.suggestedItems && msg.suggestedItems.length > 0 && (
-                  <div className="mt-3.5 pt-3 border-t border-[#1B19261f] dark:border-[#FCFAFD24] space-y-2.5">
-                    <p className="text-xs font-bold text-[#1B1926] dark:text-white">
+                  <div className="mt-3.5 pt-3 border-t border-[#E6ECFB1f] space-y-2.5">
+                    <p className="text-xs font-bold text-[#E6ECFB] ">
                       Recommended Items
                     </p>
                     {msg.suggestedItems.map((sug) => {
@@ -319,14 +319,14 @@ export const AIAssistantScreen: React.FC<AIAssistantScreenProps> = ({
                       return (
                         <div
                           key={sug.name}
-                          className="p-3 rounded-2xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] flex items-start justify-between gap-3"
+                          className="p-3 rounded-2xl bg-[#0B1536] border border-[#E6ECFB1f] flex items-start justify-between gap-3"
                         >
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-[#1B1926] dark:text-white">
+                            <p className="text-xs font-bold text-[#E6ECFB] ">
                               {sug.name}{' '}
-                              <span className="font-mono font-normal text-[#1B1926b2]">×{sug.quantity}</span>
+                              <span className="font-mono font-normal text-[#E6ECFBb2]">×{sug.quantity}</span>
                             </p>
-                            <p className="text-[11px] text-[#1B1926b2] dark:text-[#FCFAFDa8] mt-0.5">
+                            <p className="text-[11px] text-[#E6ECFBb2] mt-0.5">
                               {sug.category} · {sug.reason}
                             </p>
                           </div>
@@ -337,8 +337,8 @@ export const AIAssistantScreen: React.FC<AIAssistantScreenProps> = ({
                               onClick={() => handleAddSuggestion(sug)}
                               className={`min-h-[36px] px-3 rounded-xl text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
                                 alreadyInList
-                                  ? 'bg-[#BDD8F466] dark:bg-[#FCFAFD0f] text-[#1B1926] dark:text-[#FCFAFD]'
-                                  : 'bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white'
+                                  ? 'bg-[#13246666] text-[#E6ECFB] '
+                                  : 'bg-[#2547E0] text-white'
                               }`}
                             >
                               {alreadyInList ? (
@@ -362,12 +362,12 @@ export const AIAssistantScreen: React.FC<AIAssistantScreenProps> = ({
 
                 {/* Commonly Forgotten Alerts */}
                 {msg.forgottenAlerts && msg.forgottenAlerts.length > 0 && (
-                  <div className="mt-3 pt-3 border-t border-[#1B19261f] dark:border-[#FCFAFD24] space-y-1.5">
-                    <p className="text-xs font-bold text-[#1B1926] dark:text-[#FFCDB5] flex items-center gap-1.5">
+                  <div className="mt-3 pt-3 border-t border-[#E6ECFB1f] space-y-1.5">
+                    <p className="text-xs font-bold text-[#E6ECFB] flex items-center gap-1.5">
                       <AlertCircle className="w-3.5 h-3.5" />
                       <span>Easy to forget</span>
                     </p>
-                    <ul className="space-y-1 text-xs text-[#1B1926cc] dark:text-[#FCFAFDa8]">
+                    <ul className="space-y-1 text-xs text-[#E6ECFBcc] ">
                       {msg.forgottenAlerts.map((alert) => (
                         <li key={alert}>• {alert}</li>
                       ))}
@@ -380,7 +380,7 @@ export const AIAssistantScreen: React.FC<AIAssistantScreenProps> = ({
         )}
 
         {loading && (
-          <div className="flex items-center gap-2 text-xs text-[#1B1926] dark:text-[#D9D0F7] px-2">
+          <div className="flex items-center gap-2 text-xs text-[#E6ECFB] px-2">
             <Loader2 className="w-4 h-4 animate-spin" />
             <span>Analyzing trip context & avoiding duplicates...</span>
           </div>
@@ -394,7 +394,7 @@ export const AIAssistantScreen: React.FC<AIAssistantScreenProps> = ({
           e.preventDefault();
           sendQuestion(input);
         }}
-        className="pt-2.5 border-t border-[#1B19261f] dark:border-[#FCFAFD24] flex items-center gap-2"
+        className="pt-2.5 border-t border-[#E6ECFB1f] flex items-center gap-2"
       >
         <input
           type="text"
@@ -402,13 +402,13 @@ export const AIAssistantScreen: React.FC<AIAssistantScreenProps> = ({
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask PackSmart AI about weather, hostel, or essentials..."
           aria-label="Ask PackSmart AI"
-          className="flex-1 min-h-[48px] px-4 rounded-2xl bg-white dark:bg-[#FCFAFD0f] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1B192673]"
+          className="flex-1 min-h-[48px] px-4 rounded-2xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] focus:outline-none focus:ring-2 focus:ring-[#E6ECFB73]"
         />
         <button
           type="submit"
           disabled={loading || !input.trim()}
           aria-label="Send question"
-          className="min-h-[48px] min-w-[48px] rounded-2xl bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white flex items-center justify-center disabled:opacity-40 transition-opacity shrink-0"
+          className="min-h-[48px] min-w-[48px] rounded-2xl bg-[#2547E0] text-white flex items-center justify-center disabled:opacity-40 transition-opacity shrink-0"
         >
           <Send className="w-4 h-4" />
         </button>

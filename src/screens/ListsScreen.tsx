@@ -69,10 +69,10 @@ export const ListsScreen: React.FC<ListsScreenProps> = ({
       {/* Header + Prominent New Trip CTA */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-[#1B1926] dark:text-white tracking-tight">
+          <h1 className="font-display text-2xl font-extrabold text-[#E6ECFB] tracking-tight">
             My Trips
           </h1>
-          <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8] mt-0.5 tabular-nums">
+          <p className="text-xs text-[#E6ECFBb2] mt-0.5 tabular-nums">
             {lists.filter((l) => !l.completed).length} upcoming · {lists.filter((l) => l.completed).length} completed
           </p>
         </div>
@@ -81,15 +81,15 @@ export const ListsScreen: React.FC<ListsScreenProps> = ({
           <button
             type="button"
             onClick={onOpenHistory}
-            className="min-h-[44px] px-3.5 rounded-2xl bg-white dark:bg-[#FCFAFD0f] border border-[#1B19261f] dark:border-[#FCFAFD24] text-xs font-semibold text-[#1B1926] dark:text-[#FCFAFD] flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] px-3.5 rounded-2xl bg-[#0B1536] border border-[#E6ECFB1f] text-xs font-semibold text-[#E6ECFB] flex items-center gap-1.5 whitespace-nowrap"
           >
-            <History className="w-4 h-4 text-[#1B1926] dark:text-[#D9D0F7]" />
+            <History className="w-4 h-4 text-[#E6ECFB] " />
             <span>Memory</span>
           </button>
           <button
             type="button"
             onClick={onOpenCreate}
-            className="min-h-[44px] px-4 rounded-2xl bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm whitespace-nowrap"
+            className="min-h-[44px] px-4 rounded-2xl bg-[#2547E0] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>New Trip</span>
@@ -99,14 +99,14 @@ export const ListsScreen: React.FC<ListsScreenProps> = ({
 
       {/* Search */}
       <div className="relative">
-        <Search className="w-4 h-4 text-[#1B192699] absolute left-4 top-1/2 -translate-y-1/2" />
+        <Search className="w-4 h-4 text-[#E6ECFB99] absolute left-4 top-1/2 -translate-y-1/2" />
         <input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search destinations, trip names, or trip types..."
           aria-label="Search trips"
-          className="w-full min-h-[46px] pl-11 pr-4 rounded-2xl bg-white dark:bg-[#FCFAFD0f] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+          className="w-full min-h-[46px] pl-11 pr-4 rounded-2xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
         />
       </div>
 
@@ -119,8 +119,8 @@ export const ListsScreen: React.FC<ListsScreenProps> = ({
             onClick={() => setTypeFilter(t)}
             className={`min-h-[38px] px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               typeFilter === t
-                ? 'bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white'
-                : 'bg-white dark:bg-[#FCFAFD0f] border border-[#1B19261f] dark:border-[#FCFAFD24] text-[#1B1926cc] dark:text-[#FCFAFDa8]'
+                ? 'bg-[#2547E0] text-white'
+                : 'bg-[#0B1536] border border-[#E6ECFB1f] text-[#E6ECFBcc] '
             }`}
           >
             {t}
@@ -129,7 +129,7 @@ export const ListsScreen: React.FC<ListsScreenProps> = ({
       </div>
 
       {/* Status Tabs */}
-      <div className="flex items-center gap-5 text-xs font-semibold border-b border-[#1B19261f] dark:border-[#FCFAFD24]">
+      <div className="flex items-center gap-5 text-xs font-semibold border-b border-[#E6ECFB1f] ">
         {[
           { id: 'all', label: 'All Trips' },
           { id: 'active', label: 'Upcoming' },
@@ -142,8 +142,8 @@ export const ListsScreen: React.FC<ListsScreenProps> = ({
             onClick={() => setStatusFilter(st.id as typeof statusFilter)}
             className={`pb-2.5 min-h-[40px] border-b-2 transition-colors whitespace-nowrap ${
               statusFilter === st.id
-                ? 'border-[#1B192673] text-[#1B1926] dark:text-white'
-                : 'border-transparent text-[#1B192699] hover:text-[#1B1926] dark:hover:text-white'
+                ? 'border-[#E6ECFB73] text-[#E6ECFB] '
+                : 'border-transparent text-[#E6ECFB99] hover:text-[#E6ECFB] '
             }`}
           >
             {st.label}
@@ -164,7 +164,7 @@ export const ListsScreen: React.FC<ListsScreenProps> = ({
             return (
               <div
                 key={list.id}
-                className="rounded-3xl bg-white dark:bg-[#FCFAFD0f] border border-[#1B19261f] dark:border-[#FCFAFD24] p-4 flex flex-col justify-between gap-3.5"
+                className="rounded-3xl bg-[#0B1536] border border-[#E6ECFB1f] p-4 flex flex-col justify-between gap-3.5"
               >
                 <button
                   type="button"
@@ -174,14 +174,14 @@ export const ListsScreen: React.FC<ListsScreenProps> = ({
                   <div className="flex items-center gap-3.5 min-w-0">
                     <ProgressRing percent={pct} size={52} strokeWidth={4.5} progressColor="#BDD8F4" />
                     <div className="min-w-0">
-                      <p className="text-[11px] font-semibold text-[#1B1926] dark:text-[#D9D0F7] truncate">
+                      <p className="text-[11px] font-semibold text-[#E6ECFB] truncate">
                         {list.tripType} · {list.destination || 'Local'}
                         {list.isSampleData ? ' · Sample' : ''}
                       </p>
-                      <h2 className="font-display font-bold text-base text-[#1B1926] dark:text-white truncate">
+                      <h2 className="font-display font-bold text-base text-[#E6ECFB] truncate">
                         {list.title}
                       </h2>
-                      <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8] mt-0.5 font-mono tabular-nums">
+                      <p className="text-xs text-[#E6ECFBb2] mt-0.5 font-mono tabular-nums">
                         {list.completed
                           ? `Completed ${list.completedAt || list.endDate}`
                           : dLeft < 0
@@ -193,7 +193,7 @@ export const ListsScreen: React.FC<ListsScreenProps> = ({
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-[#1B192685] shrink-0" />
+                  <ChevronRight className="w-5 h-5 text-[#E6ECFB85] shrink-0" />
                 </button>
 
                 {/* Quick Module Jumps */}
@@ -201,41 +201,41 @@ export const ListsScreen: React.FC<ListsScreenProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenList(list.id, 'suitcase')}
-                    className="min-h-[34px] px-2.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-[11px] font-semibold text-[#1B1926] dark:text-[#FCFAFD] flex items-center gap-1 whitespace-nowrap"
+                    className="min-h-[34px] px-2.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-[11px] font-semibold text-[#E6ECFB] flex items-center gap-1 whitespace-nowrap"
                   >
-                    <Luggage className="w-3.5 h-3.5 text-[#1B1926]" />
+                    <Luggage className="w-3.5 h-3.5 text-[#E6ECFB]" />
                     <span>Suitcase</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onOpenList(list.id, 'timeline')}
-                    className="min-h-[34px] px-2.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-[11px] font-semibold text-[#1B1926] dark:text-[#FCFAFD] flex items-center gap-1 whitespace-nowrap"
+                    className="min-h-[34px] px-2.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-[11px] font-semibold text-[#E6ECFB] flex items-center gap-1 whitespace-nowrap"
                   >
-                    <CalendarClock className="w-3.5 h-3.5 text-[#1B1926]" />
+                    <CalendarClock className="w-3.5 h-3.5 text-[#E6ECFB]" />
                     <span>Timeline</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onOpenList(list.id, 'before_leave')}
-                    className="min-h-[34px] px-2.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-[11px] font-semibold text-[#1B1926] dark:text-[#FCFAFD] flex items-center gap-1 whitespace-nowrap"
+                    className="min-h-[34px] px-2.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-[11px] font-semibold text-[#E6ECFB] flex items-center gap-1 whitespace-nowrap"
                   >
-                    <DoorClosed className="w-3.5 h-3.5 text-[#1B1926]" />
+                    <DoorClosed className="w-3.5 h-3.5 text-[#E6ECFB]" />
                     <span>Before Leave</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onOpenList(list.id, 'memory')}
-                    className="min-h-[34px] px-2.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-[11px] font-semibold text-[#1B1926] dark:text-[#FCFAFD] flex items-center gap-1 whitespace-nowrap"
+                    className="min-h-[34px] px-2.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-[11px] font-semibold text-[#E6ECFB] flex items-center gap-1 whitespace-nowrap"
                   >
-                    <Brain className="w-3.5 h-3.5 text-[#1B1926]" />
+                    <Brain className="w-3.5 h-3.5 text-[#E6ECFB]" />
                     <span>{list.postTripMemory ? 'Memory Saved' : 'Review'}</span>
                   </button>
                 </div>
 
                 {/* Footer Actions */}
-                <div className="pt-2.5 border-t border-[#1B19261f] dark:border-[#FCFAFD24] flex items-center justify-between gap-2">
-                  <div className="text-xs font-medium text-[#1B1926b2] dark:text-[#FCFAFDa8] flex items-center gap-1.5">
-                    {list.isShared && <Users className="w-3.5 h-3.5 text-[#1B1926] dark:text-[#D9D0F7]" />}
+                <div className="pt-2.5 border-t border-[#E6ECFB1f] flex items-center justify-between gap-2">
+                  <div className="text-xs font-medium text-[#E6ECFBb2] flex items-center gap-1.5">
+                    {list.isShared && <Users className="w-3.5 h-3.5 text-[#E6ECFB] " />}
                     <span>{list.luggageType.split(' ')[0]} · {list.luggageCapacityLiters}L</span>
                   </div>
                   <div className="flex items-center gap-1">
@@ -243,7 +243,7 @@ export const ListsScreen: React.FC<ListsScreenProps> = ({
                       type="button"
                       onClick={() => onDuplicateList(list.id)}
                       aria-label={`Duplicate ${list.title}`}
-                      className="min-h-[38px] px-3 rounded-xl text-xs font-semibold text-[#1B1926cc] dark:text-[#FCFAFDa8] hover:bg-[#D9D0F766] dark:hover:bg-[#FCFAFD0f] flex items-center gap-1.5"
+                      className="min-h-[38px] px-3 rounded-xl text-xs font-semibold text-[#E6ECFBcc] hover:bg-[#1A2C7866] flex items-center gap-1.5"
                     >
                       <Copy className="w-3.5 h-3.5" />
                       <span>Reuse</span>
@@ -252,7 +252,7 @@ export const ListsScreen: React.FC<ListsScreenProps> = ({
                       type="button"
                       onClick={() => setPendingDelete(list)}
                       aria-label={`Delete ${list.title}`}
-                      className="min-h-[38px] min-w-[38px] rounded-xl text-[#1B192685] hover:text-[#1B1926] flex items-center justify-center"
+                      className="min-h-[38px] min-w-[38px] rounded-xl text-[#E6ECFB85] hover:text-[#E6ECFB] flex items-center justify-center"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -263,17 +263,17 @@ export const ListsScreen: React.FC<ListsScreenProps> = ({
           })}
         </div>
       ) : (
-        <div className="rounded-3xl bg-white dark:bg-[#FCFAFD0f] border border-[#1B19261f] dark:border-[#FCFAFD24] p-8 text-center">
-          <p className="font-display font-bold text-base text-[#1B1926] dark:text-white">
+        <div className="rounded-3xl bg-[#0B1536] border border-[#E6ECFB1f] p-8 text-center">
+          <p className="font-display font-bold text-base text-[#E6ECFB] ">
             No matching trips found
           </p>
-          <p className="text-sm text-[#1B1926b2] dark:text-[#FCFAFDa8] mt-1">
+          <p className="text-sm text-[#E6ECFBb2] mt-1">
             Create a tailored trip with smart timeline, suitcase optimizer, and outfit planner.
           </p>
           <button
             type="button"
             onClick={onOpenCreate}
-            className="mt-4 min-h-[44px] px-5 rounded-2xl bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white text-sm font-semibold inline-flex items-center gap-2"
+            className="mt-4 min-h-[44px] px-5 rounded-2xl bg-[#2547E0] text-white text-sm font-semibold inline-flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
             <span>Create New Trip</span>

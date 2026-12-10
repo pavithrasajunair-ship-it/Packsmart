@@ -2,36 +2,39 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Bodoni Moda carries headlines like a fashion masthead; Figtree does the work. */
-  --font-serif: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
-  --font-editorial: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
-  --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
-  --font-sans: "Figtree Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "Figtree Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Sora gives headlines a confident, modern luxury feel; Plus Jakarta Sans keeps text easy to read. */
+  --font-serif: "Sora Variable", "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-editorial: "Sora Variable", "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-display: "Sora Variable", "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* PackSmart palette: powder blue, soft lavender, sunset peach, pearl, deep charcoal. */
-  --color-charcoal: #1B1926;
-  --color-pearl: #FCFAFD;
-  --color-mist: #F1EEF7;
-  --color-powder: #BDD8F4;
-  --color-lavender: #D9D0F7;
-  --color-peach: #FFCDB5;
-  --color-iris: #5B48A0;
-  --color-ember: #A8432A;
-  --color-black: #1B1926;
-  --color-white: #FCFAFD;
-  --color-ink: #1B1926;
-  --color-paper: #FCFAFD;
-  --color-ivory: #FCFAFD;
+  /* PackSmart royal palette: midnight, royal blue, metallic steel, platinum and a touch of champagne gold. */
+  --color-midnight: #040817;
+  --color-navy: #0B1536;
+  --color-royal: #2547E0;
+  --color-steel: #8FA8FF;
+  --color-platinum: #E6ECFB;
+  --color-gold: #E2BC6B;
+  --color-charcoal: #E6ECFB;
+  --color-pearl: #0B1536;
+  --color-black: #040817;
+  --color-white: #FFFFFF;
+  --color-ink: #E6ECFB;
+  --color-paper: #0B1536;
+  --color-ivory: #0B1536;
 }
 
 @layer base {
   :root {
-    --ps-black: #0A0A0A;
-    --ps-white: #FBFAF8;
-    --ps-teal: #0B3B40;
-    --ps-pearl: #ECE9E3;
+    color-scheme: dark;
+    --ps-black: #E6ECFB;
+    --ps-white: #FFFFFF;
+    --ps-teal: #8FA8FF;
+    --ps-pearl: #040817;
     --ps-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --ps-metal: linear-gradient(135deg, #14298F 0%, #2F55F0 38%, #7F9CFF 50%, #2547E0 64%, #0F1F78 100%);
+    --ps-gold: linear-gradient(135deg, #B8923F, #F1D48E 50%, #B8923F);
   }
 
   html {
@@ -52,9 +55,8 @@
   /* Big headlines: heavy and tight. Small headings: semibold. */
   h1, h2, .font-editorial {
     font-family: var(--font-serif);
-    font-optical-sizing: auto;
-    font-weight: 600;
-    letter-spacing: -0.015em;
+    font-weight: 700;
+    letter-spacing: -0.03em;
     text-wrap: balance;
   }
   h3, h4 {
@@ -152,38 +154,66 @@
 }
 
 /* Headline tracking wins over the tighter utilities used for the old sans face. */
-h1, h2 { letter-spacing: -0.015em; font-optical-sizing: auto; }
+h1, h2 { letter-spacing: -0.03em; }
 
-/* Surfaces float on soft violet-tinted light. */
-.ps-work [class*="rounded-3xl"][class*="bg-[#FCFAFD]"] {
-  box-shadow: 0 30px 70px -48px rgba(70, 52, 130, 0.55);
-  border-color: rgba(91, 72, 160, 0.10);
+/* Panels sit on midnight with a thin metallic edge. */
+.ps-work [class*="rounded-3xl"][class*="bg-[#0B1536]"] {
+  box-shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(143, 168, 255, 0.16);
+  border-color: rgba(143, 168, 255, 0.16);
 }
 .ps-work input:not([type="color"]):not([type="checkbox"]):not([type="number"]),
-.ps-work select { border-radius: 999px; padding-inline: 1rem; }
+.ps-work select { border-radius: 999px; padding-inline: 1rem; color: #E6ECFB; }
+.ps-work input::placeholder { color: rgba(230, 236, 251, 0.45); }
+.ps-work select option { background: #0B1536; color: #E6ECFB; }
+
+/* Page backdrop: midnight with a royal glow, like light on brushed steel. */
+body {
+  background:
+    radial-gradient(70% 50% at 85% -5%, rgba(47, 85, 240, 0.28), transparent 70%),
+    radial-gradient(60% 45% at 0% 100%, rgba(37, 71, 224, 0.18), transparent 70%),
+    #040817;
+  background-attachment: fixed;
+}
+
+/* Primary buttons get the metallic royal sheen. */
+button[class*="bg-[#2547E0]"]:not([class*="/"]),
+a[class*="bg-[#2547E0]"]:not([class*="/"]) {
+  background-image: var(--ps-metal);
+  box-shadow: 0 10px 28px -12px rgba(47, 85, 240, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
 
 /* Frosted glass: only for things that really sit over other content. */
 .ps-glass {
-  background: rgba(252, 250, 253, 0.68);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow: 0 18px 44px -26px rgba(55, 40, 110, 0.45);
+  background: rgba(11, 21, 54, 0.66);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(143, 168, 255, 0.2);
+  box-shadow: 0 18px 44px -26px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-/* The dusk sky seen from a window seat: powder, lavender, then sunset. */
+/* Hero sky: deep navy lit by a royal blue glow and a thin gold horizon. */
 .ps-dusk {
   background:
-    radial-gradient(60% 55% at 82% 88%, rgba(255, 176, 138, 0.85), transparent 70%),
-    radial-gradient(55% 60% at 8% 8%, rgba(255, 255, 255, 0.85), transparent 70%),
-    linear-gradient(165deg, #BDD8F4 0%, #D9D0F7 52%, #FFCDB5 100%);
+    radial-gradient(55% 60% at 80% 30%, rgba(47, 85, 240, 0.55), transparent 70%),
+    radial-gradient(45% 40% at 92% 100%, rgba(226, 188, 107, 0.22), transparent 70%),
+    radial-gradient(50% 50% at 5% 0%, rgba(127, 156, 255, 0.22), transparent 70%),
+    linear-gradient(170deg, #0A1650 0%, #070E2E 55%, #040817 100%);
 }
 
-/* A soft studio sweep behind garments. */
+/* A brushed-steel stage behind garments. */
 .ps-studio {
   background:
-    radial-gradient(75% 60% at 50% 18%, rgba(255, 255, 255, 0.95), transparent 75%),
-    linear-gradient(180deg, #F4F1FA, #E7E1F5);
+    radial-gradient(75% 60% at 50% 15%, rgba(255, 255, 255, 0.95), transparent 72%),
+    linear-gradient(180deg, #DCE5FF, #A9BCF0);
+}
+
+/* Metallic text for the biggest words. */
+.ps-metal-text {
+  background: linear-gradient(180deg, #FFFFFF 0%, #B9C8FF 55%, #6F8CF5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 @keyframes ps-float {

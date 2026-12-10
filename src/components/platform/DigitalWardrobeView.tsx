@@ -39,7 +39,7 @@ const ClothesRail: React.FC<{
   const hanging = items.filter((i) => i.category !== 'Footwear' && i.category !== 'Accessories').slice(0, 5);
   return (
     <div className="absolute inset-0 flex flex-col justify-center">
-      <div aria-hidden="true" className="h-2 rounded-full bg-[#1B1926] shadow-lg" />
+      <div aria-hidden="true" className="h-2 rounded-full bg-[#2547E0] shadow-lg" />
       <div className="flex justify-center items-start h-[78%] -mt-1">
         {hanging.map((item, i) => (
           <motion.button
@@ -54,7 +54,7 @@ const ClothesRail: React.FC<{
             style={{ zIndex: 10 - i }}
           >
             <svg viewBox="0 0 60 34" className="w-1/2 mx-auto" aria-hidden="true">
-              <path d="M30 14v-4a5 5 0 1 0-5-5M30 14 4 30h52Z" fill="none" stroke="#1B1926" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M30 14v-4a5 5 0 1 0-5-5M30 14 4 30h52Z" fill="none" stroke="#8FA8FF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             <GarmentThumb item={item} photos={photos} padding="0" className="w-full aspect-square -mt-3 !overflow-visible rounded-2xl" />
           </motion.button>
@@ -85,7 +85,7 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
   const [manualName, setManualName] = useState('');
   const [manualCategory, setManualCategory] = useState<WardrobeCategory>('Tops');
   const [manualColor, setManualColor] = useState('Warm Ivory');
-  const [manualHex, setManualHex] = useState('#D9D0F7');
+  const [manualHex, setManualHex] = useState('#8FA8FF');
   const [manualWarmth, setManualWarmth] =
     useState<WardrobeItem['warmth']>('All-Season');
 
@@ -268,7 +268,7 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploadingCount > 0}
-                className="h-11 px-5 rounded-full bg-[#1B1926] text-[#FCFAFD] text-sm font-semibold inline-flex items-center gap-2 transition-transform hover:-translate-y-0.5 disabled:opacity-50"
+                className="h-11 px-5 rounded-full bg-[#2547E0] text-[#FFFFFF] text-sm font-semibold inline-flex items-center gap-2 transition-transform hover:-translate-y-0.5 disabled:opacity-50"
               >
                 {uploadingCount > 0 ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                 {uploadingCount > 0 ? `Scanning ${uploadingCount}...` : 'Scan Photos with AI'}
@@ -289,19 +289,19 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
         </PageHero>
 
         {notice && (
-          <div role="status" className="rounded-2xl bg-[#BDD8F4]/60 px-5 py-3 text-sm font-medium">{notice}</div>
+          <div role="status" className="rounded-2xl bg-[#132466]/60 px-5 py-3 text-sm font-medium">{notice}</div>
         )}
         {error && (
-          <div role="alert" className="rounded-2xl bg-[#FFCDB5]/70 px-5 py-3 text-sm font-medium">{error}</div>
+          <div role="alert" className="rounded-2xl bg-[#243C9A]/70 px-5 py-3 text-sm font-medium">{error}</div>
         )}
 
         {/* ==================== MANUAL ENTRY FORM ==================== */}
         {showManualForm && (
           <form
             onSubmit={handleAddManual}
-            className="rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/15 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
+            className="rounded-3xl bg-[#0B1536] border border-[#E6ECFB]/15 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
           >
-            <label className="space-y-1 text-xs font-medium text-[#1B1926]/75 lg:col-span-2">
+            <label className="space-y-1 text-xs font-medium text-[#E6ECFB]/75 lg:col-span-2">
               <span>Garment Name *</span>
               <input
                 type="text"
@@ -309,15 +309,15 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                 value={manualName}
                 onChange={(e) => setManualName(e.target.value)}
                 placeholder="e.g., Ivory Linen Shirt"
-                className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
+                className="w-full h-10 px-3 rounded-lg bg-[#0B1536] border border-[#E6ECFB]/15 text-sm text-[#E6ECFB]"
               />
             </label>
-            <label className="space-y-1 text-xs font-medium text-[#1B1926]/75">
+            <label className="space-y-1 text-xs font-medium text-[#E6ECFB]/75">
               <span>Category</span>
               <select
                 value={manualCategory}
                 onChange={(e) => setManualCategory(e.target.value as WardrobeCategory)}
-                className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
+                className="w-full h-10 px-3 rounded-lg bg-[#0B1536] border border-[#E6ECFB]/15 text-sm text-[#E6ECFB]"
               >
                 {WARDROBE_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -326,12 +326,12 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                 ))}
               </select>
             </label>
-            <label className="space-y-1 text-xs font-medium text-[#1B1926]/75">
+            <label className="space-y-1 text-xs font-medium text-[#E6ECFB]/75">
               <span>Warmth</span>
               <select
                 value={manualWarmth}
                 onChange={(e) => setManualWarmth(e.target.value as WardrobeItem['warmth'])}
-                className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
+                className="w-full h-10 px-3 rounded-lg bg-[#0B1536] border border-[#E6ECFB]/15 text-sm text-[#E6ECFB]"
               >
                 <option value="Warm Weather">Warm Weather</option>
                 <option value="All-Season">All-Season</option>
@@ -344,11 +344,11 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                 aria-label="Color swatch"
                 value={manualHex}
                 onChange={(e) => setManualHex(e.target.value)}
-                className="h-10 w-10 rounded-lg border border-[#1B1926]/15 bg-[#FCFAFD] p-1 shrink-0"
+                className="h-10 w-10 rounded-lg border border-[#E6ECFB]/15 bg-[#0B1536] p-1 shrink-0"
               />
               <button
                 type="submit"
-                className="flex-1 h-10 rounded-full bg-[#1B1926] text-[#FCFAFD] text-xs font-medium hover:bg-[#1B1926]/88"
+                className="flex-1 h-10 rounded-full bg-[#2547E0] text-[#FFFFFF] text-xs font-medium hover:bg-[#2547E0]/88"
               >
                 Save Piece
               </button>
@@ -371,9 +371,9 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                   className="group relative shrink-0 w-[88px] sm:w-auto rounded-t-[2.75rem] rounded-b-3xl pt-3 pb-2.5 flex flex-col items-center gap-1"
                 >
                   {active ? (
-                    <motion.span layoutId="closet-cat" className="absolute inset-0 rounded-t-[2.75rem] rounded-b-3xl bg-[#1B1926]" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />
+                    <motion.span layoutId="closet-cat" className="absolute inset-0 rounded-t-[2.75rem] rounded-b-3xl bg-[#2547E0]" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />
                   ) : (
-                    <span className="absolute inset-0 rounded-t-[2.75rem] rounded-b-3xl bg-white/70" />
+                    <span className="absolute inset-0 rounded-t-[2.75rem] rounded-b-3xl bg-[#0B1536]/70" />
                   )}
                   <span className="relative w-11 h-11 transition-transform group-hover:-translate-y-1">
                     {cat === 'All' ? (
@@ -401,14 +401,14 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                   placeholder="Search name or colour"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="h-10 w-full !pl-10 bg-white border border-[#1B1926]/10 text-sm"
+                  className="h-10 w-full !pl-10 bg-[#0B1536] border border-[#E6ECFB]/10 text-sm"
                 />
               </div>
               <select
                 aria-label="Filter by season warmth"
                 value={warmthFilter}
                 onChange={(e) => setWarmthFilter(e.target.value)}
-                className="h-10 bg-white border border-[#1B1926]/10 text-sm font-medium"
+                className="h-10 bg-[#0B1536] border border-[#E6ECFB]/10 text-sm font-medium"
               >
                 <option value="All">All climates</option>
                 <option value="Warm Weather">Warm Weather</option>
@@ -419,7 +419,7 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                 aria-label="Filter by occasion"
                 value={occasionFilter}
                 onChange={(e) => setOccasionFilter(e.target.value)}
-                className="h-10 bg-white border border-[#1B1926]/10 text-sm font-medium"
+                className="h-10 bg-[#0B1536] border border-[#E6ECFB]/10 text-sm font-medium"
               >
                 <option value="All">All occasions</option>
                 {occasions.map((o) => (
@@ -432,7 +432,7 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                 type="button"
                 onClick={() => setColorFilter('All')}
                 aria-pressed={colorFilter === 'All'}
-                className={`h-8 px-3 shrink-0 rounded-full text-xs font-semibold ${colorFilter === 'All' ? 'bg-[#1B1926] text-white' : 'bg-white'}`}
+                className={`h-8 px-3 shrink-0 rounded-full text-xs font-semibold ${colorFilter === 'All' ? 'bg-[#2547E0] text-white' : 'bg-[#0B1536]'}`}
               >
                 Any colour
               </button>
@@ -445,7 +445,7 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                   aria-pressed={colorFilter === name}
                   onClick={() => setColorFilter(colorFilter === name ? 'All' : name)}
                   className={`w-8 h-8 shrink-0 rounded-full border-2 border-white shadow transition-transform hover:scale-110 ${
-                    colorFilter === name ? 'ring-2 ring-[#1B1926] scale-110' : ''
+                    colorFilter === name ? 'ring-2 ring-[#E6ECFB] scale-110' : ''
                   }`}
                   style={{ backgroundColor: hex }}
                 />
@@ -466,11 +466,11 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
         </div>
 
         {filteredWardrobe.length === 0 && (
-          <div role="status" className="rounded-[2rem] bg-white/80 p-10 text-center space-y-2">
+          <div role="status" className="rounded-[2rem] bg-[#0B1536]/80 p-10 text-center space-y-2">
             <p className="font-serif text-2xl">
               {wardrobe.length === 0 ? 'Your wardrobe is empty' : 'No pieces match these filters'}
             </p>
-            <p className="text-sm text-[#1B1926]/75">
+            <p className="text-sm text-[#E6ECFB]/75">
               {wardrobe.length === 0
                 ? 'Upload photos of clothes you own or add a piece by hand to start building outfits.'
                 : 'Try a different category, colour, occasion or search word.'}
@@ -498,7 +498,7 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                     type="button"
                     onClick={() => openItem(item)}
                     className={`ps-studio block w-full aspect-[4/5] rounded-t-[7rem] rounded-b-[1.75rem] overflow-hidden transition-shadow ${
-                      isPicked ? 'ring-[3px] ring-[#5B48A0]' : 'group-hover:shadow-[0_28px_44px_-28px_rgba(70,52,130,0.8)]'
+                      isPicked ? 'ring-[3px] ring-[#5E7CF0]' : 'group-hover:shadow-[0_28px_44px_-28px_rgba(0,0,0,0.9)]'
                     }`}
                   >
                     <GarmentThumb
@@ -516,7 +516,7 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                     aria-pressed={isPicked}
                     aria-label={isPicked ? `Remove ${item.name} from outfit` : `Add ${item.name} to outfit`}
                     className={`absolute right-1.5 top-1.5 w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-transform active:scale-75 ${
-                      isPicked ? 'bg-[#5B48A0] text-white' : 'bg-white'
+                      isPicked ? 'bg-[#2547E0] text-white' : 'bg-[#0B1536]'
                     }`}
                   >
                     {isPicked ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -524,7 +524,7 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                   <div className="pt-2.5 px-1 flex items-start gap-1">
                     <div className="min-w-0 flex-1">
                       <h3 className="text-sm font-semibold leading-snug">{item.name}</h3>
-                      <p className="text-xs text-[#1B1926]/65 mt-0.5">{item.warmth}, {item.volumeLiters} L</p>
+                      <p className="text-xs text-[#E6ECFB]/65 mt-0.5">{item.warmth}, {item.volumeLiters} L</p>
                     </div>
                     <span data-grip aria-hidden="true" className="lg:opacity-0 group-hover:opacity-60 opacity-50 cursor-grab p-1" style={{ touchAction: 'none' }}>
                       <GripVertical className="w-4 h-4" />
@@ -548,7 +548,7 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
               exit={{ y: 120, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 260, damping: 26 }}
               className={`fixed z-40 inset-x-3 bottom-24 lg:bottom-5 mx-auto max-w-2xl ps-glass rounded-[2rem] p-2.5 flex items-center gap-3 ${
-                drag?.overZone === 'outfit-tray' ? 'ring-[3px] ring-[#5B48A0]' : ''
+                drag?.overZone === 'outfit-tray' ? 'ring-[3px] ring-[#5E7CF0]' : ''
               }`}
             >
               <div className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -573,13 +573,13 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
               </div>
               {pickedItems.length > 0 && (
                 <>
-                  <button type="button" onClick={() => setPicked([])} aria-label="Clear outfit tray" className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center hover:bg-[#1B1926]/10">
+                  <button type="button" onClick={() => setPicked([])} aria-label="Clear outfit tray" className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center hover:bg-[#E6ECFB]/10">
                     <X className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onStylePieces(picked)}
-                    className="h-12 px-5 shrink-0 rounded-full bg-[#1B1926] text-white text-sm font-semibold inline-flex items-center gap-2"
+                    className="h-12 px-5 shrink-0 rounded-full bg-[#2547E0] text-white text-sm font-semibold inline-flex items-center gap-2"
                   >
                     <Sparkles className="w-4 h-4" />
                     Style {pickedItems.length}
@@ -604,7 +604,7 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 bg-[#1B1926]/55 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
+              className="fixed inset-0 z-50 bg-[#E6ECFB]/55 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
               onClick={() => setSelectedItem(null)}
             >
               <motion.div
@@ -612,7 +612,7 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                 animate={{ y: 0, scale: 1 }}
                 exit={{ y: 60, scale: 0.96 }}
                 transition={{ type: 'spring', stiffness: 280, damping: 28 }}
-                className="w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-[2rem] sm:rounded-[2rem] bg-[#FCFAFD] text-[#1B1926] grid sm:grid-cols-2"
+                className="w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-[2rem] sm:rounded-[2rem] bg-[#0B1536] text-[#E6ECFB] grid sm:grid-cols-2"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="ps-studio aspect-square sm:aspect-auto sm:min-h-[420px] max-h-[40vh] sm:max-h-none w-full">
@@ -621,14 +621,14 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                 <div className="p-6 space-y-5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-sm text-[#1B1926]/65">{selectedItem.category}</p>
+                      <p className="text-sm text-[#E6ECFB]/65">{selectedItem.category}</p>
                       <h2 className="text-3xl leading-tight">{selectedItem.name}</h2>
                     </div>
-                    <button type="button" autoFocus onClick={() => setSelectedItem(null)} aria-label="Close modal" className="w-10 h-10 shrink-0 rounded-full bg-[#F1EEF7] flex items-center justify-center">
+                    <button type="button" autoFocus onClick={() => setSelectedItem(null)} aria-label="Close modal" className="w-10 h-10 shrink-0 rounded-full bg-[#0E1A44] flex items-center justify-center">
                       <X className="w-4 h-4" />
                     </button>
                   </div>
-                  <dl className="divide-y divide-[#1B1926]/10 text-sm">
+                  <dl className="divide-y divide-[#E6ECFB]/10 text-sm">
                     {[
                       ['Colour', `${selectedItem.colorName}${selectedItem.pattern ? `, ${selectedItem.pattern.toLowerCase()}` : ''}`],
                       ['Climate', selectedItem.warmth],
@@ -636,12 +636,12 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                       ['Occasions', selectedItem.activities.join(', ') || 'None tagged'],
                     ].map(([k, v]) => (
                       <div key={k} className="py-2.5 flex justify-between gap-4">
-                        <dt className="text-[#1B1926]/65 shrink-0">{k}</dt>
+                        <dt className="text-[#E6ECFB]/65 shrink-0">{k}</dt>
                         <dd className="font-semibold text-right">{v}</dd>
                       </div>
                     ))}
                   </dl>
-                  {selectedItem.notes && <p className="text-sm leading-relaxed text-[#1B1926]/75">{selectedItem.notes}</p>}
+                  {selectedItem.notes && <p className="text-sm leading-relaxed text-[#E6ECFB]/75">{selectedItem.notes}</p>}
                   <div className="flex flex-col gap-2">
                     <button
                       type="button"
@@ -650,7 +650,7 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                         setSelectedItem(null);
                         onStylePieces(picked.includes(id) ? picked : [...picked, id]);
                       }}
-                      className="h-12 rounded-full bg-[#1B1926] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+                      className="h-12 rounded-full bg-[#2547E0] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
                     >
                       <Sparkles className="w-4 h-4" />
                       Style this piece
@@ -667,7 +667,7 @@ export const DigitalWardrobeView: React.FC<DigitalWardrobeViewProps> = ({
                         setSelectedItem(null);
                       }}
                       className={`h-11 rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 ${
-                        confirmRemove ? 'bg-[#A8432A] text-white' : 'bg-[#FFCDB5]/60'
+                        confirmRemove ? 'bg-[#A8432A] text-white' : 'bg-[#243C9A]/60'
                       }`}
                     >
                       <Trash2 className="w-4 h-4" />

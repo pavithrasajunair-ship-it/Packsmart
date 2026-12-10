@@ -16,13 +16,13 @@ export type HeroTone = 'peach' | 'powder' | 'lavender' | 'night';
 
 const TONES: Record<HeroTone, string> = {
   peach:
-    'radial-gradient(60% 90% at 88% 100%, rgba(255,157,118,0.65), transparent 70%), linear-gradient(120deg, #FFE6DA 0%, #FFCDB5 55%, #E8D5F4 100%)',
+    'radial-gradient(55% 90% at 90% 100%, rgba(226,188,107,0.32), transparent 70%), radial-gradient(60% 80% at 70% 0%, rgba(47,85,240,0.55), transparent 70%), linear-gradient(120deg, #0E2394 0%, #0A1650 58%, #070E2E 100%)',
   powder:
-    'radial-gradient(55% 80% at 90% 0%, rgba(255,255,255,0.8), transparent 70%), linear-gradient(120deg, #DDEBFA 0%, #BDD8F4 60%, #D9D0F7 100%)',
+    'radial-gradient(55% 80% at 90% 0%, rgba(127,156,255,0.55), transparent 70%), linear-gradient(120deg, #1534B8 0%, #0B1B6E 55%, #070E2E 100%)',
   lavender:
-    'radial-gradient(60% 90% at 90% 100%, rgba(255,184,153,0.55), transparent 70%), linear-gradient(120deg, #EEEAFC 0%, #D9D0F7 60%, #C5DCF5 100%)',
+    'radial-gradient(60% 90% at 90% 100%, rgba(143,168,255,0.38), transparent 70%), linear-gradient(120deg, #1B2FA6 0%, #0C1757 60%, #060C26 100%)',
   night:
-    'radial-gradient(55% 85% at 85% 100%, rgba(255,157,118,0.38), transparent 70%), radial-gradient(60% 80% at 60% 0%, rgba(140,120,220,0.5), transparent 70%), linear-gradient(120deg, #1B1926, #2D2748)',
+    'radial-gradient(55% 85% at 85% 100%, rgba(226,188,107,0.22), transparent 70%), radial-gradient(60% 80% at 60% 0%, rgba(47,85,240,0.5), transparent 70%), linear-gradient(120deg, #070E26, #0B1B6E)',
 };
 
 /**
@@ -46,7 +46,7 @@ export const PageHero: React.FC<{
   return (
     <div
       className={`relative rounded-[2rem] sm:rounded-[2.75rem] overflow-hidden p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center ${
-        dark ? 'text-[#FCFAFD]' : 'text-[#1B1926]'
+        'text-[#FFFFFF]'
       }`}
       style={{ background: TONES[tone] }}
       onPointerMove={(e) => {
@@ -66,7 +66,7 @@ export const PageHero: React.FC<{
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
         {stats.length > 0 && (
-          <dl className={`flex flex-wrap gap-x-8 gap-y-3 pt-5 border-t ${dark ? 'border-white/20' : 'border-[#1B1926]/15'}`}>
+          <dl className={`flex flex-wrap gap-x-8 gap-y-3 pt-5 border-t ${dark ? 'border-white/20' : 'border-[#9DB2FF]/15'}`}>
             {stats.map((st) => (
               <div key={st.label}>
                 <dd className="font-serif text-3xl sm:text-4xl tabular-nums">
@@ -114,22 +114,22 @@ export const PackingVisual: React.FC = () => {
 export const FillCaseVisual: React.FC<{ pct: number }> = ({ pct }) => (
   <div className="absolute inset-0 flex items-center justify-center">
     <div className="relative h-full aspect-[3/4]">
-      <span aria-hidden="true" className="absolute left-1/2 -translate-x-1/2 top-0 w-[38%] h-[16%] rounded-t-2xl border-[8px] border-b-0 border-[#1B1926]" />
+      <span aria-hidden="true" className="absolute left-1/2 -translate-x-1/2 top-0 w-[38%] h-[16%] rounded-t-2xl border-[8px] border-b-0 border-[#9DB2FF]" />
       <div
         role="img"
         aria-label={`${pct} percent packed`}
-        className="ps-glass absolute inset-x-0 top-[13%] bottom-[5%] rounded-[2.25rem] overflow-hidden !border-[6px] !border-[#1B1926]"
+        className="ps-glass absolute inset-x-0 top-[13%] bottom-[5%] rounded-[2.25rem] overflow-hidden !border-[6px] !border-[#9DB2FF]"
       >
         <motion.div
           className="absolute inset-x-0 bottom-0"
-          style={{ background: 'linear-gradient(180deg, #FFB797, #B7A6EE 70%, #9CC3EE)' }}
+          style={{ background: 'linear-gradient(180deg, #2F55F0, #14298F 70%, #0A1450)' }}
           initial={{ height: '0%' }}
           animate={{ height: `${pct}%` }}
           transition={{ type: 'spring', stiffness: 55, damping: 14 }}
         />
-        <span aria-hidden="true" className="absolute inset-y-0 left-[22%] w-2 bg-[#1B1926]/10" />
-        <span aria-hidden="true" className="absolute inset-y-0 right-[22%] w-2 bg-[#1B1926]/10" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-[#1B1926]">
+        <span aria-hidden="true" className="absolute inset-y-0 left-[22%] w-2 bg-[#E6ECFB]/10" />
+        <span aria-hidden="true" className="absolute inset-y-0 right-[22%] w-2 bg-[#E6ECFB]/10" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-[#E6ECFB]">
           <span className="font-serif text-6xl sm:text-7xl tabular-nums">
             <Counter value={pct} />
             <span className="text-3xl">%</span>
@@ -137,8 +137,8 @@ export const FillCaseVisual: React.FC<{ pct: number }> = ({ pct }) => (
           <span className="text-sm font-semibold">{pct === 100 ? 'ready to zip' : 'packed'}</span>
         </div>
       </div>
-      <span aria-hidden="true" className="absolute left-[14%] bottom-0 w-5 h-5 rounded-full bg-[#1B1926]" />
-      <span aria-hidden="true" className="absolute right-[14%] bottom-0 w-5 h-5 rounded-full bg-[#1B1926]" />
+      <span aria-hidden="true" className="absolute left-[14%] bottom-0 w-5 h-5 rounded-full bg-[#2547E0]" />
+      <span aria-hidden="true" className="absolute right-[14%] bottom-0 w-5 h-5 rounded-full bg-[#2547E0]" />
     </div>
   </div>
 );

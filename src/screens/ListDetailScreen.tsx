@@ -877,7 +877,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
   return (
     <div className="space-y-5 pb-12">
       {/* Compact Hero Header */}
-      <div className="rounded-3xl overflow-hidden bg-[#1B1926] text-white border border-[#1B1926]">
+      <div className="rounded-3xl overflow-hidden bg-[#2547E0] text-white border border-[#E6ECFB]">
         <div className="relative h-32 sm:h-36">
           <SafeImage
             src={list.coverImage}
@@ -885,14 +885,14 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
             className="w-full h-full object-cover"
             fallbackLabel={list.destination || list.title}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1B1926] via-[#1B1926]/55 to-[#1B1926]/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#070E26] via-[#070E26]/55 to-[#070E26]/20" />
 
           <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={onBack}
               aria-label="Back to trips"
-              className="min-h-[44px] min-w-[44px] rounded-2xl bg-[#1B1926]/70 backdrop-blur-md text-white flex items-center justify-center hover:bg-[#1B1926]"
+              className="min-h-[44px] min-w-[44px] rounded-2xl bg-[#2547E0]/70 backdrop-blur-md text-white flex items-center justify-center hover:bg-[#2547E0]"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
@@ -901,7 +901,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenAI(list.id)}
-                className="min-h-[40px] px-3 rounded-xl bg-[#1B1926] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm whitespace-nowrap"
+                className="min-h-[40px] px-3 rounded-xl bg-[#2547E0] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm whitespace-nowrap"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Ask AI</span>
@@ -919,7 +919,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 }
                 className={`min-h-[40px] px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
                   list.completed
-                    ? 'bg-[#1B1926] text-white'
+                    ? 'bg-[#2547E0] text-white'
                     : 'bg-white/15 backdrop-blur-md text-white hover:bg-white/25'
                 }`}
               >
@@ -930,7 +930,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
 
           <div className="absolute bottom-3 left-5 right-5 flex items-end justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs text-[#D9D0F7]">
+              <p className="text-xs text-[#A9BCFF]">
                 {list.tripType} · {list.destination || 'Local'} · {list.startDate}
                 {list.isSampleData ? ' · Sample' : ''}
               </p>
@@ -950,7 +950,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
         </div>
 
         {/* 8-Module Connected Sub-Navigation Strip */}
-        <div className="px-3 py-2.5 bg-[#1B1926] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <div className="px-3 py-2.5 bg-[#2547E0] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {[
             { id: 'checklist', label: `Pack (${packedCount}/${totalCount})`, icon: CheckCircle2 },
             {
@@ -988,10 +988,10 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 onClick={() => setSubTab(tab.id as DetailSubTab)}
                 className={`min-h-[40px] px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                   active
-                    ? 'bg-white text-[#1B1926]'
+                    ? 'bg-[#0B1536] text-[#E6ECFB]'
                     : tab.alert
-                    ? 'text-[#1B1926] hover:bg-white/10'
-                    : 'text-[#FCFAFDc7] hover:bg-white/10 hover:text-white'
+                    ? 'text-[#E6ECFB] hover:bg-white/10'
+                    : 'text-[#FFFFFFc7] hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -1004,12 +1004,12 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
 
       {/* Undo Delete Toast */}
       {undoToast && (
-        <div className="p-3.5 rounded-2xl bg-[#1B1926] text-white flex items-center justify-between gap-3 shadow-lg">
+        <div className="p-3.5 rounded-2xl bg-[#2547E0] text-white flex items-center justify-between gap-3 shadow-lg">
           <span className="text-xs font-medium truncate">Removed "{undoToast.item.name}"</span>
           <button
             type="button"
             onClick={() => restoreDeletedItem(undoToast.item)}
-            className="min-h-[36px] px-3 rounded-xl bg-[#BDD8F4] text-[#1B1926] text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0"
+            className="min-h-[36px] px-3 rounded-xl bg-[#132466] text-[#E6ECFB] text-xs font-bold flex items-center gap-1 whitespace-nowrap shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Undo</span>
@@ -1021,11 +1021,11 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
       {subTab === 'checklist' && (
         <div className="space-y-4">
           {/* Quick link to Trip Outfit Plan */}
-          <div className="p-3.5 rounded-2xl bg-[#D9D0F766] dark:bg-[#FCFAFD0f] border border-[#D9D0F7] dark:border-[#FCFAFD24] flex items-center justify-between gap-3">
+          <div className="p-3.5 rounded-2xl bg-[#1A2C7866] border border-[#3552C8] flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
-              <Shirt className="w-4 h-4 text-[#1B1926] dark:text-[#D9D0F7] shrink-0" />
-              <p className="text-xs text-[#1B1926] dark:text-[#FCFAFD] truncate">
-                <span className="font-bold text-[#1B1926] dark:text-white">
+              <Shirt className="w-4 h-4 text-[#E6ECFB] shrink-0" />
+              <p className="text-xs text-[#E6ECFB] truncate">
+                <span className="font-bold text-[#E6ECFB] ">
                   {list.dayOutfits?.length || 0} Day Outfits Planned
                 </span>{' '}
                 · Open Wardrobe Studio to mix & sync clothing
@@ -1034,7 +1034,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
             <button
               type="button"
               onClick={onOpenWardrobe}
-              className="min-h-[36px] px-3 rounded-xl bg-white dark:bg-[#FCFAFD0f] text-[#1B1926] dark:text-[#D9D0F7] text-xs font-semibold shrink-0"
+              className="min-h-[36px] px-3 rounded-xl bg-[#0B1536] text-[#E6ECFB] text-xs font-semibold shrink-0"
             >
               Outfits
             </button>
@@ -1043,14 +1043,14 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
           {/* Toolbar */}
           <div className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#1B192699] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#E6ECFB99] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search items or notes..."
                 aria-label="Search checklist items"
-                className="w-full min-h-[44px] pl-10 pr-4 rounded-2xl bg-white dark:bg-[#FCFAFD0f] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+                className="w-full min-h-[44px] pl-10 pr-4 rounded-2xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
               />
             </div>
 
@@ -1058,7 +1058,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
               <button
                 type="button"
                 onClick={openAddSheet}
-                className="flex-1 sm:flex-none min-h-[44px] px-4 rounded-2xl bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
+                className="flex-1 sm:flex-none min-h-[44px] px-4 rounded-2xl bg-[#2547E0] text-white text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Item</span>
@@ -1067,16 +1067,16 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 type="button"
                 onClick={() => setCustomCatOpen(true)}
                 aria-label="Create custom category"
-                className="min-h-[44px] px-3.5 rounded-2xl bg-white dark:bg-[#FCFAFD0f] border border-[#1B19261f] dark:border-[#FCFAFD24] text-xs font-semibold text-[#1B1926] dark:text-[#FCFAFD] flex items-center gap-1.5 whitespace-nowrap"
+                className="min-h-[44px] px-3.5 rounded-2xl bg-[#0B1536] border border-[#E6ECFB1f] text-xs font-semibold text-[#E6ECFB] flex items-center gap-1.5 whitespace-nowrap"
               >
-                <FolderPlus className="w-4 h-4 text-[#1B1926] dark:text-[#D9D0F7]" />
+                <FolderPlus className="w-4 h-4 text-[#E6ECFB] " />
                 <span className="hidden sm:inline">Category</span>
               </button>
               {list.deletedItems.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setDeletedDrawerOpen(true)}
-                  className="min-h-[44px] px-3.5 rounded-2xl bg-[#D9D0F766] dark:bg-[#FCFAFD0f] text-[#1B1926] dark:text-[#D9D0F7] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
+                  className="min-h-[44px] px-3.5 rounded-2xl bg-[#1A2C7866] text-[#E6ECFB] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Restore ({list.deletedItems.length})</span>
@@ -1086,7 +1086,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
           </div>
 
           {/* Filter tabs */}
-          <div className="inline-flex p-1 rounded-xl bg-[#FCFAFD] dark:bg-[#FCFAFD0f]">
+          <div className="inline-flex p-1 rounded-xl bg-[#0B1536] ">
             {[
               { id: 'all', label: `All (${totalCount})` },
               { id: 'unpacked', label: `Unpacked (${totalCount - packedCount})` },
@@ -1098,8 +1098,8 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 onClick={() => setPackFilter(f.id as typeof packFilter)}
                 className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-all tabular-nums ${
                   packFilter === f.id
-                    ? 'bg-white dark:bg-[#FCFAFD0f] text-[#1B1926] dark:text-white shadow-xs'
-                    : 'text-[#1B1926b2] dark:text-[#FCFAFDa8]'
+                    ? 'bg-[#0B1536] text-[#E6ECFB] shadow-xs'
+                    : 'text-[#E6ECFBb2] '
                 }`}
               >
                 {f.label}
@@ -1115,18 +1115,18 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 return (
                   <section
                     key={category}
-                    className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl border border-[#1B19261f] dark:border-[#FCFAFD24] overflow-hidden"
+                    className="bg-[#0B1536] rounded-3xl border border-[#E6ECFB1f] overflow-hidden"
                   >
-                    <div className="px-5 py-3.5 bg-[#FCFAFD] dark:bg-[#1B1926] border-b border-[#1B19261f] dark:border-[#FCFAFD24] flex items-center justify-between">
-                      <h2 className="font-display font-bold text-sm text-[#1B1926] dark:text-white">
+                    <div className="px-5 py-3.5 bg-[#0B1536] border-b border-[#E6ECFB1f] flex items-center justify-between">
+                      <h2 className="font-display font-bold text-sm text-[#E6ECFB] ">
                         {category}
                       </h2>
-                      <span className="font-mono text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8] tabular-nums">
+                      <span className="font-mono text-xs text-[#E6ECFBb2] tabular-nums">
                         {catPacked}/{items.length} packed
                       </span>
                     </div>
 
-                    <div className="divide-y divide-[#1B19261f] dark:divide-[#FCFAFD24]">
+                    <div className="divide-y divide-[#E6ECFB1f] ">
                       {items.map((item, idx) => {
                         const assignee = list.groupMembers.find((m) => m.id === item.assignedTo);
                         const vol = (
@@ -1137,7 +1137,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                           <div
                             key={item.id}
                             className={`px-4 py-3 flex items-start sm:items-center justify-between gap-3 transition-colors ${
-                              item.packed ? 'bg-[#FCFAFD] dark:bg-[#1B1926]/40' : ''
+                              item.packed ? 'bg-[#0B1536] ' : ''
                             }`}
                           >
                             <div className="flex items-start gap-3 min-w-0 flex-1">
@@ -1150,8 +1150,8 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                                 <span
                                   className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${
                                     item.packed
-                                      ? 'bg-[#1B1926] border-[#1B192673] text-white scale-105'
-                                      : 'border-[#1B192640] dark:border-[#FCFAFD24] bg-white dark:bg-[#1B1926]'
+                                      ? 'bg-[#2547E0] border-[#E6ECFB73] text-white scale-105'
+                                      : 'border-[#E6ECFB40] bg-[#0B1536] '
                                   }`}
                                 >
                                   {item.packed && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -1162,13 +1162,13 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                                 <p
                                   className={`text-sm font-semibold leading-snug ${
                                     item.packed
-                                      ? 'line-through text-[#1B192685] dark:text-[#FCFAFD]'
-                                      : 'text-[#1B1926] dark:text-white'
+                                      ? 'line-through text-[#E6ECFB85] '
+                                      : 'text-[#E6ECFB] '
                                   }`}
                                 >
                                   {item.name}
                                 </p>
-                                <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8] mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                                <p className="text-xs text-[#E6ECFBb2] mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                                   <span className="font-mono tabular-nums">
                                     {vol}L · {Math.round((item.weightGrams * item.quantity) / 10) / 100} kg
                                   </span>
@@ -1176,7 +1176,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                                   <span
                                     className={
                                       item.priority === 'Essential'
-                                        ? 'text-[#1B1926] dark:text-[#FCFAFD] font-semibold'
+                                        ? 'text-[#E6ECFB] font-semibold'
                                         : ''
                                     }
                                   >
@@ -1185,7 +1185,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                                   {item.weatherRecommended && (
                                     <>
                                       <span aria-hidden="true">·</span>
-                                      <span className="text-[#1B1926] dark:text-[#D9D0F7] font-medium">Weather pick</span>
+                                      <span className="text-[#E6ECFB] font-medium">Weather pick</span>
                                     </>
                                   )}
                                   {assignee && (
@@ -1196,17 +1196,17 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                                   )}
                                 </p>
                                 {item.memoryPriorityReason && (
-                                  <p className="text-[11px] font-medium text-[#1B1926] dark:text-[#D9D0F7] mt-1">
+                                  <p className="text-[11px] font-medium text-[#E6ECFB] mt-1">
                                     Memory boost: {item.memoryPriorityReason}
                                   </p>
                                 )}
                                 {item.memoryUnusedWarning && (
-                                  <p className="text-[11px] font-medium text-[#1B1926] dark:text-[#FFCDB5] mt-1">
+                                  <p className="text-[11px] font-medium text-[#E6ECFB] mt-1">
                                     {item.memoryUnusedWarning}
                                   </p>
                                 )}
                                 {item.notes && (
-                                  <p className="text-xs text-[#1B192699] dark:text-[#FCFAFDa8] mt-1 italic">
+                                  <p className="text-xs text-[#E6ECFB99] mt-1 italic">
                                     {item.notes}
                                   </p>
                                 )}
@@ -1215,23 +1215,23 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
 
                             {/* Quantity & Item Actions */}
                             <div className="flex items-center gap-1 shrink-0">
-                              <div className="flex items-center bg-[#FCFAFD] dark:bg-[#1B1926] rounded-xl p-0.5">
+                              <div className="flex items-center bg-[#0B1536] rounded-xl p-0.5">
                                 <button
                                   type="button"
                                   onClick={() => adjustQuantity(item.id, -1)}
                                   aria-label={`Decrease quantity of ${item.name}`}
-                                  className="w-8 h-8 flex items-center justify-center text-sm font-bold text-[#1B1926cc] dark:text-[#FCFAFDa8]"
+                                  className="w-8 h-8 flex items-center justify-center text-sm font-bold text-[#E6ECFBcc] "
                                 >
                                   −
                                 </button>
-                                <span className="w-6 text-center font-mono text-xs font-bold tabular-nums text-[#1B1926] dark:text-white">
+                                <span className="w-6 text-center font-mono text-xs font-bold tabular-nums text-[#E6ECFB] ">
                                   {item.quantity}
                                 </span>
                                 <button
                                   type="button"
                                   onClick={() => adjustQuantity(item.id, 1)}
                                   aria-label={`Increase quantity of ${item.name}`}
-                                  className="w-8 h-8 flex items-center justify-center text-sm font-bold text-[#1B1926cc] dark:text-[#FCFAFDa8]"
+                                  className="w-8 h-8 flex items-center justify-center text-sm font-bold text-[#E6ECFBcc] "
                                 >
                                   +
                                 </button>
@@ -1242,7 +1242,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                                 onClick={() => reorderItem(item.id, -1)}
                                 disabled={idx === 0}
                                 aria-label={`Move ${item.name} up`}
-                                className="hidden sm:flex min-h-[36px] min-w-[30px] items-center justify-center rounded-lg text-[#1B192685] hover:text-[#1B1926] disabled:opacity-30"
+                                className="hidden sm:flex min-h-[36px] min-w-[30px] items-center justify-center rounded-lg text-[#E6ECFB85] hover:text-[#E6ECFB] disabled:opacity-30"
                               >
                                 <ArrowUp className="w-3.5 h-3.5" />
                               </button>
@@ -1251,7 +1251,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                                 onClick={() => reorderItem(item.id, 1)}
                                 disabled={idx === items.length - 1}
                                 aria-label={`Move ${item.name} down`}
-                                className="hidden sm:flex min-h-[36px] min-w-[30px] items-center justify-center rounded-lg text-[#1B192685] hover:text-[#1B1926] disabled:opacity-30"
+                                className="hidden sm:flex min-h-[36px] min-w-[30px] items-center justify-center rounded-lg text-[#E6ECFB85] hover:text-[#E6ECFB] disabled:opacity-30"
                               >
                                 <ArrowDown className="w-3.5 h-3.5" />
                               </button>
@@ -1259,7 +1259,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                                 type="button"
                                 onClick={() => openEditSheet(item)}
                                 aria-label={`Edit ${item.name}`}
-                                className="min-h-[40px] min-w-[36px] flex items-center justify-center rounded-xl text-[#1B192699] hover:text-[#1B1926]"
+                                className="min-h-[40px] min-w-[36px] flex items-center justify-center rounded-xl text-[#E6ECFB99] hover:text-[#E6ECFB]"
                               >
                                 <Edit3 className="w-4 h-4" />
                               </button>
@@ -1267,7 +1267,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                                 type="button"
                                 onClick={() => deleteItem(item.id)}
                                 aria-label={`Delete ${item.name}`}
-                                className="min-h-[40px] min-w-[36px] flex items-center justify-center rounded-xl text-[#1B192699] hover:text-[#1B1926]"
+                                className="min-h-[40px] min-w-[36px] flex items-center justify-center rounded-xl text-[#E6ECFB99] hover:text-[#E6ECFB]"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -1281,11 +1281,11 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
               })}
             </div>
           ) : (
-            <div className="rounded-3xl bg-white dark:bg-[#FCFAFD0f] border border-[#1B19261f] dark:border-[#FCFAFD24] p-8 text-center">
-              <p className="font-display font-bold text-base text-[#1B1926] dark:text-white">
+            <div className="rounded-3xl bg-[#0B1536] border border-[#E6ECFB1f] p-8 text-center">
+              <p className="font-display font-bold text-base text-[#E6ECFB] ">
                 {packFilter === 'unpacked' && totalCount > 0 ? 'Every item is packed!' : 'No items match this view'}
               </p>
-              <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8] mt-1">
+              <p className="text-xs text-[#E6ECFBb2] mt-1">
                 {packFilter === 'unpacked' && totalCount > 0
                   ? 'You are ready to travel with confidence.'
                   : 'Add custom items or adjust your filter.'}
@@ -1299,18 +1299,18 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
       {subTab === 'suitcase' && (
         <div className="space-y-4">
           {/* Visual Suitcase Capacity Card */}
-          <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#FCFAFD0f] border border-[#1B19261f] dark:border-[#FCFAFD24]">
+          <div className="rounded-3xl overflow-hidden bg-[#0B1536] border border-[#E6ECFB1f] ">
             <div className="grid grid-cols-1 md:grid-cols-12">
-              <div className="md:col-span-4 relative min-h-[160px] bg-[#1B1926]">
+              <div className="md:col-span-4 relative min-h-[160px] bg-[#2547E0]">
                 <SafeImage
                   src={ASSETS.suitcase}
                   alt="Organized suitcase space layout"
                   className="w-full h-full object-cover"
                   fallbackLabel="Suitcase Space"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1B1926]/90 via-[#1B1926]/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#070E26]/90 via-[#070E26]/30 to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <p className="text-[11px] font-semibold text-[#D9D0F7]">Selected Luggage</p>
+                  <p className="text-[11px] font-semibold text-[#A9BCFF]">Selected Luggage</p>
                   <p className="font-display font-bold text-base leading-tight">{list.luggageType}</p>
                 </div>
               </div>
@@ -1318,21 +1318,21 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
               <div className="md:col-span-8 p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-lg font-extrabold text-[#1B1926] dark:text-white">
+                    <h2 className="font-display text-lg font-extrabold text-[#E6ECFB] ">
                       Smart Suitcase Space Optimizer
                     </h2>
-                    <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8]">
+                    <p className="text-xs text-[#E6ECFBb2] ">
                       Visual compartment volume & estimated baggage weight
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="text-right">
-                      <p className="text-[11px] text-[#1B1926b2] dark:text-[#FCFAFDa8]">Space Used</p>
+                      <p className="text-[11px] text-[#E6ECFBb2] ">Space Used</p>
                       <p
                         className={`font-mono text-base font-bold tabular-nums ${
                           suitcaseAnalysis.isVolumeOverloaded
-                            ? 'text-[#1B1926] dark:text-[#FFCDB5]'
-                            : 'text-[#1B1926] dark:text-[#FCFAFD]'
+                            ? 'text-[#E6ECFB] '
+                            : 'text-[#E6ECFB] '
                         }`}
                       >
                         {suitcaseAnalysis.totalVolumeLiters}L / {suitcaseAnalysis.capacityLiters}L
@@ -1349,7 +1349,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
 
                 {/* Luggage Preset Selector */}
                 <div>
-                  <label className="block text-xs font-semibold text-[#1B1926b2] dark:text-[#FCFAFDa8] mb-2">
+                  <label className="block text-xs font-semibold text-[#E6ECFBb2] mb-2">
                     Switch Luggage Type & Capacity
                   </label>
                   <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -1360,8 +1360,8 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                         onClick={() => handleSelectLuggagePreset(preset.type)}
                         className={`min-h-[42px] px-3 py-1.5 rounded-xl text-left text-xs shrink-0 border transition-colors ${
                           list.luggageType === preset.type
-                            ? 'bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] border-[#1B1926] dark:border-[#FCFAFD24] text-white font-semibold'
-                            : 'bg-[#FCFAFD] dark:bg-[#1B1926] border-[#1B19261f] dark:border-[#FCFAFD24] text-[#1B1926cc] dark:text-[#FCFAFDa8]'
+                            ? 'bg-[#2547E0] border-[#E6ECFB] text-white font-semibold'
+                            : 'bg-[#0B1536] border-[#E6ECFB1f] text-[#E6ECFBcc] '
                         }`}
                       >
                         <p className="whitespace-nowrap">{preset.type}</p>
@@ -1375,7 +1375,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
 
                 {/* Overload Alert Banner */}
                 {(suitcaseAnalysis.isVolumeOverloaded || suitcaseAnalysis.isWeightOverloaded) && (
-                  <div className="p-3.5 rounded-2xl bg-[#FFCDB566] dark:bg-[#FCFAFD0f] border border-[#1B19261f] dark:border-[#FCFAFD24] flex items-start gap-2.5 text-xs text-[#1B1926] dark:text-[#FFCDB5]">
+                  <div className="p-3.5 rounded-2xl bg-[#243C9A66] border border-[#E6ECFB1f] flex items-start gap-2.5 text-xs text-[#E6ECFB] ">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                     <div>
                       <p className="font-bold">Luggage Overload Detected</p>
@@ -1398,18 +1398,18 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 {/* Visual Suitcase Compartment Fill Diagram */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#1B1926] dark:text-white">
+                    <span className="font-semibold text-[#E6ECFB] ">
                       Visual Suitcase Fill Map
                     </span>
-                    <span className="font-mono tabular-nums text-[#1B1926b2] dark:text-[#FCFAFDa8]">
+                    <span className="font-mono tabular-nums text-[#E6ECFBb2] ">
                       Est. Weight: {formatWeight(suitcaseAnalysis.totalWeightKg)} /{' '}
                       {formatWeight(suitcaseAnalysis.allowanceKg)}
                     </span>
                   </div>
 
                   {/* Proportional suitcase shell */}
-                  <div className="p-2 rounded-2xl border-2 border-[#1B1926]/20 dark:border-[#FCFAFD24] bg-[#FCFAFD] dark:bg-[#1B1926]">
-                    <div className="h-10 rounded-xl overflow-hidden flex gap-0.5 bg-[#FFCDB5] dark:bg-[#FCFAFD0f]">
+                  <div className="p-2 rounded-2xl border-2 border-[#E6ECFB]/20 bg-[#0B1536] ">
+                    <div className="h-10 rounded-xl overflow-hidden flex gap-0.5 bg-[#243C9A] ">
                       {suitcaseAnalysis.compartments.map((comp) => (
                         <div
                           key={comp.category}
@@ -1431,18 +1431,18 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                     {suitcaseAnalysis.compartments.map((comp) => (
                       <div
                         key={comp.category}
-                        className="p-2.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24]"
+                        className="p-2.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] "
                       >
                         <div className="flex items-center gap-1.5">
                           <span
                             className="w-2.5 h-2.5 rounded-full shrink-0"
                             style={{ backgroundColor: comp.color }}
                           />
-                          <span className="text-[11px] font-semibold text-[#1B1926] dark:text-white truncate">
+                          <span className="text-[11px] font-semibold text-[#E6ECFB] truncate">
                             {comp.category}
                           </span>
                         </div>
-                        <p className="font-mono text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8] tabular-nums mt-1">
+                        <p className="font-mono text-xs text-[#E6ECFBb2] tabular-nums mt-1">
                           {comp.volumeLiters}L · {comp.weightKg}kg
                         </p>
                       </div>
@@ -1454,36 +1454,36 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
           </div>
 
           {/* Items You Can Remove or Trim */}
-          <div className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl p-5 border border-[#1B19261f] dark:border-[#FCFAFD24] space-y-3">
-            <h3 className="font-display text-base font-bold text-[#1B1926] dark:text-white">
+          <div className="bg-[#0B1536] rounded-3xl p-5 border border-[#E6ECFB1f] space-y-3">
+            <h3 className="font-display text-base font-bold text-[#E6ECFB] ">
               Smart Space-Saving Trim Suggestions
             </h3>
             {suitcaseAnalysis.removableSuggestions.length === 0 ? (
-              <p className="text-xs text-[#1B1926] dark:text-[#FCFAFD]">
+              <p className="text-xs text-[#E6ECFB] ">
                 Your suitcase is tightly optimized — no obvious low-priority bulk detected.
               </p>
             ) : (
-              <div className="divide-y divide-[#1B19261f] dark:divide-[#FCFAFD24]">
+              <div className="divide-y divide-[#E6ECFB1f] ">
                 {suitcaseAnalysis.removableSuggestions.map((sug) => (
                   <div
                     key={sug.item.id}
                     className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#1B1926] dark:text-white truncate">
+                      <p className="text-sm font-semibold text-[#E6ECFB] truncate">
                         {sug.item.name}{' '}
-                        <span className="font-mono text-xs text-[#1B1926] dark:text-[#D9D0F7]">
+                        <span className="font-mono text-xs text-[#E6ECFB] ">
                           ({sug.spaceSavedLiters}L · ×{sug.item.quantity})
                         </span>
                       </p>
-                      <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8] mt-0.5">{sug.reason}</p>
+                      <p className="text-xs text-[#E6ECFBb2] mt-0.5">{sug.reason}</p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {sug.item.quantity > 1 && (
                         <button
                           type="button"
                           onClick={() => adjustQuantity(sug.item.id, -1)}
-                          className="min-h-[38px] px-3 rounded-xl bg-[#D9D0F766] dark:bg-[#FCFAFD0f] text-[#1B1926] dark:text-[#D9D0F7] text-xs font-semibold whitespace-nowrap"
+                          className="min-h-[38px] px-3 rounded-xl bg-[#1A2C7866] text-[#E6ECFB] text-xs font-semibold whitespace-nowrap"
                         >
                           Trim −1
                         </button>
@@ -1491,7 +1491,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                       <button
                         type="button"
                         onClick={() => deleteItem(sug.item.id)}
-                        className="min-h-[38px] px-3 rounded-xl bg-[#FFCDB566] dark:bg-[#FCFAFD0f] text-[#1B1926] dark:text-[#FFCDB5] text-xs font-semibold whitespace-nowrap"
+                        className="min-h-[38px] px-3 rounded-xl bg-[#243C9A66] text-[#E6ECFB] text-xs font-semibold whitespace-nowrap"
                       >
                         Remove
                       </button>
@@ -1504,32 +1504,32 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
 
           {/* Space-Saving Alternatives & Folding/Rolling Techniques */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <section className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl p-5 border border-[#1B19261f] dark:border-[#FCFAFD24] space-y-3">
-              <h3 className="font-display text-base font-bold text-[#1B1926] dark:text-white">
+            <section className="bg-[#0B1536] rounded-3xl p-5 border border-[#E6ECFB1f] space-y-3">
+              <h3 className="font-display text-base font-bold text-[#E6ECFB] ">
                 Space-Saving Alternatives
               </h3>
               <div className="space-y-3">
                 {suitcaseAnalysis.spaceSavingAlternatives.map((alt) => (
                   <div
                     key={alt.title}
-                    className="p-3.5 rounded-2xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24]"
+                    className="p-3.5 rounded-2xl bg-[#0B1536] border border-[#E6ECFB1f] "
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs font-bold text-[#1B1926] dark:text-white">{alt.title}</p>
-                      <span className="font-mono text-[11px] font-semibold text-[#1B1926] dark:text-[#FCFAFD] shrink-0">
+                      <p className="text-xs font-bold text-[#E6ECFB] ">{alt.title}</p>
+                      <span className="font-mono text-[11px] font-semibold text-[#E6ECFB] shrink-0">
                         {alt.savingsEstimate}
                       </span>
                     </div>
-                    <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8] mt-1">{alt.detail}</p>
+                    <p className="text-xs text-[#E6ECFBb2] mt-1">{alt.detail}</p>
                   </div>
                 ))}
               </div>
             </section>
 
-            <section className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl p-5 border border-[#1B19261f] dark:border-[#FCFAFD24] space-y-3">
+            <section className="bg-[#0B1536] rounded-3xl p-5 border border-[#E6ECFB1f] space-y-3">
               <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#1B1926] dark:text-[#D9D0F7]" />
-                <h3 className="font-display text-base font-bold text-[#1B1926] dark:text-white">
+                <Layers className="w-4 h-4 text-[#E6ECFB] " />
+                <h3 className="font-display text-base font-bold text-[#E6ECFB] ">
                   Rolling, Folding & Organizing Techniques
                 </h3>
               </div>
@@ -1537,13 +1537,13 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 {suitcaseAnalysis.packingTechniques.map((tech) => (
                   <div
                     key={tech.technique}
-                    className="p-3.5 rounded-2xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24]"
+                    className="p-3.5 rounded-2xl bg-[#0B1536] border border-[#E6ECFB1f] "
                   >
-                    <p className="text-xs font-bold text-[#1B1926] dark:text-white">{tech.technique}</p>
-                    <p className="text-[11px] font-medium text-[#1B1926] dark:text-[#D9D0F7] mt-0.5">
+                    <p className="text-xs font-bold text-[#E6ECFB] ">{tech.technique}</p>
+                    <p className="text-[11px] font-medium text-[#E6ECFB] mt-0.5">
                       Best for: {tech.bestFor}
                     </p>
-                    <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8] mt-1 leading-relaxed">
+                    <p className="text-xs text-[#E6ECFBb2] mt-1 leading-relaxed">
                       {tech.howTo}
                     </p>
                   </div>
@@ -1558,10 +1558,10 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
       {subTab === 'timeline' && (
         <div className="space-y-4">
           {/* Clean Countdown Calendar Header */}
-          <div className="rounded-3xl bg-[#1B1926] text-white p-5 space-y-4">
+          <div className="rounded-3xl bg-[#2547E0] text-white p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-[#1B1926]">Smart Trip Timeline</p>
+                <p className="text-xs font-semibold text-[#E6ECFB]">Smart Trip Timeline</p>
                 <h2 className="font-display text-xl font-extrabold mt-0.5">
                   {daysUntilDeparture < 0
                     ? 'Trip Underway'
@@ -1597,9 +1597,9 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                     key={stage}
                     className="p-2 rounded-xl bg-white/10 text-center"
                   >
-                    <p className="text-[10px] font-semibold text-[#D9D0F7] truncate">{meta.shortLabel}</p>
+                    <p className="text-[10px] font-semibold text-[#A9BCFF] truncate">{meta.shortLabel}</p>
                     <p className="font-mono text-xs font-bold mt-0.5 tabular-nums">{stageDate.slice(5)}</p>
-                    <p className="font-mono text-[10px] text-[#1B1926] tabular-nums mt-0.5">
+                    <p className="font-mono text-[10px] text-[#E6ECFB] tabular-nums mt-0.5">
                       {stageDone}/{stageTasks.length}
                     </p>
                   </div>
@@ -1611,19 +1611,19 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
           {/* Add Custom Timeline Task */}
           <form
             onSubmit={handleAddTimelineTask}
-            className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl p-4 border border-[#1B19261f] dark:border-[#FCFAFD24] grid grid-cols-1 sm:grid-cols-12 gap-2.5"
+            className="bg-[#0B1536] rounded-3xl p-4 border border-[#E6ECFB1f] grid grid-cols-1 sm:grid-cols-12 gap-2.5"
           >
             <input
               type="text"
               value={newTaskTitle}
               onChange={(e) => setNewTaskTitle(e.target.value)}
               placeholder="Add preparation task (e.g., Download offline maps)"
-              className="sm:col-span-5 min-h-[44px] px-3.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+              className="sm:col-span-5 min-h-[44px] px-3.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
             />
             <select
               value={newTaskStage}
               onChange={(e) => setNewTaskStage(e.target.value as TimelineStage)}
-              className="sm:col-span-4 min-h-[44px] px-3 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-xs text-[#1B1926] dark:text-white"
+              className="sm:col-span-4 min-h-[44px] px-3 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-xs text-[#E6ECFB] "
             >
               {TIMELINE_STAGE_ORDER.map((stage) => (
                 <option key={stage} value={stage}>
@@ -1633,7 +1633,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
             </select>
             <button
               type="submit"
-              className="sm:col-span-3 min-h-[44px] rounded-xl bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white text-xs font-semibold flex items-center justify-center gap-1.5"
+              className="sm:col-span-3 min-h-[44px] rounded-xl bg-[#2547E0] text-white text-xs font-semibold flex items-center justify-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               <span>Add Task</span>
@@ -1650,28 +1650,28 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
               return (
                 <section
                   key={stage}
-                  className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl border border-[#1B19261f] dark:border-[#FCFAFD24] overflow-hidden"
+                  className="bg-[#0B1536] rounded-3xl border border-[#E6ECFB1f] overflow-hidden"
                 >
-                  <div className="px-5 py-3.5 bg-[#FCFAFD] dark:bg-[#1B1926] border-b border-[#1B19261f] dark:border-[#FCFAFD24] flex items-center justify-between gap-2">
+                  <div className="px-5 py-3.5 bg-[#0B1536] border-b border-[#E6ECFB1f] flex items-center justify-between gap-2">
                     <div>
-                      <h3 className="font-display font-bold text-sm text-[#1B1926] dark:text-white">
+                      <h3 className="font-display font-bold text-sm text-[#E6ECFB] ">
                         {meta.label}
                       </h3>
-                      <p className="font-mono text-[11px] text-[#1B1926b2] dark:text-[#FCFAFDa8]">
+                      <p className="font-mono text-[11px] text-[#E6ECFBb2] ">
                         Target date: {stageDate}
                       </p>
                     </div>
-                    <span className="font-mono text-xs text-[#1B1926] dark:text-[#D9D0F7] tabular-nums">
+                    <span className="font-mono text-xs text-[#E6ECFB] tabular-nums">
                       {stageTasks.filter((t) => t.completed).length}/{stageTasks.length}
                     </span>
                   </div>
 
                   {stageTasks.length === 0 ? (
-                    <p className="p-4 text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8]">
+                    <p className="p-4 text-xs text-[#E6ECFBb2] ">
                       No tasks scheduled for this stage.
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#1B19261f] dark:divide-[#FCFAFD24]">
+                    <div className="divide-y divide-[#E6ECFB1f] ">
                       {stageTasks.map((task) => (
                         <div
                           key={task.id}
@@ -1685,8 +1685,8 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                             <span
                               className={`mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${
                                 task.completed
-                                  ? 'bg-[#1B1926] border-[#1B192673] text-white'
-                                  : 'border-[#1B192640] dark:border-[#FCFAFD24]'
+                                  ? 'bg-[#2547E0] border-[#E6ECFB73] text-white'
+                                  : 'border-[#E6ECFB40] '
                               }`}
                             >
                               {task.completed && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -1695,13 +1695,13 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                               <p
                                 className={`text-sm font-semibold ${
                                   task.completed
-                                    ? 'line-through text-[#1B192685]'
-                                    : 'text-[#1B1926] dark:text-white'
+                                    ? 'line-through text-[#E6ECFB85]'
+                                    : 'text-[#E6ECFB] '
                                 }`}
                               >
                                 {task.title}
                               </p>
-                              <p className="text-[11px] text-[#1B1926b2] dark:text-[#FCFAFDa8] mt-0.5">
+                              <p className="text-[11px] text-[#E6ECFBb2] mt-0.5">
                                 Due {task.dueDate}
                                 {task.notes ? ` · ${task.notes}` : ''}
                               </p>
@@ -1713,7 +1713,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                               type="button"
                               onClick={() => setEditingTimelineTask(task)}
                               aria-label="Edit or reschedule task"
-                              className="min-h-[38px] min-w-[36px] flex items-center justify-center text-[#1B192699] hover:text-[#1B1926]"
+                              className="min-h-[38px] min-w-[36px] flex items-center justify-center text-[#E6ECFB99] hover:text-[#E6ECFB]"
                             >
                               <Edit3 className="w-4 h-4" />
                             </button>
@@ -1727,7 +1727,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                                 })
                               }
                               aria-label="Delete timeline task"
-                              className="min-h-[38px] min-w-[36px] flex items-center justify-center text-[#1B192699] hover:text-[#1B1926]"
+                              className="min-h-[38px] min-w-[36px] flex items-center justify-center text-[#E6ECFB99] hover:text-[#E6ECFB]"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -1746,7 +1746,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
       {/* ==================== TAB 4: BEFORE YOU LEAVE MODE ==================== */}
       {subTab === 'before_leave' && (
         <div className="space-y-4">
-          <div className="rounded-3xl bg-[#1B1926] text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-3xl bg-[#2547E0] text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <ProgressRing
                 percent={bylPct}
@@ -1757,7 +1757,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 labelClassName="text-xs font-bold text-white"
               />
               <div>
-                <p className="text-xs font-semibold text-[#1B1926]">
+                <p className="text-xs font-semibold text-[#E6ECFB]">
                   {daysUntilDeparture <= 2
                     ? 'Active Departure Mode · Final Checks'
                     : 'Departure Safety & Essentials Checklist'}
@@ -1775,14 +1775,14 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 onClick={handleSendDepartureReminder}
                 className="min-h-[42px] px-3.5 rounded-xl bg-white/15 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-1.5"
               >
-                <Bell className="w-4 h-4 text-[#1B1926]" />
+                <Bell className="w-4 h-4 text-[#E6ECFB]" />
                 <span>Send Reminder</span>
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmCompleteAllByl(true)}
                 disabled={bylDoneCount === bylTotalCount && bylTotalCount > 0}
-                className="min-h-[42px] px-4 rounded-xl bg-[#BDD8F4] text-[#1B1926] text-xs font-bold disabled:opacity-50"
+                className="min-h-[42px] px-4 rounded-xl bg-[#132466] text-[#E6ECFB] text-xs font-bold disabled:opacity-50"
               >
                 Mark All Completed
               </button>
@@ -1790,7 +1790,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
           </div>
 
           {bylNotice && (
-            <div className="p-3.5 rounded-2xl bg-[#BDD8F466] dark:bg-[#1B1926] text-[#1B1926] dark:text-[#FCFAFD] text-xs font-medium">
+            <div className="p-3.5 rounded-2xl bg-[#13246666] text-[#E6ECFB] text-xs font-medium">
               {bylNotice}
             </div>
           )}
@@ -1798,19 +1798,19 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
           {/* Add Custom Departure Check */}
           <form
             onSubmit={handleAddBylTask}
-            className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl p-4 border border-[#1B19261f] dark:border-[#FCFAFD24] grid grid-cols-1 sm:grid-cols-12 gap-2.5"
+            className="bg-[#0B1536] rounded-3xl p-4 border border-[#E6ECFB1f] grid grid-cols-1 sm:grid-cols-12 gap-2.5"
           >
             <input
               type="text"
               value={newBylTitle}
               onChange={(e) => setNewBylTitle(e.target.value)}
               placeholder="Add custom check (e.g., Water indoor plants, Set AC off)"
-              className="sm:col-span-6 min-h-[44px] px-3.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+              className="sm:col-span-6 min-h-[44px] px-3.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
             />
             <select
               value={newBylCategory}
               onChange={(e) => setNewBylCategory(e.target.value as BeforeLeaveTask['category'])}
-              className="sm:col-span-3 min-h-[44px] px-3 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-xs text-[#1B1926] dark:text-white"
+              className="sm:col-span-3 min-h-[44px] px-3 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-xs text-[#E6ECFB] "
             >
               <option value="Home Safety">Home Safety</option>
               <option value="Documents & Keys">Documents & Keys</option>
@@ -1819,7 +1819,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
             </select>
             <button
               type="submit"
-              className="sm:col-span-3 min-h-[44px] rounded-xl bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white text-xs font-semibold flex items-center justify-center gap-1.5"
+              className="sm:col-span-3 min-h-[44px] rounded-xl bg-[#2547E0] text-white text-xs font-semibold flex items-center justify-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               <span>Add Check</span>
@@ -1827,15 +1827,15 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
           </form>
 
           {/* Before You Leave Checklist Cards */}
-          <div className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl border border-[#1B19261f] dark:border-[#FCFAFD24] divide-y divide-[#1B19261f] dark:divide-[#FCFAFD24] overflow-hidden">
+          <div className="bg-[#0B1536] rounded-3xl border border-[#E6ECFB1f] divide-y divide-[#E6ECFB1f] overflow-hidden">
             {(list.beforeLeaveTasks || []).map((task) => (
               <div
                 key={task.id}
                 className={`p-4 flex items-center justify-between gap-3 ${
                   task.completed
-                    ? 'bg-[#FCFAFD] dark:bg-[#1B1926]/40'
+                    ? 'bg-[#0B1536] '
                     : task.important
-                    ? 'bg-[#FFCDB566] dark:bg-[#FCFAFD0f]'
+                    ? 'bg-[#243C9A66] '
                     : ''
                 }`}
               >
@@ -1847,8 +1847,8 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                   <span
                     className={`mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all ${
                       task.completed
-                        ? 'bg-[#1B1926] border-[#1B192673] text-white'
-                        : 'border-[#1B192640] dark:border-[#FCFAFD24]'
+                        ? 'bg-[#2547E0] border-[#E6ECFB73] text-white'
+                        : 'border-[#E6ECFB40] '
                     }`}
                   >
                     {task.completed && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -1857,13 +1857,13 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                     <p
                       className={`text-sm font-semibold ${
                         task.completed
-                          ? 'line-through text-[#1B192685]'
-                          : 'text-[#1B1926] dark:text-white'
+                          ? 'line-through text-[#E6ECFB85]'
+                          : 'text-[#E6ECFB] '
                       }`}
                     >
                       {task.title}
                     </p>
-                    <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8] mt-0.5">
+                    <p className="text-xs text-[#E6ECFBb2] mt-0.5">
                       {task.category}
                       {task.important && !task.completed ? ' · Important Safety Check' : ''}
                     </p>
@@ -1882,7 +1882,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                     }
                     aria-label="Toggle important"
                     className={`min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl ${
-                      task.important ? 'text-[#1B1926]' : 'text-[#1B192685]'
+                      task.important ? 'text-[#E6ECFB]' : 'text-[#E6ECFB85]'
                     }`}
                   >
                     <Star className={`w-4 h-4 ${task.important ? 'fill-current' : ''}`} />
@@ -1897,7 +1897,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                       })
                     }
                     aria-label="Remove check"
-                    className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl text-[#1B192685] hover:text-[#1B1926]"
+                    className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl text-[#E6ECFB85] hover:text-[#E6ECFB]"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1911,20 +1911,20 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
       {/* ==================== TAB 5: LIVE WEATHER ==================== */}
       {subTab === 'weather' && (
         <div className="space-y-4">
-          <div className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl p-5 border border-[#1B19261f] dark:border-[#FCFAFD24] space-y-4">
+          <div className="bg-[#0B1536] rounded-3xl p-5 border border-[#E6ECFB1f] space-y-4">
             <div className="flex flex-col sm:flex-row gap-2.5">
               <input
                 type="text"
                 value={weatherCityInput}
                 onChange={(e) => setWeatherCityInput(e.target.value)}
                 placeholder="Destination city (e.g., Kochi, Tokyo, Zurich)"
-                className="flex-1 min-h-[44px] px-4 rounded-2xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+                className="flex-1 min-h-[44px] px-4 rounded-2xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
               />
               <button
                 type="button"
                 onClick={handleFetchWeather}
                 disabled={weatherLoading}
-                className="min-h-[44px] px-5 rounded-2xl bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap"
+                className="min-h-[44px] px-5 rounded-2xl bg-[#2547E0] text-white text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap"
               >
                 {weatherLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
                 <span>{list.weather ? 'Refresh Live Forecast' : 'Fetch Live Forecast'}</span>
@@ -1932,17 +1932,17 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
             </div>
 
             {weatherError && (
-              <p role="alert" className="text-xs font-medium text-[#1B1926] dark:text-[#FFCDB5] bg-[#FFCDB566] dark:bg-[#FCFAFD0f] px-3.5 py-2.5 rounded-xl">
+              <p role="alert" className="text-xs font-medium text-[#E6ECFB] bg-[#243C9A66] px-3.5 py-2.5 rounded-xl">
                 {weatherError}
               </p>
             )}
 
             {list.weather ? (
               <>
-                <div className="rounded-2xl bg-[#1B1926] text-white p-5">
+                <div className="rounded-2xl bg-[#2547E0] text-white p-5">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <p className="text-xs font-semibold text-[#1B1926]">
+                      <p className="text-xs font-semibold text-[#E6ECFB]">
                         {list.weather.source === 'live_forecast'
                           ? 'Actual Live Meteorological Forecast · Open-Meteo'
                           : 'Current Weather Preview · Trip dates beyond 16-day live window'}
@@ -1955,21 +1955,21 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                         {list.weather.summary.avgHigh}°
                         <span className="text-lg text-white/60">/{list.weather.summary.avgLow}°C</span>
                       </p>
-                      <p className="text-xs text-[#D9D0F7] mt-0.5">{list.weather.summary.primaryCondition}</p>
+                      <p className="text-xs text-[#A9BCFF] mt-0.5">{list.weather.summary.primaryCondition}</p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-white/10 text-xs">
                     <div className="flex items-center gap-2">
-                      <CloudRain className="w-4 h-4 text-[#D9D0F7]" />
+                      <CloudRain className="w-4 h-4 text-[#A9BCFF]" />
                       <span className="font-mono tabular-nums">{list.weather.summary.maxRainChance}% max rain</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Droplets className="w-4 h-4 text-[#1B1926]" />
+                      <Droplets className="w-4 h-4 text-[#E6ECFB]" />
                       <span className="font-mono tabular-nums">{list.weather.summary.avgHumidity}% humidity</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Wind className="w-4 h-4 text-[#1B1926]" />
+                      <Wind className="w-4 h-4 text-[#E6ECFB]" />
                       <span className="font-mono tabular-nums">
                         {list.weather.current ? `${list.weather.current.windSpeed} km/h now` : 'Live wind'}
                       </span>
@@ -1981,19 +1981,19 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                   {list.weather.days.slice(0, 10).map((day) => (
                     <div
                       key={day.date}
-                      className="p-3.5 rounded-2xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] space-y-1.5"
+                      className="p-3.5 rounded-2xl bg-[#0B1536] border border-[#E6ECFB1f] space-y-1.5"
                     >
-                      <p className="text-xs font-semibold text-[#1B1926] dark:text-white font-mono">
+                      <p className="text-xs font-semibold text-[#E6ECFB] font-mono">
                         {day.date.slice(5)}
                       </p>
-                      <div className="flex items-center gap-1.5 text-xs text-[#1B1926] dark:text-[#D9D0F7]">
-                        {day.precipProb >= 40 ? <CloudRain className="w-4 h-4" /> : <Sun className="w-4 h-4 text-[#1B1926]" />}
+                      <div className="flex items-center gap-1.5 text-xs text-[#E6ECFB] ">
+                        {day.precipProb >= 40 ? <CloudRain className="w-4 h-4" /> : <Sun className="w-4 h-4 text-[#E6ECFB]" />}
                         <span className="truncate">{day.condition}</span>
                       </div>
-                      <p className="font-mono text-sm font-bold text-[#1B1926] dark:text-white tabular-nums">
+                      <p className="font-mono text-sm font-bold text-[#E6ECFB] tabular-nums">
                         {Math.round(day.tempMax)}° / {Math.round(day.tempMin)}°C
                       </p>
-                      <p className="text-[11px] text-[#1B1926b2] dark:text-[#FCFAFDa8] font-mono tabular-nums">
+                      <p className="text-[11px] text-[#E6ECFBb2] font-mono tabular-nums">
                         Rain {Math.round(day.precipProb)}%
                       </p>
                     </div>
@@ -2001,12 +2001,12 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 </div>
               </>
             ) : (
-              <div className="p-6 rounded-2xl bg-[#FCFAFD] dark:bg-[#1B1926] text-center">
-                <CloudSun className="w-8 h-8 text-[#1B1926] mx-auto mb-2" />
-                <p className="text-sm font-semibold text-[#1B1926] dark:text-white">
+              <div className="p-6 rounded-2xl bg-[#0B1536] text-center">
+                <CloudSun className="w-8 h-8 text-[#E6ECFB] mx-auto mb-2" />
+                <p className="text-sm font-semibold text-[#E6ECFB] ">
                   No weather forecast loaded yet
                 </p>
-                <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8] mt-1">
+                <p className="text-xs text-[#E6ECFBb2] mt-1">
                   Enter a city above to fetch live Open-Meteo conditions and tailored gear picks.
                 </p>
               </div>
@@ -2014,11 +2014,11 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
           </div>
 
           {list.weather && list.weather.recommendations.length > 0 && (
-            <div className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl p-5 border border-[#1B19261f] dark:border-[#FCFAFD24]">
-              <h3 className="font-display text-base font-bold text-[#1B1926] dark:text-white mb-3">
+            <div className="bg-[#0B1536] rounded-3xl p-5 border border-[#E6ECFB1f] ">
+              <h3 className="font-display text-base font-bold text-[#E6ECFB] mb-3">
                 Weather-Matched Packing Gear
               </h3>
-              <div className="divide-y divide-[#1B19261f] dark:divide-[#FCFAFD24]">
+              <div className="divide-y divide-[#E6ECFB1f] ">
                 {list.weather.recommendations.map((rec) => {
                   const inList = list.items.some(
                     (i) => i.name.trim().toLowerCase() === rec.name.trim().toLowerCase()
@@ -2026,8 +2026,8 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                   return (
                     <div key={rec.name} className="py-3 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#1B1926] dark:text-white truncate">{rec.name}</p>
-                        <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8] mt-0.5">{rec.reason}</p>
+                        <p className="text-sm font-semibold text-[#E6ECFB] truncate">{rec.name}</p>
+                        <p className="text-xs text-[#E6ECFBb2] mt-0.5">{rec.reason}</p>
                       </div>
                       <button
                         type="button"
@@ -2035,8 +2035,8 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                         onClick={() => addWeatherRecToList(rec)}
                         className={`min-h-[38px] px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 ${
                           inList
-                            ? 'bg-[#BDD8F466] dark:bg-[#1B1926] text-[#1B1926] dark:text-[#FCFAFD]'
-                            : 'bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white'
+                            ? 'bg-[#13246666] text-[#E6ECFB] '
+                            : 'bg-[#2547E0] text-white'
                         }`}
                       >
                         {inList ? 'In Checklist' : '+ Add'}
@@ -2054,10 +2054,10 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
       {subTab === 'group' && (
         <div className="space-y-4">
           {/* Shared Trip Progress Dashboard & Invite Link */}
-          <div className="rounded-3xl bg-[#1B1926] text-white p-5 space-y-4">
+          <div className="rounded-3xl bg-[#2547E0] text-white p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-[#D9D0F7]">Group Packing · Who's Carrying What?</p>
+                <p className="text-xs font-semibold text-[#A9BCFF]">Group Packing · Who's Carrying What?</p>
                 <h2 className="font-display text-xl font-extrabold mt-0.5">
                   Shared Trip Progress Dashboard
                 </h2>
@@ -2070,7 +2070,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
               <button
                 type="button"
                 onClick={handleCopyShareLink}
-                className="min-h-[42px] px-4 rounded-xl bg-[#BDD8F4] text-[#1B1926] text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
+                className="min-h-[42px] px-4 rounded-xl bg-[#132466] text-[#E6ECFB] text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
               >
                 {copiedLink ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
                 <span>{copiedLink ? 'Invite Link Copied' : 'Share Invite Link'}</span>
@@ -2095,12 +2095,12 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                         </span>
                         <span className="text-xs font-bold truncate">{member.name}</span>
                       </div>
-                      <span className="font-mono text-[11px] text-[#1B1926] tabular-nums">
+                      <span className="font-mono text-[11px] text-[#E6ECFB] tabular-nums">
                         {done}/{assigned.length}
                       </span>
                     </div>
                     <div className="h-1.5 rounded-full bg-white/15 overflow-hidden">
-                      <div className="h-full bg-[#BDD8F4] rounded-full" style={{ width: `${pct}%` }} />
+                      <div className="h-full bg-[#132466] rounded-full" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
@@ -2112,10 +2112,10 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <form
               onSubmit={handleAddMember}
-              className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl p-4 border border-[#1B19261f] dark:border-[#FCFAFD24] space-y-2.5"
+              className="bg-[#0B1536] rounded-3xl p-4 border border-[#E6ECFB1f] space-y-2.5"
             >
-              <p className="text-xs font-bold text-[#1B1926] dark:text-white flex items-center gap-1.5">
-                <UserPlus className="w-4 h-4 text-[#1B1926] dark:text-[#D9D0F7]" />
+              <p className="text-xs font-bold text-[#E6ECFB] flex items-center gap-1.5">
+                <UserPlus className="w-4 h-4 text-[#E6ECFB] " />
                 <span>Add Trip Participant</span>
               </p>
               <div className="flex gap-2">
@@ -2124,19 +2124,19 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                   value={newMemberName}
                   onChange={(e) => setNewMemberName(e.target.value)}
                   placeholder="Participant name"
-                  className="flex-1 min-h-[42px] px-3 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+                  className="flex-1 min-h-[42px] px-3 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
                 />
                 <select
                   value={newMemberRole}
                   onChange={(e) => setNewMemberRole(e.target.value as 'Editor' | 'Viewer')}
-                  className="min-h-[42px] px-2.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-xs text-[#1B1926] dark:text-white"
+                  className="min-h-[42px] px-2.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-xs text-[#E6ECFB] "
                 >
                   <option value="Editor">Editor</option>
                   <option value="Viewer">Viewer</option>
                 </select>
                 <button
                   type="submit"
-                  className="min-h-[42px] px-4 rounded-xl bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white text-xs font-semibold"
+                  className="min-h-[42px] px-4 rounded-xl bg-[#2547E0] text-white text-xs font-semibold"
                 >
                   Add
                 </button>
@@ -2145,9 +2145,9 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
 
             <form
               onSubmit={handleGroupAssignSharedItem}
-              className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl p-4 border border-[#1B19261f] dark:border-[#FCFAFD24] space-y-2.5"
+              className="bg-[#0B1536] rounded-3xl p-4 border border-[#E6ECFB1f] space-y-2.5"
             >
-              <p className="text-xs font-bold text-[#1B1926] dark:text-white">
+              <p className="text-xs font-bold text-[#E6ECFB] ">
                 Assign Shared Essential (Duplicate-Protected)
               </p>
               <div className="flex gap-2">
@@ -2159,12 +2159,12 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                     setGroupDuplicateWarn('');
                   }}
                   placeholder="e.g., First-aid kit, Power strip, Speaker"
-                  className="flex-1 min-h-[42px] px-3 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+                  className="flex-1 min-h-[42px] px-3 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
                 />
                 <select
                   value={groupAddAssignee}
                   onChange={(e) => setGroupAddAssignee(e.target.value)}
-                  className="min-h-[42px] px-2.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-xs text-[#1B1926] dark:text-white"
+                  className="min-h-[42px] px-2.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-xs text-[#E6ECFB] "
                 >
                   <option value="">Unassigned</option>
                   {list.groupMembers.map((m) => (
@@ -2175,13 +2175,13 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 </select>
                 <button
                   type="submit"
-                  className="min-h-[42px] px-4 rounded-xl bg-[#1B1926] text-white text-xs font-semibold"
+                  className="min-h-[42px] px-4 rounded-xl bg-[#2547E0] text-white text-xs font-semibold"
                 >
                   Assign
                 </button>
               </div>
               {groupDuplicateWarn && (
-                <p role="alert" className="text-xs font-semibold text-[#1B1926] dark:text-[#FFCDB5]">
+                <p role="alert" className="text-xs font-semibold text-[#E6ECFB] ">
                   {groupDuplicateWarn}
                 </p>
               )}
@@ -2190,7 +2190,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
 
           {/* Acting As Member Selector + Filter */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex p-1 rounded-xl bg-[#FCFAFD] dark:bg-[#FCFAFD0f]">
+            <div className="inline-flex p-1 rounded-xl bg-[#0B1536] ">
               {[
                 { id: 'all', label: 'All' },
                 { id: 'pending', label: 'Pending' },
@@ -2203,8 +2203,8 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                   onClick={() => setGroupFilter(f.id as typeof groupFilter)}
                   className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold ${
                     groupFilter === f.id
-                      ? 'bg-white dark:bg-[#FCFAFD0f] text-[#1B1926] dark:text-white shadow-xs'
-                      : 'text-[#1B1926b2] dark:text-[#FCFAFDa8]'
+                      ? 'bg-[#0B1536] text-[#E6ECFB] shadow-xs'
+                      : 'text-[#E6ECFBb2] '
                   }`}
                 >
                   {f.label}
@@ -2213,11 +2213,11 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
             </div>
 
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-[#1B1926b2] dark:text-[#FCFAFDa8]">Update as:</span>
+              <span className="text-[#E6ECFBb2] ">Update as:</span>
               <select
                 value={activeMemberActor}
                 onChange={(e) => setActiveMemberActor(e.target.value)}
-                className="min-h-[36px] px-2.5 rounded-xl bg-white dark:bg-[#FCFAFD0f] border border-[#1B19261f] dark:border-[#FCFAFD24] text-xs font-semibold text-[#1B1926] dark:text-white"
+                className="min-h-[36px] px-2.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-xs font-semibold text-[#E6ECFB] "
               >
                 {list.groupMembers.map((m) => (
                   <option key={m.id} value={m.name}>
@@ -2229,7 +2229,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
           </div>
 
           {/* Assignment Matrix */}
-          <div className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl border border-[#1B19261f] dark:border-[#FCFAFD24] divide-y divide-[#1B19261f] dark:divide-[#FCFAFD24] overflow-hidden">
+          <div className="bg-[#0B1536] rounded-3xl border border-[#E6ECFB1f] divide-y divide-[#E6ECFB1f] overflow-hidden">
             {groupFilteredItems.map((item) => (
               <div key={item.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
                 <button
@@ -2240,8 +2240,8 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                   <span
                     className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${
                       item.packed
-                        ? 'bg-[#1B1926] border-[#1B192673] text-white'
-                        : 'border-[#1B192640] dark:border-[#FCFAFD24]'
+                        ? 'bg-[#2547E0] border-[#E6ECFB73] text-white'
+                        : 'border-[#E6ECFB40] '
                     }`}
                   >
                     {item.packed && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -2249,12 +2249,12 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                   <div className="min-w-0">
                     <p
                       className={`text-sm font-semibold truncate ${
-                        item.packed ? 'line-through text-[#1B192685]' : 'text-[#1B1926] dark:text-white'
+                        item.packed ? 'line-through text-[#E6ECFB85]' : 'text-[#E6ECFB] '
                       }`}
                     >
                       {item.name}
                     </p>
-                    <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8]">
+                    <p className="text-xs text-[#E6ECFBb2] ">
                       {item.category}
                       {item.isSharedEssential ? ' · Shared Essential' : ''}
                       {item.packed && item.packedBy ? ` · Packed by ${item.packedBy}` : ''}
@@ -2278,7 +2278,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                       activeMemberActor
                     );
                   }}
-                  className="min-h-[38px] px-3 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-xs font-semibold text-[#1B1926] dark:text-white"
+                  className="min-h-[38px] px-3 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-xs font-semibold text-[#E6ECFB] "
                 >
                   <option value="">Unassigned</option>
                   {list.groupMembers.map((m) => (
@@ -2296,9 +2296,9 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
       {/* ==================== TAB 7: LAST-MINUTE SHOPPING RADAR ==================== */}
       {subTab === 'shopping' && (
         <div className="space-y-4">
-          <div className="rounded-3xl bg-[#1B1926] text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-3xl bg-[#2547E0] text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold text-[#1B1926]">
+              <p className="text-xs font-semibold text-[#E6ECFB]">
                 {daysUntilDeparture <= 3
                   ? `Urgent Window · ${Math.max(0, daysUntilDeparture)}d to Departure`
                   : 'Last-Minute Shopping Radar'}
@@ -2316,7 +2316,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
             <button
               type="button"
               onClick={handleScanMissingIntoShopping}
-              className="min-h-[44px] px-4 rounded-xl bg-[#BDD8F4] text-[#1B1926] text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"
+              className="min-h-[44px] px-4 rounded-xl bg-[#132466] text-[#E6ECFB] text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <Sparkles className="w-4 h-4" />
               <span>Scan Missing Checklist Items</span>
@@ -2324,7 +2324,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
           </div>
 
           {shopScanNotice && (
-            <div className="p-3.5 rounded-2xl bg-[#BDD8F466] dark:bg-[#1B1926] text-[#1B1926] dark:text-[#FCFAFD] text-xs font-medium">
+            <div className="p-3.5 rounded-2xl bg-[#13246666] text-[#E6ECFB] text-xs font-medium">
               {shopScanNotice}
             </div>
           )}
@@ -2332,14 +2332,14 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
           {/* Add Shopping Item Form */}
           <form
             onSubmit={handleAddShoppingItem}
-            className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl p-4 border border-[#1B19261f] dark:border-[#FCFAFD24] grid grid-cols-1 sm:grid-cols-12 gap-2.5"
+            className="bg-[#0B1536] rounded-3xl p-4 border border-[#E6ECFB1f] grid grid-cols-1 sm:grid-cols-12 gap-2.5"
           >
             <input
               type="text"
               value={shopName}
               onChange={(e) => setShopName(e.target.value)}
               placeholder="Item to purchase (e.g., Universal adapter, SPF 50)"
-              className="sm:col-span-5 min-h-[44px] px-3.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+              className="sm:col-span-5 min-h-[44px] px-3.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
             />
             <input
               type="number"
@@ -2347,12 +2347,12 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
               value={shopPrice}
               onChange={(e) => setShopPrice(e.target.value)}
               placeholder={`Est. ${preferences.currency}`}
-              className="sm:col-span-2 min-h-[44px] px-3 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm font-mono text-[#1B1926] dark:text-white"
+              className="sm:col-span-2 min-h-[44px] px-3 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm font-mono text-[#E6ECFB] "
             />
             <select
               value={shopPriority}
               onChange={(e) => setShopPriority(e.target.value as ShoppingPriority)}
-              className="sm:col-span-2 min-h-[44px] px-2.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-xs text-[#1B1926] dark:text-white"
+              className="sm:col-span-2 min-h-[44px] px-2.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-xs text-[#E6ECFB] "
             >
               <option value="Urgent">Urgent</option>
               <option value="High">High</option>
@@ -2360,7 +2360,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
             </select>
             <button
               type="submit"
-              className="sm:col-span-3 min-h-[44px] rounded-xl bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white text-xs font-semibold flex items-center justify-center gap-1.5"
+              className="sm:col-span-3 min-h-[44px] rounded-xl bg-[#2547E0] text-white text-xs font-semibold flex items-center justify-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               <span>Add to Radar</span>
@@ -2368,13 +2368,13 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
           </form>
 
           {/* Shopping List */}
-          <div className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl border border-[#1B19261f] dark:border-[#FCFAFD24] divide-y divide-[#1B19261f] dark:divide-[#FCFAFD24] overflow-hidden">
+          <div className="bg-[#0B1536] rounded-3xl border border-[#E6ECFB1f] divide-y divide-[#E6ECFB1f] overflow-hidden">
             {list.shoppingItems.length === 0 ? (
               <div className="p-8 text-center">
-                <p className="text-sm font-bold text-[#1B1926] dark:text-white">
+                <p className="text-sm font-bold text-[#E6ECFB] ">
                   No last-minute purchases needed yet
                 </p>
-                <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8] mt-1">
+                <p className="text-xs text-[#E6ECFBb2] mt-1">
                   Tap "Scan Missing Checklist Items" above or add any travel essentials you still need to pick up.
                 </p>
               </div>
@@ -2385,23 +2385,23 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                   <div
                     key={shop.id}
                     className={`p-4 flex flex-wrap items-center justify-between gap-3 ${
-                      isUrgent ? 'bg-[#FFCDB566] dark:bg-[#1B1926]/40' : ''
+                      isUrgent ? 'bg-[#243C9A66] ' : ''
                     }`}
                   >
                     <div className="min-w-0 flex-1">
                       <p
                         className={`text-sm font-semibold ${
                           shop.status === 'Purchased' || shop.status === 'No Longer Needed'
-                            ? 'line-through text-[#1B192685]'
-                            : 'text-[#1B1926] dark:text-white'
+                            ? 'line-through text-[#E6ECFB85]'
+                            : 'text-[#E6ECFB] '
                         }`}
                       >
                         {shop.name}
                       </p>
-                      <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8] mt-0.5 font-mono tabular-nums">
+                      <p className="text-xs text-[#E6ECFBb2] mt-0.5 font-mono tabular-nums">
                         {shop.category} · {preferences.currency}
                         {shop.estimatedPrice} ·{' '}
-                        <span className={isUrgent ? 'text-[#1B1926] dark:text-[#FFCDB5] font-bold' : ''}>
+                        <span className={isUrgent ? 'text-[#E6ECFB] font-bold' : ''}>
                           {shop.priority}
                         </span>
                       </p>
@@ -2412,7 +2412,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                         value={shop.status}
                         aria-label={`Status for ${shop.name}`}
                         onChange={(e) => updateShoppingStatus(shop.id, e.target.value as ShoppingStatus)}
-                        className="min-h-[38px] px-2.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-xs font-semibold text-[#1B1926] dark:text-white"
+                        className="min-h-[38px] px-2.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-xs font-semibold text-[#E6ECFB] "
                       >
                         <option value="To Buy">To Buy</option>
                         <option value="Purchased">Purchased</option>
@@ -2423,7 +2423,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                         <button
                           type="button"
                           onClick={() => promoteShopToChecklist(shop)}
-                          className="min-h-[38px] px-3 rounded-xl bg-[#1B1926] text-white text-xs font-semibold whitespace-nowrap"
+                          className="min-h-[38px] px-3 rounded-xl bg-[#2547E0] text-white text-xs font-semibold whitespace-nowrap"
                         >
                           Bought & Pack
                         </button>
@@ -2437,7 +2437,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                           })
                         }
                         aria-label={`Delete ${shop.name}`}
-                        className="min-h-[38px] min-w-[36px] flex items-center justify-center text-[#1B192685] hover:text-[#1B1926]"
+                        className="min-h-[38px] min-w-[36px] flex items-center justify-center text-[#E6ECFB85] hover:text-[#E6ECFB]"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -2453,9 +2453,9 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
       {/* ==================== TAB 8: POST-TRIP MEMORY ==================== */}
       {subTab === 'memory' && (
         <div className="space-y-4">
-          <div className="rounded-3xl bg-[#1B1926] text-white p-5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#D9D0F7]">
-              <Brain className="w-4 h-4 text-[#1B1926]" />
+          <div className="rounded-3xl bg-[#2547E0] text-white p-5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#A9BCFF]">
+              <Brain className="w-4 h-4 text-[#E6ECFB]" />
               <span>Post-Trip Memory Learning System</span>
             </div>
             <h2 className="font-display text-xl font-extrabold mt-1">
@@ -2467,17 +2467,17 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
           </div>
 
           {memSavedBanner && (
-            <div className="p-4 rounded-2xl bg-[#BDD8F466] dark:bg-[#1B1926] text-[#1B1926] dark:text-[#FCFAFD] text-xs font-semibold">
+            <div className="p-4 rounded-2xl bg-[#13246666] text-[#E6ECFB] text-xs font-semibold">
               {memSavedBanner}
             </div>
           )}
 
           <form
             onSubmit={handleSaveMemory}
-            className="bg-white dark:bg-[#FCFAFD0f] rounded-3xl p-5 border border-[#1B19261f] dark:border-[#FCFAFD24] space-y-4"
+            className="bg-[#0B1536] rounded-3xl p-5 border border-[#E6ECFB1f] space-y-4"
           >
             <div>
-              <label className="block text-xs font-semibold text-[#1B1926] dark:text-white mb-1.5">
+              <label className="block text-xs font-semibold text-[#E6ECFB] mb-1.5">
                 Items you forgot to pack (comma-separated)
               </label>
               <input
@@ -2485,12 +2485,12 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 value={memForgotInput}
                 onChange={(e) => setMemForgotInput(e.target.value)}
                 placeholder="e.g., Portable power bank, Universal travel adapter, Lip balm"
-                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1B1926] dark:text-white mb-1.5">
+              <label className="block text-xs font-semibold text-[#E6ECFB] mb-1.5">
                 Items you carried but never used (comma-separated)
               </label>
               <input
@@ -2498,13 +2498,13 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 value={memUnusedInput}
                 onChange={(e) => setMemUnusedInput(e.target.value)}
                 placeholder="e.g., Extra pair of heavy jeans, Spare formal blazer"
-                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-semibold text-[#1B1926] dark:text-white mb-1.5">
+                <label className="block text-xs font-semibold text-[#E6ECFB] mb-1.5">
                   Items you wished you had packed
                 </label>
                 <input
@@ -2512,12 +2512,12 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                   value={memWishedInput}
                   onChange={(e) => setMemWishedInput(e.target.value)}
                   placeholder="e.g., Compact umbrella, Earplugs"
-                  className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1B1926] dark:text-white mb-1.5">
+                <label className="block text-xs font-semibold text-[#E6ECFB] mb-1.5">
                   Items lost or misplaced
                 </label>
                 <input
@@ -2525,13 +2525,13 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                   value={memLostInput}
                   onChange={(e) => setMemLostInput(e.target.value)}
                   placeholder="e.g., Sunglasses pouch, Hairbrush"
-                  className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1B1926] dark:text-white mb-1.5">
+              <label className="block text-xs font-semibold text-[#E6ECFB] mb-1.5">
                 What would you pack differently next time?
               </label>
               <textarea
@@ -2539,12 +2539,12 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 value={memNote}
                 onChange={(e) => setMemNote(e.target.value)}
                 placeholder="e.g., Stick to 2 pairs of shoes and pack quick-dry fabrics instead of heavy cotton."
-                className="w-full p-3.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+                className="w-full p-3.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1B1926] dark:text-white mb-2">
+              <label className="block text-xs font-semibold text-[#E6ECFB] mb-2">
                 How smooth was your packing preparation? ({memRating}/5)
               </label>
               <div className="flex items-center gap-2">
@@ -2555,8 +2555,8 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                     onClick={() => setMemRating(r)}
                     className={`min-h-[42px] min-w-[42px] rounded-xl border flex items-center justify-center ${
                       r <= memRating
-                        ? 'bg-[#FFCDB566] dark:bg-[#FCFAFD0f] border-[#1B192673] text-[#1B1926]'
-                        : 'bg-[#FCFAFD] dark:bg-[#1B1926] border-[#1B19261f] dark:border-[#FCFAFD24] text-[#1B192685]'
+                        ? 'bg-[#243C9A66] border-[#E6ECFB73] text-[#E6ECFB]'
+                        : 'bg-[#0B1536] border-[#E6ECFB1f] text-[#E6ECFB85]'
                     }`}
                   >
                     <Star className={`w-4 h-4 ${r <= memRating ? 'fill-current' : ''}`} />
@@ -2567,7 +2567,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
 
             <button
               type="submit"
-              className="w-full min-h-[48px] rounded-2xl bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white font-semibold text-sm flex items-center justify-center gap-2"
+              className="w-full min-h-[48px] rounded-2xl bg-[#2547E0] text-white font-semibold text-sm flex items-center justify-center gap-2"
             >
               <Brain className="w-4 h-4" />
               <span>Save Post-Trip Memory & Apply to Future Trips</span>
@@ -2585,12 +2585,12 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
       >
         <form onSubmit={handleSaveItem} className="space-y-4">
           {itemFormError && (
-            <p role="alert" className="text-xs font-medium text-[#1B1926] bg-[#FFCDB566] p-3 rounded-xl">
+            <p role="alert" className="text-xs font-medium text-[#E6ECFB] bg-[#243C9A66] p-3 rounded-xl">
               {itemFormError}
             </p>
           )}
           <div>
-            <label className="block text-xs font-semibold text-[#1B1926cc] dark:text-[#FCFAFDa8] mb-1.5">
+            <label className="block text-xs font-semibold text-[#E6ECFBcc] mb-1.5">
               Item Name
             </label>
             <input
@@ -2598,19 +2598,19 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
               value={itemName}
               onChange={(e) => setItemName(e.target.value)}
               placeholder="e.g., Packable rain shell"
-              className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+              className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#1B1926cc] dark:text-[#FCFAFDa8] mb-1.5">
+              <label className="block text-xs font-semibold text-[#E6ECFBcc] mb-1.5">
                 Category
               </label>
               <select
                 value={itemCategory}
                 onChange={(e) => setItemCategory(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+                className="w-full min-h-[44px] px-3 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
               >
                 {allCategories.map((c) => (
                   <option key={c} value={c}>
@@ -2621,13 +2621,13 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1B1926cc] dark:text-[#FCFAFDa8] mb-1.5">
+              <label className="block text-xs font-semibold text-[#E6ECFBcc] mb-1.5">
                 Priority
               </label>
               <select
                 value={itemPriority}
                 onChange={(e) => setItemPriority(e.target.value as PackingItem['priority'])}
-                className="w-full min-h-[44px] px-3 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+                className="w-full min-h-[44px] px-3 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
               >
                 <option value="Essential">Essential</option>
                 <option value="Helpful">Helpful</option>
@@ -2638,7 +2638,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#1B1926cc] dark:text-[#FCFAFDa8] mb-1.5">
+              <label className="block text-xs font-semibold text-[#E6ECFBcc] mb-1.5">
                 Qty
               </label>
               <input
@@ -2647,11 +2647,11 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 max={99}
                 value={itemQty}
                 onChange={(e) => setItemQty(Math.max(1, Number(e.target.value) || 1))}
-                className="w-full min-h-[44px] px-3 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm font-mono text-[#1B1926] dark:text-white"
+                className="w-full min-h-[44px] px-3 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm font-mono text-[#E6ECFB] "
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#1B1926cc] dark:text-[#FCFAFDa8] mb-1.5">
+              <label className="block text-xs font-semibold text-[#E6ECFBcc] mb-1.5">
                 Weight (g)
               </label>
               <input
@@ -2659,11 +2659,11 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 min={0}
                 value={itemWeight}
                 onChange={(e) => setItemWeight(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full min-h-[44px] px-3 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm font-mono text-[#1B1926] dark:text-white"
+                className="w-full min-h-[44px] px-3 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm font-mono text-[#E6ECFB] "
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#1B1926cc] dark:text-[#FCFAFDa8] mb-1.5">
+              <label className="block text-xs font-semibold text-[#E6ECFBcc] mb-1.5">
                 Space (L)
               </label>
               <input
@@ -2672,7 +2672,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 min={0.1}
                 value={itemVolume}
                 onChange={(e) => setItemVolume(Math.max(0.1, Number(e.target.value) || 0.5))}
-                className="w-full min-h-[44px] px-3 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm font-mono text-[#1B1926] dark:text-white"
+                className="w-full min-h-[44px] px-3 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm font-mono text-[#E6ECFB] "
               />
             </div>
           </div>
@@ -2680,13 +2680,13 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
           {list.groupMembers.length > 0 && (
             <div className="grid grid-cols-2 gap-3 items-end">
               <div>
-                <label className="block text-xs font-semibold text-[#1B1926cc] dark:text-[#FCFAFDa8] mb-1.5">
+                <label className="block text-xs font-semibold text-[#E6ECFBcc] mb-1.5">
                   Assign To
                 </label>
                 <select
                   value={itemAssignedTo}
                   onChange={(e) => setItemAssignedTo(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-xs text-[#1B1926] dark:text-white"
+                  className="w-full min-h-[44px] px-3 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-xs text-[#E6ECFB] "
                 >
                   <option value="">Unassigned</option>
                   {list.groupMembers.map((m) => (
@@ -2696,7 +2696,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                   ))}
                 </select>
               </div>
-              <label className="min-h-[44px] px-3 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] flex items-center justify-between text-xs font-semibold text-[#1B1926] dark:text-white cursor-pointer">
+              <label className="min-h-[44px] px-3 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] flex items-center justify-between text-xs font-semibold text-[#E6ECFB] cursor-pointer">
                 <span>Shared Essential</span>
                 <input
                   type="checkbox"
@@ -2709,7 +2709,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-[#1B1926cc] dark:text-[#FCFAFDa8] mb-1.5">
+            <label className="block text-xs font-semibold text-[#E6ECFBcc] mb-1.5">
               Notes (optional)
             </label>
             <input
@@ -2717,13 +2717,13 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
               value={itemNotes}
               onChange={(e) => setItemNotes(e.target.value)}
               placeholder="e.g., Pack inside outer sleeve"
-              className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+              className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
             />
           </div>
 
           <button
             type="submit"
-            className="w-full min-h-[48px] rounded-2xl bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white font-semibold text-sm"
+            className="w-full min-h-[48px] rounded-2xl bg-[#2547E0] text-white font-semibold text-sm"
           >
             {editingItem ? 'Save Changes' : 'Add to Checklist'}
           </button>
@@ -2742,11 +2742,11 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
             value={newCategoryName}
             onChange={(e) => setNewCategoryName(e.target.value)}
             placeholder="e.g., Photography Gear, Baby Care, Cycling"
-            className="w-full min-h-[46px] px-3.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+            className="w-full min-h-[46px] px-3.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
           />
           <button
             type="submit"
-            className="w-full min-h-[46px] rounded-2xl bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white font-semibold text-sm"
+            className="w-full min-h-[46px] rounded-2xl bg-[#2547E0] text-white font-semibold text-sm"
           >
             Create Category
           </button>
@@ -2759,21 +2759,21 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
         onClose={() => setDeletedDrawerOpen(false)}
         title="Restore Deleted Items"
       >
-        <div className="divide-y divide-[#1B19261f] dark:divide-[#FCFAFD24]">
+        <div className="divide-y divide-[#E6ECFB1f] ">
           {list.deletedItems.map((entry) => (
             <div key={entry.item.id + entry.deletedAt} className="py-3 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#1B1926] dark:text-white truncate">
+                <p className="text-sm font-semibold text-[#E6ECFB] truncate">
                   {entry.item.name}
                 </p>
-                <p className="text-xs text-[#1B1926b2] dark:text-[#FCFAFDa8]">
+                <p className="text-xs text-[#E6ECFBb2] ">
                   {entry.item.category} · Qty {entry.item.quantity}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => restoreDeletedItem(entry.item)}
-                className="min-h-[38px] px-3.5 rounded-xl bg-[#BDD8F466] dark:bg-[#1B1926] text-[#1B1926] dark:text-[#FCFAFD] text-xs font-semibold"
+                className="min-h-[38px] px-3.5 rounded-xl bg-[#13246666] text-[#E6ECFB] text-xs font-semibold"
               >
                 Restore
               </button>
@@ -2791,7 +2791,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
         {editingTimelineTask && (
           <form onSubmit={handleSaveTimelineEdit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#1B1926cc] dark:text-[#FCFAFDa8] mb-1.5">
+              <label className="block text-xs font-semibold text-[#E6ECFBcc] mb-1.5">
                 Task Title
               </label>
               <input
@@ -2800,12 +2800,12 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 onChange={(e) =>
                   setEditingTimelineTask({ ...editingTimelineTask, title: e.target.value })
                 }
-                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm text-[#1B1926] dark:text-white"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm text-[#E6ECFB] "
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#1B1926cc] dark:text-[#FCFAFDa8] mb-1.5">
+                <label className="block text-xs font-semibold text-[#E6ECFBcc] mb-1.5">
                   Stage
                 </label>
                 <select
@@ -2821,7 +2821,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                       ),
                     });
                   }}
-                  className="w-full min-h-[44px] px-3 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-xs text-[#1B1926] dark:text-white"
+                  className="w-full min-h-[44px] px-3 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-xs text-[#E6ECFB] "
                 >
                   {TIMELINE_STAGE_ORDER.map((s) => (
                     <option key={s} value={s}>
@@ -2831,7 +2831,7 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#1B1926cc] dark:text-[#FCFAFDa8] mb-1.5">
+                <label className="block text-xs font-semibold text-[#E6ECFBcc] mb-1.5">
                   Due Date
                 </label>
                 <input
@@ -2840,13 +2840,13 @@ export const ListDetailScreen: React.FC<ListDetailScreenProps> = ({
                   onChange={(e) =>
                     setEditingTimelineTask({ ...editingTimelineTask, dueDate: e.target.value })
                   }
-                  className="w-full min-h-[44px] px-3 rounded-xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-xs font-mono text-[#1B1926] dark:text-white"
+                  className="w-full min-h-[44px] px-3 rounded-xl bg-[#0B1536] border border-[#E6ECFB1f] text-xs font-mono text-[#E6ECFB] "
                 />
               </div>
             </div>
             <button
               type="submit"
-              className="w-full min-h-[46px] rounded-2xl bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white font-semibold text-sm"
+              className="w-full min-h-[46px] rounded-2xl bg-[#2547E0] text-white font-semibold text-sm"
             >
               Save Changes
             </button>
