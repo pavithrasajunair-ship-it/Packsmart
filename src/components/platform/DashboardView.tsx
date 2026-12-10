@@ -197,7 +197,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   aria-label="Select active trip"
                   value={activeTrip.id}
                   onChange={(e) => onSelectTrip(e.target.value)}
-                  className="h-11 max-w-full bg-white text-sm font-semibold"
+                  className="h-11 max-w-full bg-[#0B1536] text-sm font-semibold"
                 >
                   {lists.map((l) => (
                     <option key={l.id} value={l.id}>
@@ -209,7 +209,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('trip-planner')}
-                className="h-11 px-5 rounded-full bg-[#1B1926] text-white text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-transform hover:-translate-y-0.5"
+                className="h-11 px-5 rounded-full bg-[#2547E0] text-white text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-transform hover:-translate-y-0.5"
               >
                 <Plus className="w-4 h-4" />
                 <span>New Trip</span>
@@ -223,17 +223,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* ==================== ROW 1: UPCOMING TRIP OVERVIEW + WEATHER SUMMARY ==================== */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Upcoming Trip Overview (7 cols) */}
-          <div className="lg:col-span-7 rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-6 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-7 rounded-3xl bg-[#0B1536] border border-[#E6ECFB]/10 p-6 flex flex-col justify-between gap-6">
             {activeTrip && metrics ? (
               <>
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
-                      <p className="text-xs font-medium text-[#1B1926]/75">Upcoming Trip Overview</p>
-                      <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1B1926]">
+                      <p className="text-xs font-medium text-[#E6ECFB]/75">Upcoming Trip Overview</p>
+                      <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#E6ECFB]">
                         {activeTrip.title}
                       </h2>
-                      <p className="text-sm text-[#1B1926]/70 inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <p className="text-sm text-[#E6ECFB]/70 inline-flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="inline-flex items-center gap-1">
                           <MapPin className="w-3.5 h-3.5" />
                           <span>{activeTrip.destination || activeTrip.tripType}</span>
@@ -247,7 +247,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         </span>
                       </p>
                     </div>
-                    <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-[#FCFAFD] border border-[#1B1926]/10 text-[#1B1926]">
+                    <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-[#0B1536] border border-[#E6ECFB]/10 text-[#E6ECFB]">
                       {activeTrip.luggageType}
                     </span>
                   </div>
@@ -256,12 +256,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs tabular-nums">
-                        <span className="text-[#1B1926]/65">Checklist Progress</span>
-                        <span className="font-semibold text-[#1B1926]">{packedPct}%</span>
+                        <span className="text-[#E6ECFB]/65">Checklist Progress</span>
+                        <span className="font-semibold text-[#E6ECFB]">{packedPct}%</span>
                       </div>
-                      <div className="h-2 rounded-full bg-[#1B1926]/10 overflow-hidden">
+                      <div className="h-2 rounded-full bg-[#E6ECFB]/10 overflow-hidden">
                         <div
-                          className="h-full bg-[#1B1926] rounded-full transition-all duration-300"
+                          className="h-full bg-[#2547E0] rounded-full transition-all duration-300"
                           style={{ width: `${packedPct}%` }}
                         />
                       </div>
@@ -269,15 +269,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs tabular-nums">
-                        <span className="text-[#1B1926]/65">Suitcase Capacity</span>
-                        <span className="font-semibold text-[#1B1926]">
+                        <span className="text-[#E6ECFB]/65">Suitcase Capacity</span>
+                        <span className="font-semibold text-[#E6ECFB]">
                           {metrics.volumePercent}%
                         </span>
                       </div>
-                      <div className="h-2 rounded-full bg-[#1B1926]/10 overflow-hidden">
+                      <div className="h-2 rounded-full bg-[#E6ECFB]/10 overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all duration-300 ${
-                            metrics.isVolumeOverloaded ? 'bg-[#FFCDB5]' : 'bg-[#BDD8F4]'
+                            metrics.isVolumeOverloaded ? 'bg-[#243C9A]' : 'bg-[#132466]'
                           }`}
                           style={{ width: `${Math.min(100, metrics.volumePercent)}%` }}
                         />
@@ -286,11 +286,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-[#1B1926]/10 flex flex-wrap items-center gap-2.5">
+                <div className="pt-4 border-t border-[#E6ECFB]/10 flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => onNavigate('smart-packing')}
-                    className="h-10 px-4 rounded-full bg-[#1B1926] text-[#FCFAFD] text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[#1B1926]/88 transition-colors duration-150"
+                    className="h-10 px-4 rounded-full bg-[#2547E0] text-[#FFFFFF] text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[#2547E0]/88 transition-colors duration-150"
                   >
                     <Luggage className="w-3.5 h-3.5" />
                     <span>Open Smart Packing</span>
@@ -298,7 +298,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigate('ai-outfit-studio')}
-                    className="h-10 px-4 rounded-lg bg-[#D9D0F7]/55 text-[#1B1926] text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[#D9D0F7] transition-colors duration-150"
+                    className="h-10 px-4 rounded-lg bg-[#1A2C78]/55 text-[#E6ECFB] text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[#1A2C78] transition-colors duration-150"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Match Outfits</span>
@@ -306,7 +306,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenClassicTripSubTab(activeTrip.id, 'before_leave')}
-                    className="h-10 px-4 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-[#1B1926] text-xs font-medium hover:border-[#1B1926] transition-colors duration-150"
+                    className="h-10 px-4 rounded-lg bg-[#0B1536] border border-[#E6ECFB]/15 text-[#E6ECFB] text-xs font-medium hover:border-[#E6ECFB] transition-colors duration-150"
                   >
                     Before You Leave ({activeTrip.beforeLeaveTasks.filter((t) => t.completed).length}/
                     {activeTrip.beforeLeaveTasks.length})
@@ -315,14 +315,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </>
             ) : (
               <div className="py-8 text-center space-y-3">
-                <p className="font-serif text-2xl text-[#1B1926]">No upcoming trip yet</p>
-                <p className="text-sm text-[#1B1926]/65">
+                <p className="font-serif text-2xl text-[#E6ECFB]">No upcoming trip yet</p>
+                <p className="text-sm text-[#E6ECFB]/65">
                   Start a trip in the Trip Planner to see your live packing progress and weather.
                 </p>
                 <button
                   type="button"
                   onClick={() => onNavigate('trip-planner')}
-                  className="h-10 px-5 rounded-full bg-[#1B1926] text-[#FCFAFD] text-sm font-medium"
+                  className="h-10 px-5 rounded-full bg-[#2547E0] text-[#FFFFFF] text-sm font-medium"
                 >
                   Create Your First Trip
                 </button>
@@ -331,12 +331,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {/* Clean Weather Summary (5 cols — Supporting Powder Blue Surface) */}
-          <div className="lg:col-span-5 rounded-3xl bg-[#BDD8F4]/28 border border-[#1B1926]/10 p-6 flex flex-col justify-between gap-5">
+          <div className="lg:col-span-5 rounded-3xl bg-[#132466]/28 border border-[#E6ECFB]/10 p-6 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-medium text-[#1B1926]/65">Weather Summary</p>
-                  <h2 className="font-serif text-2xl font-medium text-[#1B1926] mt-0.5">
+                  <p className="text-xs font-medium text-[#E6ECFB]/65">Weather Summary</p>
+                  <h2 className="font-serif text-2xl font-medium text-[#E6ECFB] mt-0.5">
                     {activeTrip?.weather?.shortLocation || activeTrip?.destination || 'Destination Forecast'}
                   </h2>
                 </div>
@@ -345,7 +345,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     type="button"
                     onClick={handleFetchWeather}
                     disabled={weatherBusy || !isOnline}
-                    className="h-9 px-3.5 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-xs font-medium text-[#1B1926] inline-flex items-center gap-1.5 hover:border-[#1B1926] transition-colors disabled:opacity-50"
+                    className="h-9 px-3.5 rounded-lg bg-[#0B1536] border border-[#E6ECFB]/15 text-xs font-medium text-[#E6ECFB] inline-flex items-center gap-1.5 hover:border-[#E6ECFB] transition-colors disabled:opacity-50"
                   >
                     {weatherBusy ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -358,30 +358,30 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
 
               {weatherError && (
-                <p className="text-xs font-medium text-[#1B1926] bg-[#FFCDB5]/60 rounded-lg p-3">
+                <p className="text-xs font-medium text-[#E6ECFB] bg-[#243C9A]/60 rounded-lg p-3">
                   {weatherError}
                 </p>
               )}
 
               {activeTrip?.weather ? (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between bg-[#FCFAFD] rounded-lg border border-[#1B1926]/10 p-4">
+                  <div className="flex items-center justify-between bg-[#0B1536] rounded-lg border border-[#E6ECFB]/10 p-4">
                     <div className="flex items-center gap-3">
                       {activeTrip.weather.summary.maxRainChance >= 45 ? (
-                        <CloudRain className="w-6 h-6 text-[#1B1926]" />
+                        <CloudRain className="w-6 h-6 text-[#E6ECFB]" />
                       ) : (
-                        <Sun className="w-6 h-6 text-[#1B1926]" />
+                        <Sun className="w-6 h-6 text-[#E6ECFB]" />
                       )}
                       <div>
-                        <p className="text-xl font-semibold text-[#1B1926] tabular-nums">
+                        <p className="text-xl font-semibold text-[#E6ECFB] tabular-nums">
                           {activeTrip.weather.summary.avgLow}° – {activeTrip.weather.summary.avgHigh}°C
                         </p>
-                        <p className="text-xs text-[#1B1926]/65">
+                        <p className="text-xs text-[#E6ECFB]/65">
                           {activeTrip.weather.summary.primaryCondition}
                         </p>
                       </div>
                     </div>
-                    <div className="text-right text-xs text-[#1B1926]/70 tabular-nums">
+                    <div className="text-right text-xs text-[#E6ECFB]/70 tabular-nums">
                       <p>Rain {activeTrip.weather.summary.maxRainChance}%</p>
                       <p>Humidity {activeTrip.weather.summary.avgHumidity}%</p>
                     </div>
@@ -389,14 +389,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                   {activeTrip.weather.recommendations.length > 0 && (
                     <div className="space-y-1.5">
-                      <p className="text-xs font-medium text-[#1B1926]/65">Weather Recommendations</p>
-                      <ul className="space-y-1.5 text-xs text-[#1B1926]/80">
+                      <p className="text-xs font-medium text-[#E6ECFB]/65">Weather Recommendations</p>
+                      <ul className="space-y-1.5 text-xs text-[#E6ECFB]/80">
                         {activeTrip.weather.recommendations.slice(0, 2).map((rec) => (
                           <li
                             key={rec.name}
-                            className="bg-[#FCFAFD]/80 rounded-lg px-3 py-2 border border-[#1B1926]/8"
+                            className="bg-[#0B1536]/80 rounded-lg px-3 py-2 border border-[#E6ECFB]/8"
                           >
-                            <span className="font-semibold text-[#1B1926]">{rec.name}</span> —{' '}
+                            <span className="font-semibold text-[#E6ECFB]">{rec.name}</span> —{' '}
                             {rec.reason}
                           </li>
                         ))}
@@ -405,18 +405,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   )}
                 </div>
               ) : (
-                <div className="bg-[#FCFAFD]/80 rounded-lg border border-[#1B1926]/10 p-4 space-y-2">
-                  <p className="text-sm font-medium text-[#1B1926]">
+                <div className="bg-[#0B1536]/80 rounded-lg border border-[#E6ECFB]/10 p-4 space-y-2">
+                  <p className="text-sm font-medium text-[#E6ECFB]">
                     {activeTrip?.weatherPreference || 'Auto (Live Weather)'}
                   </p>
-                  <p className="text-xs text-[#1B1926]/70 leading-relaxed">
+                  <p className="text-xs text-[#E6ECFB]/70 leading-relaxed">
                     Fetch live Open-Meteo meteorological data for your trip dates to tailor layers and rain gear.
                   </p>
                 </div>
               )}
             </div>
 
-            <p className="text-xs text-[#1B1926]/75">
+            <p className="text-xs text-[#E6ECFB]/75">
               {activeTrip?.weather
                 ? activeTrip.weather.note
                 : 'Powered by Open-Meteo live forecasts'}
@@ -427,19 +427,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* ==================== ROW 2: PACKING CHECKLIST + PREPARATION TIMELINE ==================== */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Interactive Packing Checklist (6 cols) */}
-          <div className="lg:col-span-6 rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-6 flex flex-col justify-between gap-5">
+          <div className="lg:col-span-6 rounded-3xl bg-[#0B1536] border border-[#E6ECFB]/10 p-6 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-medium text-[#1B1926]/75">Packing Checklist</p>
-                  <h2 className="font-serif text-2xl font-medium text-[#1B1926]">
+                  <p className="text-xs font-medium text-[#E6ECFB]/75">Packing Checklist</p>
+                  <h2 className="font-serif text-2xl font-medium text-[#E6ECFB]">
                     Essential Items
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => onNavigate('smart-packing')}
-                  className="text-xs font-medium text-[#1B1926] inline-flex items-center gap-1 hover:opacity-70 transition-opacity"
+                  className="text-xs font-medium text-[#E6ECFB] inline-flex items-center gap-1 hover:opacity-70 transition-opacity"
                 >
                   <span>Full List</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -453,13 +453,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     value={quickItem}
                     onChange={(e) => setQuickItem(e.target.value)}
                     placeholder="Add an item to pack..."
-                    className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926] placeholder:text-[#1B1926]/45"
+                    className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-[#0B1536] border border-[#E6ECFB]/15 text-sm text-[#E6ECFB] placeholder:text-[#E6ECFB]/45"
                   />
                   <select
                     aria-label="Category"
                     value={quickCat}
                     onChange={(e) => setQuickCat(e.target.value)}
-                    className="h-10 max-w-[7rem] px-2.5 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-xs font-medium text-[#1B1926]"
+                    className="h-10 max-w-[7rem] px-2.5 rounded-lg bg-[#0B1536] border border-[#E6ECFB]/15 text-xs font-medium text-[#E6ECFB]"
                   >
                     <option value="Clothing">Clothing</option>
                     <option value="Electronics">Electronics</option>
@@ -468,28 +468,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </select>
                   <button
                     type="submit"
-                    className="h-10 px-4 rounded-full bg-[#1B1926] text-[#FCFAFD] text-xs font-medium hover:bg-[#1B1926]/88 transition-colors shrink-0"
+                    className="h-10 px-4 rounded-full bg-[#2547E0] text-[#FFFFFF] text-xs font-medium hover:bg-[#2547E0]/88 transition-colors shrink-0"
                   >
                     Add
                   </button>
                 </form>
               )}
 
-              <div className="divide-y divide-[#1B1926]/8 max-h-[300px] overflow-y-auto pr-1">
+              <div className="divide-y divide-[#E6ECFB]/8 max-h-[300px] overflow-y-auto pr-1">
                 {activeTrip && activeTrip.items.length > 0 ? (
                   activeTrip.items.slice(0, 8).map((item) => (
                     <button
                       key={item.id}
                       type="button"
                       onClick={() => handleToggleItem(item.id)}
-                      className="w-full py-2.5 flex items-center justify-between gap-3 text-left min-h-[44px] hover:bg-[#FCFAFD]/60 px-2 -mx-2 rounded-lg transition-colors duration-150"
+                      className="w-full py-2.5 flex items-center justify-between gap-3 text-left min-h-[44px] hover:bg-[#0B1536]/60 px-2 -mx-2 rounded-lg transition-colors duration-150"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span
                           className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
                             item.packed
-                              ? 'bg-[#1B1926] border-[#1B1926] text-[#FCFAFD]'
-                              : 'border-[#1B1926]/30 bg-[#FCFAFD]'
+                              ? 'bg-[#2547E0] border-[#E6ECFB] text-[#FFFFFF]'
+                              : 'border-[#E6ECFB]/30 bg-[#0B1536]'
                           }`}
                         >
                           {item.packed && <Check className="w-3 h-3" />}
@@ -497,20 +497,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <span
                           className={`text-sm truncate ${
                             item.packed
-                              ? 'line-through text-[#1B1926]/45'
-                              : 'text-[#1B1926] font-medium'
+                              ? 'line-through text-[#E6ECFB]/45'
+                              : 'text-[#E6ECFB] font-medium'
                           }`}
                         >
                           {item.name}
                         </span>
                       </div>
-                      <span className="text-xs text-[#1B1926]/75 tabular-nums shrink-0">
+                      <span className="text-xs text-[#E6ECFB]/75 tabular-nums shrink-0">
                         {item.category} · ×{item.quantity}
                       </span>
                     </button>
                   ))
                 ) : (
-                  <p className="py-6 text-sm text-[#1B1926]/75 text-center">
+                  <p className="py-6 text-sm text-[#E6ECFB]/75 text-center">
                     No packing items yet. Add one above or create a trip.
                   </p>
                 )}
@@ -519,40 +519,40 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {/* Preparation Timeline (6 cols) */}
-          <div className="lg:col-span-6 rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-6 flex flex-col justify-between gap-5">
+          <div className="lg:col-span-6 rounded-3xl bg-[#0B1536] border border-[#E6ECFB]/10 p-6 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-medium text-[#1B1926]/75">Preparation Timeline</p>
-                  <h2 className="font-serif text-2xl font-medium text-[#1B1926]">
+                  <p className="text-xs font-medium text-[#E6ECFB]/75">Preparation Timeline</p>
+                  <h2 className="font-serif text-2xl font-medium text-[#E6ECFB]">
                     Departure Milestones
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => onNavigate('trip-planner')}
-                  className="text-xs font-medium text-[#1B1926] inline-flex items-center gap-1 hover:opacity-70 transition-opacity"
+                  className="text-xs font-medium text-[#E6ECFB] inline-flex items-center gap-1 hover:opacity-70 transition-opacity"
                 >
                   <span>Full Planner</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
 
-              <div className="divide-y divide-[#1B1926]/8 max-h-[345px] overflow-y-auto pr-1">
+              <div className="divide-y divide-[#E6ECFB]/8 max-h-[345px] overflow-y-auto pr-1">
                 {activeTrip && activeTrip.timelineTasks.length > 0 ? (
                   activeTrip.timelineTasks.slice(0, 7).map((task) => (
                     <button
                       key={task.id}
                       type="button"
                       onClick={() => handleToggleTimeline(task.id)}
-                      className="w-full py-2.5 flex items-start justify-between gap-3 text-left min-h-[44px] hover:bg-[#FCFAFD]/60 px-2 -mx-2 rounded-lg transition-colors duration-150"
+                      className="w-full py-2.5 flex items-start justify-between gap-3 text-left min-h-[44px] hover:bg-[#0B1536]/60 px-2 -mx-2 rounded-lg transition-colors duration-150"
                     >
                       <div className="flex items-start gap-3 min-w-0">
                         <span
                           className={`mt-0.5 w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
                             task.completed
-                              ? 'bg-[#1B1926] border-[#1B1926] text-[#FCFAFD]'
-                              : 'border-[#1B1926]/30 bg-[#FCFAFD]'
+                              ? 'bg-[#2547E0] border-[#E6ECFB] text-[#FFFFFF]'
+                              : 'border-[#E6ECFB]/30 bg-[#0B1536]'
                           }`}
                         >
                           {task.completed && <Check className="w-3 h-3" />}
@@ -561,26 +561,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           <p
                             className={`text-sm leading-snug ${
                               task.completed
-                                ? 'line-through text-[#1B1926]/45'
-                                : 'text-[#1B1926] font-medium'
+                                ? 'line-through text-[#E6ECFB]/45'
+                                : 'text-[#E6ECFB] font-medium'
                             }`}
                           >
                             {task.title}
                           </p>
                           {task.notes && (
-                            <p className="text-xs text-[#1B1926]/75 truncate mt-0.5">
+                            <p className="text-xs text-[#E6ECFB]/75 truncate mt-0.5">
                               {task.notes}
                             </p>
                           )}
                         </div>
                       </div>
-                      <span className="text-xs text-[#1B1926]/75 tabular-nums shrink-0">
+                      <span className="text-xs text-[#E6ECFB]/75 tabular-nums shrink-0">
                         {task.dueDate}
                       </span>
                     </button>
                   ))
                 ) : (
-                  <p className="py-6 text-sm text-[#1B1926]/75 text-center">
+                  <p className="py-6 text-sm text-[#E6ECFB]/75 text-center">
                     Create a trip with dates to generate your preparation timeline.
                   </p>
                 )}
@@ -590,11 +590,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* ==================== ROW 3: DIGITAL WARDROBE OVERVIEW ==================== */}
-        <div className="rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-6 space-y-5">
+        <div className="rounded-3xl bg-[#0B1536] border border-[#E6ECFB]/10 p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-medium text-[#1B1926]/75">Digital Wardrobe Overview</p>
-              <h2 className="font-serif text-2xl font-medium text-[#1B1926]">
+              <p className="text-xs font-medium text-[#E6ECFB]/75">Digital Wardrobe Overview</p>
+              <h2 className="font-serif text-2xl font-medium text-[#E6ECFB]">
                 Your Owned Capsule Pieces
               </h2>
             </div>
@@ -602,14 +602,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('digital-wardrobe')}
-                className="h-9 px-4 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-xs font-medium text-[#1B1926] hover:border-[#1B1926] transition-colors"
+                className="h-9 px-4 rounded-lg bg-[#0B1536] border border-[#E6ECFB]/15 text-xs font-medium text-[#E6ECFB] hover:border-[#E6ECFB] transition-colors"
               >
                 Manage Wardrobe ({wardrobe.length})
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('ai-outfit-studio')}
-                className="h-9 px-4 rounded-full bg-[#1B1926] text-[#FCFAFD] text-xs font-medium hover:bg-[#1B1926]/88 transition-colors"
+                className="h-9 px-4 rounded-full bg-[#2547E0] text-[#FFFFFF] text-xs font-medium hover:bg-[#2547E0]/88 transition-colors"
               >
                 Generate Outfits
               </button>
@@ -623,14 +623,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate('digital-wardrobe')}
-                  className="text-left rounded-lg border border-[#1B1926]/10 bg-[#FCFAFD]/50 overflow-hidden hover:border-[#1B1926]/35 transition-colors flex flex-col"
+                  className="text-left rounded-lg border border-[#E6ECFB]/10 bg-[#0B1536]/50 overflow-hidden hover:border-[#E6ECFB]/35 transition-colors flex flex-col"
                 >
-                  <div className="aspect-square w-full bg-[#FCFAFD] flex items-center justify-center overflow-hidden">
+                  <div className="aspect-square w-full bg-[#0B1536] flex items-center justify-center overflow-hidden">
                     <GarmentThumb item={item} photos={wardrobePhotos} className="ps-studio w-full h-full" />
                   </div>
-                  <div className="p-3 bg-[#FCFAFD] space-y-0.5">
-                    <p className="text-xs font-semibold text-[#1B1926] truncate">{item.name}</p>
-                    <p className="text-[11px] text-[#1B1926]/75 truncate">
+                  <div className="p-3 bg-[#0B1536] space-y-0.5">
+                    <p className="text-xs font-semibold text-[#E6ECFB] truncate">{item.name}</p>
+                    <p className="text-[11px] text-[#E6ECFB]/75 truncate">
                       {item.category} · {item.colorName}
                     </p>
                   </div>
@@ -645,20 +645,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <button
             type="button"
             onClick={() => onOpenClassicTool('essentials')}
-            className="rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-5 text-left flex items-center justify-between gap-4 hover:border-[#1B1926]/35 transition-colors"
+            className="rounded-3xl bg-[#0B1536] border border-[#E6ECFB]/10 p-5 text-left flex items-center justify-between gap-4 hover:border-[#E6ECFB]/35 transition-colors"
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-10 h-10 rounded-lg bg-[#FFCDB5]/45 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4 text-[#1B1926]" />
+              <div className="w-10 h-10 rounded-lg bg-[#243C9A]/45 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4 text-[#E6ECFB]" />
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#1B1926] truncate">Document Vault &amp; Templates</p>
-                <p className="text-xs text-[#1B1926]/75 truncate">
+                <p className="text-sm font-semibold text-[#E6ECFB] truncate">Document Vault &amp; Templates</p>
+                <p className="text-xs text-[#E6ECFB]/75 truncate">
                   {documents.length} encrypted documents &amp; expiry alerts
                 </p>
               </div>
             </div>
-            <ArrowRight className="w-4 h-4 text-[#1B1926]/50 shrink-0" />
+            <ArrowRight className="w-4 h-4 text-[#E6ECFB]/50 shrink-0" />
           </button>
 
           <button
@@ -668,39 +668,39 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 ? onOpenClassicTripSubTab(activeTrip.id, 'group')
                 : onOpenClassicTool('trips')
             }
-            className="rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-5 text-left flex items-center justify-between gap-4 hover:border-[#1B1926]/35 transition-colors"
+            className="rounded-3xl bg-[#0B1536] border border-[#E6ECFB]/10 p-5 text-left flex items-center justify-between gap-4 hover:border-[#E6ECFB]/35 transition-colors"
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-10 h-10 rounded-lg bg-[#D9D0F7]/55 flex items-center justify-center shrink-0">
-                <Users className="w-4 h-4 text-[#1B1926]" />
+              <div className="w-10 h-10 rounded-lg bg-[#1A2C78]/55 flex items-center justify-center shrink-0">
+                <Users className="w-4 h-4 text-[#E6ECFB]" />
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#1B1926] truncate">Group Packing &amp; Sharing</p>
-                <p className="text-xs text-[#1B1926]/75 truncate">
+                <p className="text-sm font-semibold text-[#E6ECFB] truncate">Group Packing &amp; Sharing</p>
+                <p className="text-xs text-[#E6ECFB]/75 truncate">
                   Assign shared items and invite travel companions
                 </p>
               </div>
             </div>
-            <ArrowRight className="w-4 h-4 text-[#1B1926]/50 shrink-0" />
+            <ArrowRight className="w-4 h-4 text-[#E6ECFB]/50 shrink-0" />
           </button>
 
           <button
             type="button"
             onClick={() => onOpenClassicTool('profile')}
-            className="rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-5 text-left flex items-center justify-between gap-4 hover:border-[#1B1926]/35 transition-colors"
+            className="rounded-3xl bg-[#0B1536] border border-[#E6ECFB]/10 p-5 text-left flex items-center justify-between gap-4 hover:border-[#E6ECFB]/35 transition-colors"
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-10 h-10 rounded-lg bg-[#BDD8F4]/55 flex items-center justify-center shrink-0">
-                <Sparkles className="w-4 h-4 text-[#1B1926]" />
+              <div className="w-10 h-10 rounded-lg bg-[#132466]/55 flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4 text-[#E6ECFB]" />
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#1B1926] truncate">Post-Trip Memory &amp; Backup</p>
-                <p className="text-xs text-[#1B1926]/75 truncate">
+                <p className="text-sm font-semibold text-[#E6ECFB] truncate">Post-Trip Memory &amp; Backup</p>
+                <p className="text-xs text-[#E6ECFB]/75 truncate">
                   Preferences, JSON backup &amp; packing insights
                 </p>
               </div>
             </div>
-            <ArrowRight className="w-4 h-4 text-[#1B1926]/50 shrink-0" />
+            <ArrowRight className="w-4 h-4 text-[#E6ECFB]/50 shrink-0" />
           </button>
         </div>
       </div>

@@ -30,12 +30,12 @@ gsap.registerPlugin(ScrollTrigger);
 
 /** Each workspace page has its own pastel ground; the shell fades between them. */
 const ROUTE_BG: Record<string, string> = {
-  home: '#FCFAFD',
-  dashboard: '#F6F1F7',
-  'trip-planner': '#EEF3FB',
-  'smart-packing': '#F2EFFB',
-  'ai-outfit-studio': '#F8F1F3',
-  'digital-wardrobe': '#FAF3F1',
+  home: '#040817',
+  dashboard: '#050B1F',
+  'trip-planner': '#050E2A',
+  'smart-packing': '#060C26',
+  'ai-outfit-studio': '#070E2E',
+  'digital-wardrobe': '#050A1E',
 };
 
 interface PlatformShellProps {
@@ -81,6 +81,7 @@ const TABS: Array<{ route: PlatformRoute; label: string; icon: React.ComponentTy
 ];
 
 const NAV_ITEMS: Array<{ route: PlatformRoute; label: string }> = [
+  { route: 'home', label: 'Home' },
   { route: 'dashboard', label: 'Dashboard' },
   { route: 'trip-planner', label: 'Trip Planner' },
   { route: 'smart-packing', label: 'Smart Packing' },
@@ -170,14 +171,14 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
   }, [route]);
 
   return (
-    <div className="min-h-screen text-[#1B1926] flex flex-col font-sans">
+    <div className="min-h-screen text-[#E6ECFB] flex flex-col font-sans">
       <motion.div
         aria-hidden="true"
-        style={{ scaleX: progressX, backgroundImage: 'linear-gradient(90deg, #9CC3EE, #B7A6EE, #FF9F7A)' }}
+        style={{ scaleX: progressX, backgroundImage: 'linear-gradient(90deg, #2F55F0, #8FA8FF, #E2BC6B)' }}
         className="fixed top-0 left-0 right-0 h-[3px] origin-left z-[60]"
       />
       {/* ==================== NAVIGATION ==================== */}
-      <header className="sticky top-0 z-40 h-16 bg-[#FCFAFD]/75 backdrop-blur-xl border-b border-white/60">
+      <header className="sticky top-0 z-40 h-16 bg-[#0B1536]/75 backdrop-blur-xl border-b border-[#8FA8FF]/20">
         <div className="max-w-[1320px] mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <button
             type="button"
@@ -188,7 +189,7 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
             <span className="font-serif text-2xl font-semibold">PackSmart</span>
           </button>
 
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 rounded-full bg-[#1B1926]/[0.05] p-1">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 rounded-full bg-[#2547E0]/[0.05] p-1">
             {NAV_ITEMS.map((item) => {
               const active = route === item.route;
               return (
@@ -198,13 +199,13 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
                   onClick={() => navigateTo(item.route)}
                   aria-current={active ? 'page' : undefined}
                   className={`relative h-9 px-4 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
-                    active ? 'text-[#FCFAFD]' : 'text-[#1B1926]/70 hover:text-[#1B1926]'
+                    active ? 'text-[#FFFFFF]' : 'text-[#E6ECFB]/70 hover:text-[#E6ECFB]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="nav-pill"
-                      className="absolute inset-0 rounded-full bg-[#1B1926]"
+                      className="absolute inset-0 rounded-full bg-[#2547E0]"
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                     />
                   )}
@@ -216,7 +217,7 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
 
           <div className="flex items-center gap-2.5 shrink-0">
             {!isOnline && (
-              <span className="h-8 px-2.5 rounded-full bg-[#FFCDB5] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap">
+              <span className="h-8 px-2.5 rounded-full bg-[#243C9A] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap">
                 <WifiOff className="w-3.5 h-3.5" />
                 <span>Offline</span>
               </span>
@@ -224,7 +225,7 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
             <button
               type="button"
               onClick={() => onEnterClassicWorkspace('essentials')}
-              className="hidden sm:inline-flex h-10 px-4 rounded-full border border-[#1B1926]/15 text-sm font-medium items-center gap-1.5 hover:border-[#1B1926] transition-colors whitespace-nowrap"
+              className="hidden sm:inline-flex h-10 px-4 rounded-full border border-[#E6ECFB]/15 text-sm font-medium items-center gap-1.5 hover:border-[#E6ECFB] transition-colors whitespace-nowrap"
             >
               <ShieldCheck className="w-4 h-4" />
               <span>Vault &amp; Tools</span>
@@ -234,7 +235,7 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden w-10 h-10 rounded-full border border-[#1B1926]/15 flex items-center justify-center"
+              className="lg:hidden w-10 h-10 rounded-full border border-[#E6ECFB]/15 flex items-center justify-center"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -248,15 +249,15 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.22 }}
-              className="lg:hidden absolute top-full inset-x-0 bg-[#FCFAFD] border-b border-[#1B1926]/10 px-4 sm:px-6 py-4 grid grid-cols-2 gap-2 shadow-xl"
+              className="lg:hidden absolute top-full inset-x-0 bg-[#0B1536] border-b border-[#E6ECFB]/10 px-4 sm:px-6 py-4 grid grid-cols-2 gap-2 shadow-xl"
             >
-              {[{ route: 'home' as PlatformRoute, label: 'Overview' }, ...NAV_ITEMS].map((item) => (
+              {NAV_ITEMS.map((item) => (
                 <button
                   key={item.route}
                   type="button"
                   onClick={() => navigateTo(item.route)}
                   className={`text-left px-4 py-3 rounded-2xl text-sm font-semibold ${
-                    route === item.route ? 'bg-[#1B1926] text-[#FCFAFD]' : 'bg-[#F1EEF7]'
+                    route === item.route ? 'bg-[#2547E0] text-[#FFFFFF]' : 'bg-[#0E1A44]'
                   }`}
                 >
                   {item.label}
@@ -268,7 +269,7 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
                   setMobileMenuOpen(false);
                   onEnterClassicWorkspace('essentials');
                 }}
-                className="col-span-2 px-4 py-3 rounded-2xl text-sm font-semibold bg-[#D9D0F7] inline-flex items-center gap-2"
+                className="col-span-2 px-4 py-3 rounded-2xl text-sm font-semibold bg-[#1A2C78] inline-flex items-center gap-2"
               >
                 <ShieldCheck className="w-4 h-4" />
                 <span>Document Vault &amp; Classic Tools</span>
@@ -283,7 +284,7 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
         ref={mainRef}
         className="flex-1 pb-24 lg:pb-0"
         initial={false}
-        animate={{ backgroundColor: ROUTE_BG[route] || '#FCFAFD' }}
+        animate={{ backgroundColor: ROUTE_BG[route] || '#040817' }}
         transition={{ duration: 0.6, ease: 'easeInOut' }}
       >
        <motion.div key={route} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }}>
@@ -402,10 +403,10 @@ export const PlatformShell: React.FC<PlatformShellProps> = ({
               type="button"
               onClick={() => navigateTo(tab.route)}
               aria-current={active ? 'page' : undefined}
-              className={`relative h-13 rounded-3xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${active ? 'text-[#FCFAFD]' : 'text-[#1B1926]/70'}`}
+              className={`relative h-13 rounded-3xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${active ? 'text-[#FFFFFF]' : 'text-[#E6ECFB]/70'}`}
             >
               {active && (
-                <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-3xl bg-[#1B1926]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />
+                <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-3xl bg-[#2547E0]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />
               )}
               <tab.icon className="relative w-5 h-5" />
               <span className="relative">{tab.label}</span>

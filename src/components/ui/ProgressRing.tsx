@@ -14,9 +14,9 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
   percent,
   size = 56,
   strokeWidth = 5,
-  trackClassName = 'stroke-[#1B19261f] dark:stroke-[#FCFAFD24]',
+  trackClassName = 'stroke-[#8FA8FF]/20 ',
   progressColor,
-  labelClassName = 'text-xs font-semibold text-[#1B1926] dark:text-[#FCFAFD]',
+  labelClassName = 'text-xs font-semibold text-[#E6ECFB] ',
   showLabel = true,
 }) => {
   const clamped = Math.max(0, Math.min(100, Math.round(percent)));
@@ -25,7 +25,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
   const offset = circumference - (clamped / 100) * circumference;
 
   const strokeColor =
-    progressColor || (clamped === 100 ? '#BDD8F4' : clamped >= 50 ? '#BDD8F4' : '#D9D0F7');
+    progressColor || (clamped === 100 ? '#E2BC6B' : clamped >= 50 ? '#8FA8FF' : '#6F8CF5');
 
   return (
     <div

@@ -241,7 +241,7 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
           name: user.name,
           role: 'Owner',
           initials: user.initials,
-          color: '#1B1926',
+          color: '#E6ECFB',
         },
       ],
       groupActivity: [],
@@ -345,13 +345,13 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 px-1">
           <div className="space-y-3">
             <h1 className="text-5xl sm:text-7xl leading-none">Your journeys</h1>
-            <p className="text-base text-[#1B1926]/70">Where to next? Pick a place, read the sky, pack for it.</p>
+            <p className="text-base text-[#E6ECFB]/70">Where to next? Pick a place, read the sky, pack for it.</p>
           </div>
           <button
             type="button"
             onClick={() => setShowComposer((v) => !v)}
             aria-expanded={showComposer}
-            className="h-12 px-6 rounded-full bg-[#1B1926] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 self-start sm:self-auto whitespace-nowrap transition-transform hover:-translate-y-0.5"
+            className="h-12 px-6 rounded-full bg-[#2547E0] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 self-start sm:self-auto whitespace-nowrap transition-transform hover:-translate-y-0.5"
           >
             {showComposer ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             <span>{showComposer ? 'Close Composer' : 'New Trip'}</span>
@@ -362,19 +362,19 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
         {showComposer && (
           <form
             onSubmit={handleCreateTrip}
-            className="rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/15 p-6 space-y-5"
+            className="rounded-3xl bg-[#0B1536] border border-[#E6ECFB]/15 p-6 space-y-5"
           >
             <div className="space-y-1">
-              <h2 className="font-serif text-2xl font-medium text-[#1B1926]">
+              <h2 className="font-serif text-2xl font-medium text-[#E6ECFB]">
                 Plan a New Journey
               </h2>
-              <p className="text-xs text-[#1B1926]/65">
+              <p className="text-xs text-[#E6ECFB]/65">
                 PackSmart will fetch live destination weather and build your checklist, timeline, and departure tasks automatically.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <label className="space-y-1.5 text-xs font-medium text-[#1B1926]/75">
+              <label className="space-y-1.5 text-xs font-medium text-[#E6ECFB]/75">
                 <span>Destination City *</span>
                 <input
                   type="text"
@@ -382,49 +382,49 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
                   placeholder="e.g., Kyoto, Lisbon, Goa"
-                  className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
+                  className="w-full h-10 px-3 rounded-lg bg-[#0B1536] border border-[#E6ECFB]/15 text-sm text-[#E6ECFB]"
                 />
               </label>
 
-              <label className="space-y-1.5 text-xs font-medium text-[#1B1926]/75">
+              <label className="space-y-1.5 text-xs font-medium text-[#E6ECFB]/75">
                 <span>Trip Name (Optional)</span>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g., Autumn in Kyoto"
-                  className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
+                  className="w-full h-10 px-3 rounded-lg bg-[#0B1536] border border-[#E6ECFB]/15 text-sm text-[#E6ECFB]"
                 />
               </label>
 
-              <label className="space-y-1.5 text-xs font-medium text-[#1B1926]/75">
+              <label className="space-y-1.5 text-xs font-medium text-[#E6ECFB]/75">
                 <span>Departure Date</span>
                 <input
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
+                  className="w-full h-10 px-3 rounded-lg bg-[#0B1536] border border-[#E6ECFB]/15 text-sm text-[#E6ECFB]"
                 />
               </label>
 
-              <label className="space-y-1.5 text-xs font-medium text-[#1B1926]/75">
+              <label className="space-y-1.5 text-xs font-medium text-[#E6ECFB]/75">
                 <span>Return Date</span>
                 <input
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
+                  className="w-full h-10 px-3 rounded-lg bg-[#0B1536] border border-[#E6ECFB]/15 text-sm text-[#E6ECFB]"
                 />
               </label>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label className="space-y-1.5 text-xs font-medium text-[#1B1926]/75">
+              <label className="space-y-1.5 text-xs font-medium text-[#E6ECFB]/75">
                 <span>Trip Purpose</span>
                 <select
                   value={tripType}
                   onChange={(e) => setTripType(e.target.value as TripType)}
-                  className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
+                  className="w-full h-10 px-3 rounded-lg bg-[#0B1536] border border-[#E6ECFB]/15 text-sm text-[#E6ECFB]"
                 >
                   {TRIP_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -434,12 +434,12 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                 </select>
               </label>
 
-              <label className="space-y-1.5 text-xs font-medium text-[#1B1926]/75">
+              <label className="space-y-1.5 text-xs font-medium text-[#E6ECFB]/75">
                 <span>Climate &amp; Weather</span>
                 <select
                   value={weatherPreference}
                   onChange={(e) => setWeatherPreference(e.target.value as WeatherPreference)}
-                  className="w-full h-10 px-3 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm text-[#1B1926]"
+                  className="w-full h-10 px-3 rounded-lg bg-[#0B1536] border border-[#E6ECFB]/15 text-sm text-[#E6ECFB]"
                 >
                   {WEATHER_PREFS.map((w) => (
                     <option key={w} value={w}>
@@ -451,7 +451,7 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
             </div>
 
             <div className="space-y-2">
-              <p className="text-xs font-medium text-[#1B1926]/75">Planned Activities</p>
+              <p className="text-xs font-medium text-[#E6ECFB]/75">Planned Activities</p>
               <div className="flex flex-wrap gap-2">
                 {ACTIVITY_OPTIONS.map((act) => {
                   const selected = selectedActivities.includes(act);
@@ -462,8 +462,8 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                       onClick={() => toggleActivity(act)}
                       className={`h-9 px-3.5 rounded-lg text-xs font-medium border transition-colors ${
                         selected
-                          ? 'bg-[#1B1926] text-[#FCFAFD] border-[#1B1926]'
-                          : 'bg-[#FCFAFD] text-[#1B1926] border-[#1B1926]/15 hover:border-[#1B1926]'
+                          ? 'bg-[#2547E0] text-[#FFFFFF] border-[#E6ECFB]'
+                          : 'bg-[#0B1536] text-[#E6ECFB] border-[#E6ECFB]/15 hover:border-[#E6ECFB]'
                       }`}
                     >
                       {act}
@@ -473,18 +473,18 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-[#1B1926]/10">
+            <div className="flex justify-end gap-3 pt-2 border-t border-[#E6ECFB]/10">
               <button
                 type="button"
                 onClick={() => setShowComposer(false)}
-                className="h-10 px-4 rounded-lg bg-[#FCFAFD] border border-[#1B1926]/15 text-sm font-medium text-[#1B1926]"
+                className="h-10 px-4 rounded-lg bg-[#0B1536] border border-[#E6ECFB]/15 text-sm font-medium text-[#E6ECFB]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={creating || !destination.trim()}
-                className="h-10 px-6 rounded-full bg-[#1B1926] text-[#FCFAFD] text-sm font-medium inline-flex items-center gap-2 hover:bg-[#1B1926]/88 disabled:opacity-50"
+                className="h-10 px-6 rounded-full bg-[#2547E0] text-[#FFFFFF] text-sm font-medium inline-flex items-center gap-2 hover:bg-[#2547E0]/88 disabled:opacity-50"
               >
                 {creating && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>Create Trip &amp; Smart Checklist</span>
@@ -505,7 +505,7 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                 aria-pressed={isSelected}
                 onClick={() => onSelectTrip(trip.id)}
                 className={`group snap-start shrink-0 flex items-center gap-3 rounded-[1.5rem] p-2 pr-5 text-left transition-all ${
-                  isSelected ? 'bg-[#1B1926] text-white -translate-y-0.5 shadow-xl' : 'bg-white hover:-translate-y-0.5'
+                  isSelected ? 'bg-[#2547E0] text-white -translate-y-0.5 shadow-xl' : 'bg-[#0B1536] hover:-translate-y-0.5'
                 }`}
               >
                 <span className="w-16 h-16 rounded-2xl overflow-hidden shrink-0">
@@ -525,7 +525,7 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
         {/* ==================== EDITORIAL TRIP SPREAD ==================== */}
         {activeTrip && (
           <div className="space-y-6">
-            <motion.article key={activeTrip.id} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="rounded-[2.5rem] overflow-hidden bg-white">
+            <motion.article key={activeTrip.id} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="rounded-[2.5rem] overflow-hidden bg-[#0B1536]">
               <div className="relative h-[380px] sm:h-[500px] overflow-hidden">
                 <motion.img
                   src={coverFor(activeTrip, activeIdx)}
@@ -535,7 +535,7 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                   animate={{ scale: 1 }}
                   transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1] }}
                 />
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#1B1926]/90 via-[#1B1926]/25 to-transparent" />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#070E26]/90 via-[#070E26]/25 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10 text-white space-y-2">
                   <h2 className="text-5xl sm:text-8xl leading-[0.95] break-words">
                     {(activeTrip.destination || activeTrip.title).split(',')[0]}
@@ -547,15 +547,15 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                 </div>
               </div>
 
-              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#1B1926]/10">
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#E6ECFB]/10">
                 {[
                   ['Leaves', prettyDate(activeTrip.startDate, { weekday: 'short', day: 'numeric', month: 'short' })],
                   ['Returns', prettyDate(activeTrip.endDate, { weekday: 'short', day: 'numeric', month: 'short' })],
                   ['Duration', `${days} ${days === 1 ? 'day' : 'days'}`],
                   ['Countdown', activeTrip.completed ? 'Completed' : until > 0 ? `${until} days to go` : until === 0 ? 'Today' : 'Under way or past'],
                 ].map(([k, v]) => (
-                  <div key={k} className="bg-white px-6 py-4">
-                    <dt className="text-xs text-[#1B1926]/60">{k}</dt>
+                  <div key={k} className="bg-[#0B1536] px-6 py-4">
+                    <dt className="text-xs text-[#E6ECFB]/60">{k}</dt>
                     <dd className="font-serif text-xl sm:text-2xl">{v}</dd>
                   </div>
                 ))}
@@ -564,7 +564,7 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:items-start">
               {/* Weather */}
-              <section aria-label="Weather" className="lg:col-span-8 min-w-0 rounded-[2rem] bg-[#BDD8F4]/60 p-5 sm:p-6 space-y-4">
+              <section aria-label="Weather" className="lg:col-span-8 min-w-0 rounded-[2rem] bg-[#132466]/60 p-5 sm:p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="font-serif text-2xl">The sky there</h3>
@@ -574,19 +574,19 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                       </p>
                     )}
                   </div>
-                  <button type="button" onClick={handleRefreshWeather} disabled={weatherBusy || !isOnline} className="h-10 px-4 rounded-full bg-[#1B1926] text-white text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-50">
+                  <button type="button" onClick={handleRefreshWeather} disabled={weatherBusy || !isOnline} className="h-10 px-4 rounded-full bg-[#2547E0] text-white text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-50">
                     {weatherBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CloudSun className="w-4 h-4" />}
                     {activeTrip.weather ? 'Refresh Weather' : 'Load Weather'}
                   </button>
                 </div>
-                {weatherError && <p role="alert" className="text-sm font-medium bg-[#FFCDB5] rounded-2xl px-4 py-2">{weatherError}</p>}
+                {weatherError && <p role="alert" className="text-sm font-medium bg-[#243C9A] rounded-2xl px-4 py-2">{weatherError}</p>}
                 {activeTrip.weather ? (
                   <>
                     <ul className="flex gap-2 overflow-x-auto no-scrollbar">
                       {activeTrip.weather.days.map((d) => {
                         const Icon = weatherIcon(d.weatherCode);
                         return (
-                          <li key={d.date} title={d.condition} className="shrink-0 w-[72px] rounded-full bg-white/85 py-4 flex flex-col items-center gap-2">
+                          <li key={d.date} title={d.condition} className="shrink-0 w-[72px] rounded-full bg-[#0B1536]/85 py-4 flex flex-col items-center gap-2">
                             <span className="text-xs font-semibold">{prettyDate(d.date, { weekday: 'short' })}</span>
                             <Icon className="w-6 h-6" aria-label={d.condition} />
                             <span className="font-serif text-xl tabular-nums">{Math.round(d.tempMax)}°</span>
@@ -603,7 +603,7 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
               </section>
 
               {/* Packing progress + essentials */}
-              <section aria-label="Packing progress" className="lg:col-span-4 rounded-[2rem] bg-[#1B1926] text-white p-6 space-y-4">
+              <section aria-label="Packing progress" className="lg:col-span-4 rounded-[2rem] bg-[#2547E0] text-white p-6 space-y-4">
                 <div className="flex items-baseline justify-between">
                   <h3 className="font-serif text-2xl">Packing</h3>
                   <span className="font-serif text-4xl tabular-nums">{pct}%</span>
@@ -628,7 +628,7 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                   ))}
                 </div>
                 <p className="text-xs opacity-70">{documents.length} documents kept in your vault.</p>
-                <button type="button" onClick={() => onNavigate('smart-packing')} className="w-full h-11 rounded-full bg-white text-[#1B1926] text-sm font-semibold inline-flex items-center justify-center gap-1.5">
+                <button type="button" onClick={() => onNavigate('smart-packing')} className="w-full h-11 rounded-full bg-[#0B1536] text-[#E6ECFB] text-sm font-semibold inline-flex items-center justify-center gap-1.5">
                   Smart Packing
                   <ArrowRight className="w-4 h-4" />
                 </button>
@@ -639,13 +639,13 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
             <section aria-label="Planned outfits" className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3 px-1">
                 <h3 className="font-serif text-3xl">Planned outfits</h3>
-                <button type="button" onClick={() => onNavigate('ai-outfit-studio')} className="h-10 px-4 rounded-full bg-[#D9D0F7] text-sm font-semibold inline-flex items-center gap-1.5">
+                <button type="button" onClick={() => onNavigate('ai-outfit-studio')} className="h-10 px-4 rounded-full bg-[#1A2C78] text-sm font-semibold inline-flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4" />
                   Plan Outfits
                 </button>
               </div>
               {activeTrip.dayOutfits.length === 0 ? (
-                <p className="rounded-[2rem] bg-white/80 p-8 text-center text-sm">No outfits planned yet. Build one in the studio and choose a day for it.</p>
+                <p className="rounded-[2rem] bg-[#0B1536]/80 p-8 text-center text-sm">No outfits planned yet. Build one in the studio and choose a day for it.</p>
               ) : (
                 <div className="flex gap-4 overflow-x-auto no-scrollbar snap-x">
                   {activeTrip.dayOutfits.map((d) => (
@@ -665,24 +665,24 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Preparation Timeline */}
-              <div className="lg:col-span-6 rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-6 space-y-4">
+              <div className="lg:col-span-6 rounded-3xl bg-[#0B1536] border border-[#E6ECFB]/10 p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-medium text-[#1B1926]/75">Countdown Schedule</p>
-                    <h3 className="font-serif text-2xl font-medium text-[#1B1926]">
+                    <p className="text-xs font-medium text-[#E6ECFB]/75">Countdown Schedule</p>
+                    <h3 className="font-serif text-2xl font-medium text-[#E6ECFB]">
                       Preparation Timeline
                     </h3>
                   </div>
-                  <span className="text-xs font-medium text-[#1B1926]/65 tabular-nums">
+                  <span className="text-xs font-medium text-[#E6ECFB]/65 tabular-nums">
                     {activeTrip.timelineTasks.filter((t) => t.completed).length}/
                     {activeTrip.timelineTasks.length}
                   </span>
                 </div>
 
-                <p className="text-xs text-[#1B1926]/70">
+                <p className="text-xs text-[#E6ECFB]/70">
                   Drag a step by its handle, or use the arrows, to reorder your plan.
                 </p>
-                <div className="divide-y divide-[#1B1926]/8">
+                <div className="divide-y divide-[#E6ECFB]/8">
                   {activeTrip.timelineTasks.map((task, idx) => {
                     const dragging = taskDrag.drag?.id === task.id;
                     const target =
@@ -694,12 +694,12 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                         onPointerDown={taskDrag.begin(task.id, task.title)}
                         className={`flex items-start gap-1 -mx-2 px-2 rounded-lg transition-colors select-none ${
                           dragging ? 'opacity-40' : ''
-                        } ${target ? 'bg-[#BDD8F4]/40 shadow-[inset_0_2px_0_#1B1926]' : ''}`}
+                        } ${target ? 'bg-[#132466]/40 shadow-[inset_0_2px_0_#8FA8FF]' : ''}`}
                       >
                         <span
                           data-grip
                           aria-hidden="true"
-                          className="pt-3.5 text-[#1B1926]/45 cursor-grab"
+                          className="pt-3.5 text-[#E6ECFB]/45 cursor-grab"
                           style={{ touchAction: 'none' }}
                         >
                           <GripVertical className="w-4 h-4" />
@@ -710,14 +710,14 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                             if (taskDrag.wasDragged()) return;
                             handleToggleTimeline(task.id);
                           }}
-                          className="flex-1 min-w-0 py-3 flex items-start justify-between gap-3 text-left hover:bg-[#FCFAFD]/60 rounded-lg transition-colors"
+                          className="flex-1 min-w-0 py-3 flex items-start justify-between gap-3 text-left hover:bg-[#0B1536]/60 rounded-lg transition-colors"
                         >
                           <div className="flex items-start gap-3 min-w-0">
                             <span
                               className={`mt-0.5 w-4 h-4 rounded flex items-center justify-center border shrink-0 ${
                                 task.completed
-                                  ? 'bg-[#1B1926] border-[#1B1926] text-[#FCFAFD]'
-                                  : 'border-[#1B1926]/30 bg-[#FCFAFD]'
+                                  ? 'bg-[#2547E0] border-[#E6ECFB] text-[#FFFFFF]'
+                                  : 'border-[#E6ECFB]/30 bg-[#0B1536]'
                               }`}
                             >
                               {task.completed && <Check className="w-3 h-3" />}
@@ -726,18 +726,18 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                               <p
                                 className={`text-sm ${
                                   task.completed
-                                    ? 'line-through text-[#1B1926]/45'
-                                    : 'text-[#1B1926] font-medium'
+                                    ? 'line-through text-[#E6ECFB]/45'
+                                    : 'text-[#E6ECFB] font-medium'
                                 }`}
                               >
                                 {task.title}
                               </p>
                               {task.notes && (
-                                <p className="text-xs text-[#1B1926]/75 mt-0.5">{task.notes}</p>
+                                <p className="text-xs text-[#E6ECFB]/75 mt-0.5">{task.notes}</p>
                               )}
                             </div>
                           </div>
-                          <span className="text-xs text-[#1B1926]/75 tabular-nums shrink-0">
+                          <span className="text-xs text-[#E6ECFB]/75 tabular-nums shrink-0">
                             {task.dueDate}
                           </span>
                         </button>
@@ -747,7 +747,7 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                             onClick={() => nudgeTimeline(task.id, -1)}
                             disabled={idx === 0}
                             aria-label={`Move ${task.title} up`}
-                            className="p-1 rounded text-[#1B1926]/60 hover:text-[#1B1926] disabled:opacity-25"
+                            className="p-1 rounded text-[#E6ECFB]/60 hover:text-[#E6ECFB] disabled:opacity-25"
                           >
                             <ChevronUp className="w-3.5 h-3.5" />
                           </button>
@@ -756,7 +756,7 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                             onClick={() => nudgeTimeline(task.id, 1)}
                             disabled={idx === activeTrip.timelineTasks.length - 1}
                             aria-label={`Move ${task.title} down`}
-                            className="p-1 rounded text-[#1B1926]/60 hover:text-[#1B1926] disabled:opacity-25"
+                            className="p-1 rounded text-[#E6ECFB]/60 hover:text-[#E6ECFB] disabled:opacity-25"
                           >
                             <ChevronDown className="w-3.5 h-3.5" />
                           </button>
@@ -772,31 +772,31 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
               </div>
 
               {/* Before You Leave Mode */}
-              <div className="lg:col-span-6 rounded-3xl bg-[#FCFAFD] border border-[#1B1926]/10 p-6 space-y-4">
+              <div className="lg:col-span-6 rounded-3xl bg-[#0B1536] border border-[#E6ECFB]/10 p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-medium text-[#1B1926]/75">Departure Safety</p>
-                    <h3 className="font-serif text-2xl font-medium text-[#1B1926]">
+                    <p className="text-xs font-medium text-[#E6ECFB]/75">Departure Safety</p>
+                    <h3 className="font-serif text-2xl font-medium text-[#E6ECFB]">
                       Before You Leave
                     </h3>
                   </div>
-                  <ShieldCheck className="w-4 h-4 text-[#1B1926]/65" />
+                  <ShieldCheck className="w-4 h-4 text-[#E6ECFB]/65" />
                 </div>
 
-                <div className="divide-y divide-[#1B1926]/8">
+                <div className="divide-y divide-[#E6ECFB]/8">
                   {activeTrip.beforeLeaveTasks.map((task) => (
                     <button
                       key={task.id}
                       type="button"
                       onClick={() => handleToggleBeforeLeave(task.id)}
-                      className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-[#FCFAFD]/60 px-2 -mx-2 rounded-lg transition-colors"
+                      className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-[#0B1536]/60 px-2 -mx-2 rounded-lg transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span
                           className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 ${
                             task.completed
-                              ? 'bg-[#1B1926] border-[#1B1926] text-[#FCFAFD]'
-                              : 'border-[#1B1926]/30 bg-[#FCFAFD]'
+                              ? 'bg-[#2547E0] border-[#E6ECFB] text-[#FFFFFF]'
+                              : 'border-[#E6ECFB]/30 bg-[#0B1536]'
                           }`}
                         >
                           {task.completed && <Check className="w-3 h-3" />}
@@ -804,14 +804,14 @@ export const TripPlannerView: React.FC<TripPlannerViewProps> = ({
                         <span
                           className={`text-sm ${
                             task.completed
-                              ? 'line-through text-[#1B1926]/45'
-                              : 'text-[#1B1926] font-medium'
+                              ? 'line-through text-[#E6ECFB]/45'
+                              : 'text-[#E6ECFB] font-medium'
                           }`}
                         >
                           {task.title}
                         </span>
                       </div>
-                      <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#FCFAFD] text-[#1B1926]/65 shrink-0">
+                      <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#0B1536] text-[#E6ECFB]/65 shrink-0">
                         {task.category}
                       </span>
                     </button>

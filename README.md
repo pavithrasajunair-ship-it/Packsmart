@@ -86,8 +86,8 @@ The images in `docs/` are overview graphics, not screenshots. Replace them with 
 
 ## Design system (2026 redesign)
 
-- **Palette:** Powder Blue, Soft Lavender, Sunset Peach, Pearl White, Deep Charcoal. Tokens and helpers (`.ps-glass`, `.ps-dusk`, `.ps-studio`) live in `src/index.css`.
-- **Type:** Bodoni Moda (display) and Figtree (body), bundled with fontsource.
+- **Theme:** dark royal. Midnight navy surfaces, royal blue with a metallic sheen on primary buttons, silver-platinum text and a small amount of champagne gold. Tokens and helpers (`.ps-glass`, `.ps-dusk`, `.ps-studio`, `.ps-metal-text`) live in `src/index.css`.
+- **Type:** Sora (headlines) and Plus Jakarta Sans (text), bundled with fontsource.
 - **Garments:** `src/components/fashion/` draws each piece as SVG tinted with its real colour; uploaded photos take over when present.
 - **Outfit suggestions** (`src/utils/styleMatcher.ts`) are rule-based on warmth and occasion tags, and weather comes only from `/api/weather`. The Gemini routes are unchanged and remain the only AI.
 - Motion respects `prefers-reduced-motion`; three.js loads lazily.

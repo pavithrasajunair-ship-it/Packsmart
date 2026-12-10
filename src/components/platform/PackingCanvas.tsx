@@ -7,11 +7,11 @@ interface PackingCanvasProps {
   className?: string;
 }
 
-const TEAL = 0xb7a6ee;
-const TEAL_DEEP = 0x3a3358;
-const PEARL = 0xfcfafd;
-const PEARL_DIM = 0xbdd8f4;
-const JET = 0x2a2640;
+const TEAL = 0x7f9cff;
+const TEAL_DEEP = 0x0a1450;
+const PEARL = 0xe6ecfb;
+const PEARL_DIM = 0x8fa8ff;
+const JET = 0x14298f;
 
 /** A rounded, bevelled slab centred on the origin: w wide, h tall, d deep. */
 function slab(w: number, h: number, d: number, radius: number, bevel: number): THREE.BufferGeometry {
@@ -78,14 +78,14 @@ export const PackingCanvas: React.FC<PackingCanvasProps> = ({ scrollProgressRef,
     camera.position.set(0.25, 0.5, 7.4);
     camera.lookAt(0, 0.05, 0);
 
-    scene.add(new THREE.HemisphereLight(0xf3e9ff, 0x3a3358, 0.9));
+    scene.add(new THREE.HemisphereLight(0xbcd0ff, 0x0a1450, 0.9));
     const key = new THREE.DirectionalLight(0xffffff, 2.1);
     key.position.set(2.5, 4, 5);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0xffb99a, 1.4);
+    const rim = new THREE.DirectionalLight(0xe2bc6b, 1.4);
     rim.position.set(-4, 1.5, -2);
     scene.add(rim);
-    const fill = new THREE.PointLight(0xfcfafd, 0.9, 12);
+    const fill = new THREE.PointLight(0xe6ecfb, 0.9, 12);
     fill.position.set(-2.5, 0.5, 4);
     scene.add(fill);
 
@@ -221,7 +221,7 @@ export const PackingCanvas: React.FC<PackingCanvasProps> = ({ scrollProgressRef,
     add(hinge, slab(0.34, 0.08, 0.03, 0.03, 0.01), mat(PEARL, 0.3, 0.5), W / 2, 0.98, 0.17);
     // Inside of the lid: lining and a mesh pocket.
     add(hinge, slab(W * 0.9, H * 0.92, 0.03, 0.14, 0.01), mat(TEAL_DEEP, 0.9), W / 2, 0, -0.16);
-    add(hinge, slab(W * 0.72, H * 0.5, 0.04, 0.08, 0.012), mat(0x103f45, 0.85), W / 2, -0.35, -0.19);
+    add(hinge, slab(W * 0.72, H * 0.5, 0.04, 0.08, 0.012), mat(0x0f1f78, 0.85), W / 2, -0.35, -0.19);
     add(hinge, slab(W * 0.72, 0.03, 0.05, 0.01, 0.006), strapMat, W / 2, -0.1, -0.2);
     const pin = track(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 16));
     [-0.75, 0.75].forEach((py) => add(hinge, pin, handleMat, 0, py, 0.02));
@@ -442,13 +442,13 @@ export const PackingCanvas: React.FC<PackingCanvasProps> = ({ scrollProgressRef,
             type="button"
             onClick={() => toggleLidRef.current()}
             aria-pressed={lidClosed}
-            className="absolute right-2 top-2 z-10 h-8 px-3.5 rounded-full ps-glass text-xs font-semibold text-[#1B1926] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1B1926]"
+            className="absolute right-2 top-2 z-10 h-8 px-3.5 rounded-full ps-glass text-xs font-semibold text-[#E6ECFB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E6ECFB]"
           >
             {lidClosed ? 'Open the case' : 'Close the case'}
           </button>
           <p
             aria-hidden="true"
-            className={`pointer-events-none absolute left-2 top-3 z-10 text-xs font-medium text-[#1B1926]/70 transition-opacity duration-500 ${
+            className={`pointer-events-none absolute left-2 top-3 z-10 text-xs font-medium text-[#E6ECFB]/70 transition-opacity duration-500 ${
               touched ? 'opacity-0' : 'opacity-100'
             }`}
           >

@@ -257,8 +257,8 @@ export const EditorialCursor: React.FC = () => {
       <div
         className={`rounded-full flex items-center justify-center transition-all duration-200 border ${
           label
-            ? 'w-14 h-14 bg-[#1B1926] border-[#FFCDB5] text-[#FCFAFD]'
-            : 'w-3 h-3 bg-[#1B1926]/70 border-[#FCFAFD]/80'
+            ? 'w-14 h-14 bg-[#2547E0] border-[#E2BC6B] text-[#FFFFFF]'
+            : 'w-3 h-3 bg-[#2547E0]/70 border-[#9DB2FF]/80'
         }`}
       >
         {label && (

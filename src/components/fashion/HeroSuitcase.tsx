@@ -40,22 +40,22 @@ const DEMO: Array<{ shape: GarmentShape; color: string; label: string }> = [
 
 const Passport = () => (
   <svg viewBox="0 0 80 104" className="w-full" aria-hidden="true" style={{ filter: 'drop-shadow(0 12px 10px rgba(45,32,92,0.25))' }}>
-    <rect x="6" y="4" width="68" height="96" rx="8" fill="#2A2640" />
-    <circle cx="40" cy="44" r="18" fill="none" stroke="#FFCDB5" strokeWidth="2" />
-    <path d="M22 44h36M40 26c-11 11-11 25 0 36M40 26c11 11 11 25 0 36" fill="none" stroke="#FFCDB5" strokeWidth="1.6" />
-    <rect x="22" y="76" width="36" height="4" rx="2" fill="#FFCDB5" />
+    <rect x="6" y="4" width="68" height="96" rx="8" fill="#0F1F78" />
+    <circle cx="40" cy="44" r="18" fill="none" stroke="#E2BC6B" strokeWidth="2" />
+    <path d="M22 44h36M40 26c-11 11-11 25 0 36M40 26c11 11 11 25 0 36" fill="none" stroke="#E2BC6B" strokeWidth="1.6" />
+    <rect x="22" y="76" width="36" height="4" rx="2" fill="#E2BC6B" />
   </svg>
 );
 
 const Camera = () => (
   <svg viewBox="0 0 110 84" className="w-full" aria-hidden="true" style={{ filter: 'drop-shadow(0 12px 10px rgba(45,32,92,0.25))' }}>
-    <rect x="30" y="6" width="34" height="18" rx="5" fill="#BDD8F4" />
-    <rect x="6" y="18" width="98" height="60" rx="12" fill="#FCFAFD" />
-    <rect x="6" y="34" width="98" height="28" fill="#2A2640" />
-    <circle cx="55" cy="48" r="24" fill="#D9D0F7" />
-    <circle cx="55" cy="48" r="16" fill="#1B1926" />
-    <circle cx="49" cy="42" r="5" fill="#BDD8F4" opacity="0.8" />
-    <circle cx="90" cy="27" r="4" fill="#FF9F7A" />
+    <rect x="30" y="6" width="34" height="18" rx="5" fill="#8FA8FF" />
+    <rect x="6" y="18" width="98" height="60" rx="12" fill="#E6ECFB" />
+    <rect x="6" y="34" width="98" height="28" fill="#14298F" />
+    <circle cx="55" cy="48" r="24" fill="#B9C8FF" />
+    <circle cx="55" cy="48" r="16" fill="#0A1450" />
+    <circle cx="49" cy="42" r="5" fill="#FFFFFF" opacity="0.8" />
+    <circle cx="90" cy="27" r="4" fill="#E2BC6B" />
   </svg>
 );
 
@@ -156,34 +156,34 @@ export const HeroSuitcase: React.FC<{ wardrobe: WardrobeItem[] }> = ({ wardrobe 
           <svg viewBox="0 0 600 600" className="w-full h-full" aria-hidden="true">
             <defs>
               <linearGradient id="hs-shell" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#4A4270" />
-                <stop offset="1" stopColor="#1B1926" />
+                <stop offset="0" stopColor="#6F8CF5" />
+                <stop offset="1" stopColor="#0A1450" />
               </linearGradient>
               <linearGradient id="hs-lining" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#FFE3D5" />
-                <stop offset="1" stopColor="#FFC2A4" />
+                <stop offset="0" stopColor="#1A2C9A" />
+                <stop offset="1" stopColor="#0A1450" />
               </linearGradient>
               <radialGradient id="hs-shadow">
-                <stop offset="0" stopColor="#3A2A70" stopOpacity="0.4" />
-                <stop offset="1" stopColor="#3A2A70" stopOpacity="0" />
+                <stop offset="0" stopColor="#000A30" stopOpacity="0.55" />
+                <stop offset="1" stopColor="#000A30" stopOpacity="0" />
               </radialGradient>
             </defs>
             <ellipse cx="300" cy="530" rx="260" ry="42" fill="url(#hs-shadow)" />
             {/* handle */}
-            <path d="M255 128V104q0-18 18-18h54q18 0 18 18v24" fill="none" stroke="#2A2640" strokeWidth="14" strokeLinecap="round" />
+            <path d="M255 128V104q0-18 18-18h54q18 0 18 18v24" fill="none" stroke="#8FA8FF" strokeWidth="14" strokeLinecap="round" />
             {/* lid */}
             <path d="M152 124h296q24 0 26 24l16 204H110l16-204q2-24 26-24Z" fill="url(#hs-shell)" />
             <path d="M162 146h276q13 0 14 13l13 174H135l13-174q1-13 14-13Z" fill="url(#hs-lining)" />
-            <path d="M150 236h300M146 288h308" stroke="#E89A78" strokeWidth="2" strokeDasharray="5 7" fill="none" />
-            <path d="M205 146l190 187M395 146L205 333" stroke="#FCFAFD" strokeWidth="10" opacity="0.65" />
-            <rect x="282" y="222" width="36" height="36" rx="9" fill="#1B1926" />
+            <path d="M150 236h300M146 288h308" stroke="#6F8CF5" strokeWidth="2" strokeDasharray="5 7" fill="none" />
+            <path d="M205 146l190 187M395 146L205 333" stroke="#E6ECFB" strokeWidth="9" opacity="0.5" />
+            <rect x="282" y="222" width="36" height="36" rx="9" fill="#E2BC6B" />
             {/* base */}
             <path d="M110 352h380l58 118q8 18-14 18H66q-22 0-14-18Z" fill="url(#hs-shell)" />
             <path d="M126 364h348l46 100H80Z" fill="url(#hs-lining)" />
-            <path d="M52 478h496v18q0 20-24 20H76q-24 0-24-20Z" fill="#14121D" />
-            <rect x="262" y="486" width="76" height="14" rx="7" fill="#D9D0F7" />
-            <circle cx="100" cy="522" r="12" fill="#14121D" />
-            <circle cx="500" cy="522" r="12" fill="#14121D" />
+            <path d="M52 478h496v18q0 20-24 20H76q-24 0-24-20Z" fill="#070E26" />
+            <rect x="262" y="486" width="76" height="14" rx="7" fill="#B9C8FF" />
+            <circle cx="100" cy="522" r="12" fill="#070E26" />
+            <circle cx="500" cy="522" r="12" fill="#070E26" />
           </svg>
         </motion.div>
         {pieces.map((piece, i) => (
@@ -198,7 +198,7 @@ export const HeroSuitcase: React.FC<{ wardrobe: WardrobeItem[] }> = ({ wardrobe 
           />
         ))}
       </div>
-      <div className="flex items-center justify-center gap-3 min-h-9 text-sm font-medium text-[#1B1926]">
+      <div className="flex items-center justify-center gap-3 min-h-9 text-sm font-medium text-[#E6ECFB]">
         <p aria-live="polite">
           {packed.length === 0
             ? 'Tap a piece to toss it in.'

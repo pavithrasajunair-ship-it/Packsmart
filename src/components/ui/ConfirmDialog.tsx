@@ -26,11 +26,11 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       <div className="space-y-5">
         <div className="flex items-start gap-3">
           {destructive && (
-            <div className="w-10 h-10 rounded-2xl bg-[#FFCDB566] dark:bg-[#FCFAFD0f] text-[#1B1926] dark:text-[#FFCDB5] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-[#243C9A66] text-[#E6ECFB] flex items-center justify-center shrink-0">
               <AlertTriangle className="w-5 h-5" />
             </div>
           )}
-          <p className="text-sm text-[#1B1926cc] dark:text-[#FCFAFDa8] leading-relaxed">
+          <p className="text-sm text-[#E6ECFBcc] leading-relaxed">
             {description}
           </p>
         </div>
@@ -39,7 +39,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-[46px] rounded-2xl bg-[#FCFAFD] dark:bg-[#1B1926] border border-[#1B19261f] dark:border-[#FCFAFD24] text-sm font-semibold text-[#1B1926cc] dark:text-[#FCFAFDa8]"
+            className="min-h-[46px] rounded-2xl bg-[#0B1536] border border-[#E6ECFB1f] text-sm font-semibold text-[#E6ECFBcc] "
           >
             Cancel
           </button>
@@ -48,8 +48,8 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             onClick={onConfirm}
             className={`min-h-[46px] rounded-2xl text-sm font-semibold text-white ${
               destructive
-                ? 'bg-[#FFCDB5] hover:bg-[#FFCDB5]'
-                : 'bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926]'
+                ? 'bg-[#243C9A] hover:bg-[#243C9A]'
+                : 'bg-[#2547E0] '
             }`}
           >
             {confirmLabel}

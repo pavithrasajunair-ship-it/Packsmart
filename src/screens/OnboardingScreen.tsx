@@ -53,7 +53,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onFinish }) 
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#FCFAFD] dark:bg-[#1B1926] text-[#1B1926] dark:text-[#FCFAFD]">
+    <div className="min-h-screen flex flex-col justify-between bg-[#0B1536] text-[#E6ECFB] ">
       {/* Compact Top Bar */}
       <div className="flex items-center justify-between px-5 pt-5 pb-3 max-w-3xl w-full mx-auto">
         <div className="flex items-center gap-2.5">
@@ -63,7 +63,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onFinish }) 
         <button
           type="button"
           onClick={onFinish}
-          className="min-h-[44px] px-3 text-sm font-medium text-[#1B1926b2] hover:text-[#1B1926] dark:text-[#FCFAFDa8] dark:hover:text-white transition-colors"
+          className="min-h-[44px] px-3 text-sm font-medium text-[#E6ECFBb2] hover:text-[#E6ECFB] transition-colors"
         >
           Skip
         </button>
@@ -80,7 +80,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onFinish }) 
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center"
           >
-            <div className="rounded-3xl overflow-hidden bg-white dark:bg-[#FCFAFD0f] border border-[#1B19261f] dark:border-[#FCFAFD24] shadow-sm aspect-[4/3]">
+            <div className="rounded-3xl overflow-hidden bg-[#0B1536] border border-[#E6ECFB1f] shadow-sm aspect-[4/3]">
               <SafeImage
                 src={current.image}
                 alt={current.alt}
@@ -90,20 +90,20 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onFinish }) 
             </div>
 
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#1B1926] dark:text-[#D9D0F7]">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#E6ECFB] ">
                 <Icon className="w-4 h-4 shrink-0" />
                 <span>{current.highlight}</span>
               </div>
 
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight text-[#1B1926] dark:text-white">
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight text-[#E6ECFB] ">
                 {current.title}
               </h1>
 
-              <p className="text-[15px] leading-relaxed text-[#1B1926cc] dark:text-[#FCFAFDa8]">
+              <p className="text-[15px] leading-relaxed text-[#E6ECFBcc] ">
                 {current.description}
               </p>
 
-              <div className="pt-1 flex items-center gap-2 text-xs text-[#1B1926] dark:text-[#FCFAFD] font-medium">
+              <div className="pt-1 flex items-center gap-2 text-xs text-[#E6ECFB] font-medium">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Works offline anytime · Private encrypted vault</span>
               </div>
@@ -124,8 +124,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onFinish }) 
                 onClick={() => setStep(idx)}
                 className={`h-2 rounded-full transition-all duration-200 ${
                   idx === step
-                    ? 'w-7 bg-[#1B1926] dark:bg-[#D9D0F7]'
-                    : 'w-2 bg-[#1B192614] dark:bg-[#FCFAFD0f]'
+                    ? 'w-7 bg-[#2547E0] '
+                    : 'w-2 bg-[#E6ECFB14] '
                 }`}
               />
             ))}
@@ -134,7 +134,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onFinish }) 
           <button
             type="button"
             onClick={handleNext}
-            className="min-h-[48px] px-6 rounded-2xl bg-[#1B1926] dark:bg-[#D9D0F7] dark:text-[#1B1926] text-white font-semibold text-sm flex items-center gap-2 shadow-lg shadow-[#1B1926]/15 active:scale-[0.98] transition-transform whitespace-nowrap shrink-0"
+            className="min-h-[48px] px-6 rounded-2xl bg-[#2547E0] text-white font-semibold text-sm flex items-center gap-2 shadow-lg shadow-[#000000]/15 active:scale-[0.98] transition-transform whitespace-nowrap shrink-0"
           >
             <span>{step === SLIDES.length - 1 ? 'Get Started' : 'Continue'}</span>
             <ArrowRight className="w-4 h-4" />
